@@ -949,6 +949,9 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(_l10n.settingsAboutSource), findsOneWidget);
+    expect(find.text(_l10n.settingsAboutBentoPrivacySummary), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('about-bento-privacy')));
+    await _settle(tester);
     expect(find.text(_l10n.settingsAboutPrivacyLocalTitle), findsOneWidget);
     expect(find.text(_l10n.settingsAboutPrivacyRealtimeTitle), findsOneWidget);
   });
