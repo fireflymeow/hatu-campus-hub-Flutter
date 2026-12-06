@@ -32,6 +32,7 @@
 
 <p>
   <a href="#核心亮点">核心亮点</a> ·
+  <a href="#界面预览">界面预览</a> ·
   <a href="#全景功能">全景功能</a> ·
   <a href="#插件套组与微内核">插件微内核</a> ·
   <a href="#架构与技术栈">架构设计</a> ·
@@ -80,6 +81,42 @@
     </td>
   </tr>
 </table>
+
+---
+
+## 界面预览
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="20%">
+        <img src="docs/assets/screenshots/timetable.jpg" width="180" alt="课表视图" />
+        <br />
+        <sub><strong>周课表与学科色条</strong></sub>
+      </td>
+      <td align="center" width="20%">
+        <img src="docs/assets/screenshots/schedule.jpg" width="180" alt="日程日历" />
+        <br />
+        <sub><strong>日程日历与截止提醒</strong></sub>
+      </td>
+      <td align="center" width="20%">
+        <img src="docs/assets/screenshots/homework.jpg" width="180" alt="跨平台作业聚合" />
+        <br />
+        <sub><strong>跨平台作业聚合</strong></sub>
+      </td>
+      <td align="center" width="20%">
+        <img src="docs/assets/screenshots/ai-assistant.jpg" width="180" alt="AI 超级助手" />
+        <br />
+        <sub><strong>AI 助手与通知解析</strong></sub>
+      </td>
+      <td align="center" width="20%">
+        <img src="docs/assets/screenshots/plugins.jpg" width="180" alt="插件中心" />
+        <br />
+        <sub><strong>微内核插件中心</strong></sub>
+      </td>
+    </tr>
+  </table>
+</div>
 
 ---
 
