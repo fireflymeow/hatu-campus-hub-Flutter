@@ -38,7 +38,9 @@ android {
         }
 
         release {
-            ndk.abiFilters.add("arm64-v8a")
+            if (project.findProperty("split-per-abi")?.toString() != "true") {
+                ndk.abiFilters.add("arm64-v8a")
+            }
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
