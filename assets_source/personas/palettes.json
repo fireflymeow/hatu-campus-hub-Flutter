@@ -1,0 +1,461 @@
+{
+ "bot-1": {
+  "body": "#FFF0CC",
+  "face": "#233662",
+  "colors": [
+   {
+    "hex": "#AAC9E4",
+    "name": "原底色 · 浅冷蓝",
+    "contrast": 1.53
+   },
+   {
+    "hex": "#E8B4A2",
+    "name": "浅珊瑚",
+    "contrast": 1.62
+   },
+   {
+    "hex": "#9DBFA6",
+    "name": "鼠尾草绿",
+    "contrast": 1.78
+   },
+   {
+    "hex": "#D8B25A",
+    "name": "麦黄",
+    "contrast": 1.78
+   },
+   {
+    "hex": "#7FB6D9",
+    "name": "天青",
+    "contrast": 1.94
+   },
+   {
+    "hex": "#B49BC8",
+    "name": "藕紫",
+    "contrast": 2.2
+   },
+   {
+    "hex": "#D99A78",
+    "name": "暖陶土",
+    "contrast": 2.1
+   },
+   {
+    "hex": "#66809A",
+    "name": "灰蓝",
+    "contrast": 3.63
+   },
+   {
+    "hex": "#3D5F63",
+    "name": "深青",
+    "contrast": 6.16
+   },
+   {
+    "hex": "#4A3B5C",
+    "name": "深靛紫",
+    "contrast": 8.97
+   }
+  ],
+  "default": "#AAC9E4"
+ },
+ "book-1": {
+  "body": "#51342A",
+  "face": "#FFF0B9",
+  "default": "#ACC4A1",
+  "colors": [
+   {
+    "hex": "#ACC4A1",
+    "name": "原底色 · 浅鼠尾草绿",
+    "contrast": 5.96
+   },
+   {
+    "hex": "#D9C08A",
+    "name": "麦芽黄",
+    "contrast": 6.33
+   },
+   {
+    "hex": "#E8B4A2",
+    "name": "浅珊瑚",
+    "contrast": 6.13
+   },
+   {
+    "hex": "#A8C4C0",
+    "name": "浅水青",
+    "contrast": 6.04
+   },
+   {
+    "hex": "#9FB7D9",
+    "name": "天青",
+    "contrast": 5.47
+   },
+   {
+    "hex": "#D6A982",
+    "name": "暖陶土",
+    "contrast": 5.26
+   },
+   {
+    "hex": "#C78F8A",
+    "name": "玫瑰陶",
+    "contrast": 4.12
+   },
+   {
+    "hex": "#7C8F6B",
+    "name": "苔绿",
+    "contrast": 3.2
+   },
+   {
+    "hex": "#5F7F84",
+    "name": "深青",
+    "contrast": 2.59
+   },
+   {
+    "hex": "#6B5B7B",
+    "name": "深靛紫",
+    "contrast": 1.82
+   }
+  ],
+  "detail": "#51342A"
+ },
+ "book-2": {
+  "body": "#653D72",
+  "face": "#FFE0BD",
+  "default": "#CFB3D2",
+  "colors": [
+   {
+    "hex": "#CFB3D2",
+    "name": "原底色 · 浅丁香",
+    "contrast": 4.48
+   },
+   {
+    "hex": "#E8C9CE",
+    "name": "柔粉",
+    "contrast": 5.55
+   },
+   {
+    "hex": "#C9C2E8",
+    "name": "淡紫蓝",
+    "contrast": 5.02
+   },
+   {
+    "hex": "#E0B8C8",
+    "name": "粉紫",
+    "contrast": 4.81
+   },
+   {
+    "hex": "#A89070",
+    "name": "驼色",
+    "contrast": 2.8
+   },
+   {
+    "hex": "#C99A8A",
+    "name": "陶土",
+    "contrast": 3.44
+   },
+   {
+    "hex": "#9FB0D8",
+    "name": "矢车菊",
+    "contrast": 3.93
+   },
+   {
+    "hex": "#B79BC8",
+    "name": "藕紫",
+    "contrast": 3.46
+   },
+   {
+    "hex": "#5F8A7A",
+    "name": "墨绿",
+    "contrast": 2.19
+   },
+   {
+    "hex": "#4F6F7A",
+    "name": "深蓝绿",
+    "contrast": 1.58
+   }
+  ],
+  "detail": "#653D72"
+ },
+ "sparkle-1": {
+  "body": "#FFE276",
+  "face": "#563759",
+  "default": "#9D9BD1",
+  "colors": [
+   {
+    "hex": "#9D9BD1",
+    "name": "原底色 · 浅蓝紫",
+    "contrast": 2.04
+   },
+   {
+    "hex": "#B0A8C8",
+    "name": "浅灰紫",
+    "contrast": 1.77
+   },
+   {
+    "hex": "#C4A8A0",
+    "name": "浅陶",
+    "contrast": 1.73
+   },
+   {
+    "hex": "#A8B4C8",
+    "name": "雾灰蓝",
+    "contrast": 1.63
+   },
+   {
+    "hex": "#7F9BC4",
+    "name": "中蓝",
+    "contrast": 2.22
+   },
+   {
+    "hex": "#8A7FA8",
+    "name": "灰紫",
+    "contrast": 2.89
+   },
+   {
+    "hex": "#B08F8A",
+    "name": "灰玫瑰",
+    "contrast": 2.3
+   },
+   {
+    "hex": "#96706B",
+    "name": "暖棕玫",
+    "contrast": 3.4
+   },
+   {
+    "hex": "#6B5A85",
+    "name": "深紫",
+    "contrast": 4.78
+   },
+   {
+    "hex": "#3F5560",
+    "name": "深青灰",
+    "contrast": 6.12
+   }
+  ]
+ },
+ "heart-1": {
+  "body": "#E4F5FF",
+  "face": "#28335D",
+  "default": "#BC8297",
+  "colors": [
+   {
+    "hex": "#BC8297",
+    "name": "原底色 · 灰调玫瑰",
+    "contrast": 2.77
+   },
+   {
+    "hex": "#C9AEC0",
+    "name": "浅藕荷",
+    "contrast": 1.83
+   },
+   {
+    "hex": "#A9C0D9",
+    "name": "雾天青",
+    "contrast": 1.67
+   },
+   {
+    "hex": "#C9B896",
+    "name": "浅麦",
+    "contrast": 1.74
+   },
+   {
+    "hex": "#9FB9AE",
+    "name": "浅鼠尾草",
+    "contrast": 1.88
+   },
+   {
+    "hex": "#D0A08F",
+    "name": "暖陶粉",
+    "contrast": 2.06
+   },
+   {
+    "hex": "#7E93AC",
+    "name": "灰蓝",
+    "contrast": 2.82
+   },
+   {
+    "hex": "#8C7F9E",
+    "name": "灰紫",
+    "contrast": 3.28
+   },
+   {
+    "hex": "#5F6E86",
+    "name": "深雾蓝",
+    "contrast": 2.36
+   },
+   {
+    "hex": "#6E5A5F",
+    "name": "深玫瑰灰",
+    "contrast": 1.91
+   }
+  ]
+ },
+ "due-1": {
+  "body": "#482854",
+  "face": "#FFF1BB",
+  "default": "#C58473",
+  "colors": [
+   {
+    "hex": "#C58473",
+    "name": "原底色 · 灰调珊瑚",
+    "contrast": 4.05
+   },
+   {
+    "hex": "#E3C08E",
+    "name": "麦芽黄",
+    "contrast": 7.14
+   },
+   {
+    "hex": "#EFC5B0",
+    "name": "浅陶粉",
+    "contrast": 7.78
+   },
+   {
+    "hex": "#A8C4C0",
+    "name": "浅水青",
+    "contrast": 6.63
+   },
+   {
+    "hex": "#9FB7D9",
+    "name": "天青",
+    "contrast": 6.0
+   },
+   {
+    "hex": "#C7A6C0",
+    "name": "藕荷",
+    "contrast": 5.65
+   },
+   {
+    "hex": "#8FA97F",
+    "name": "苔绿",
+    "contrast": 4.77
+   },
+   {
+    "hex": "#7C8FA8",
+    "name": "灰蓝",
+    "contrast": 3.72
+   },
+   {
+    "hex": "#5F7F84",
+    "name": "深青",
+    "contrast": 2.84
+   },
+   {
+    "hex": "#6B5B7B",
+    "name": "深靛紫",
+    "contrast": 2.0
+   }
+  ],
+  "detail": "#482854"
+ },
+ "campus-1": {
+  "body": "#FFF0A4",
+  "face": "#244939",
+  "default": "#799FC2",
+  "colors": [
+   {
+    "hex": "#799FC2",
+    "name": "原底色 · 湖蓝",
+    "contrast": 2.42
+   },
+   {
+    "hex": "#8FB4A8",
+    "name": "浅水绿",
+    "contrast": 1.97
+   },
+   {
+    "hex": "#A9B4C9",
+    "name": "雾蓝灰",
+    "contrast": 1.81
+   },
+   {
+    "hex": "#C0A9A0",
+    "name": "浅陶",
+    "contrast": 1.94
+   },
+   {
+    "hex": "#88A9C9",
+    "name": "中湖蓝",
+    "contrast": 2.13
+   },
+   {
+    "hex": "#9E8FB0",
+    "name": "灰紫",
+    "contrast": 2.6
+   },
+   {
+    "hex": "#6B8F86",
+    "name": "深水青",
+    "contrast": 3.09
+   },
+   {
+    "hex": "#7A6A8F",
+    "name": "深紫灰",
+    "contrast": 4.26
+   },
+   {
+    "hex": "#4F6E62",
+    "name": "墨绿",
+    "contrast": 4.88
+   },
+   {
+    "hex": "#3F5560",
+    "name": "深青灰",
+    "contrast": 6.81
+   }
+  ]
+ },
+ "sparkle-2": {
+  "body": "#FFABB5",
+  "face": "#542A4A",
+  "default": "#8A9BC0",
+  "colors": [
+   {
+    "hex": "#8A9BC0",
+    "name": "蓝紫",
+    "contrast": 1.56
+   },
+   {
+    "hex": "#8F9FA8",
+    "name": "雾蓝灰",
+    "contrast": 1.53
+   },
+   {
+    "hex": "#B08F9A",
+    "name": "灰玫瑰",
+    "contrast": 1.62
+   },
+   {
+    "hex": "#A08890",
+    "name": "粉灰玫瑰",
+    "contrast": 1.83
+   },
+   {
+    "hex": "#6E8FA8",
+    "name": "中蓝",
+    "contrast": 1.91
+   },
+   {
+    "hex": "#7F7FA0",
+    "name": "灰紫蓝",
+    "contrast": 2.16
+   },
+   {
+    "hex": "#8A6E5F",
+    "name": "暖棕",
+    "contrast": 2.62
+   },
+   {
+    "hex": "#5F7F8F",
+    "name": "青灰",
+    "contrast": 2.39
+   },
+   {
+    "hex": "#6B5A6E",
+    "name": "深紫灰",
+    "contrast": 3.55
+   },
+   {
+    "hex": "#3F4F5F",
+    "name": "深蓝灰",
+    "contrast": 4.71
+   }
+  ]
+ }
+}

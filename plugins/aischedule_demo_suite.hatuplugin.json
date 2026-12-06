@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 2,
+  "id": "org.community.aischedule_demo",
+  "name": "示例课表和校园服务",
+  "author": "湖应通社区示例",
+  "version": "1.0.0",
+  "description": "示例插件：从教务网页导入课表，附带一周示例课表、校历作息、教务网页和常用电话。",
+  "category": "academic",
+  "permissions": [
+    "network:jw.example.edu.cn",
+    "script:sandbox_js",
+    "timetable:read_write",
+    "feature:mount"
+  ],
+  "allowedHosts": [
+    "jw.example.edu.cn"
+  ],
+  "preferences": [
+    {
+      "key": "preferOfflineStatic",
+      "label": "无网时优先展示示例课表",
+      "type": "boolean",
+      "description": "尚未登录示例教务域名时，直接加载内置 staticData 周课表供预览。",
+      "defaultValue": true
+    }
+  ],
+  "contributes": {
+    "timetable": {
+      "driver": "aischedule_js",
+      "schoolName": "示例大学",
+      "webLoginUrl": "https://jw.example.edu.cn/login",
+      "apiBaseUrl": "",
+      "allowedHosts": [
+        "jw.example.edu.cn"
+      ],
+      "capabilities": [
+        "课表",
+        "校历指南",
+        "常用服务查询"
+      ],
+      "maxWeek": 20,
+      "semesterStartMonday": "2026-09-07",
+      "sectionTimes": [
+        { "period": 1, "startTime": "08:00", "endTime": "08:45" },
+        { "period": 2, "startTime": "08:55", "endTime": "09:40" },
+        { "period": 3, "startTime": "10:00", "endTime": "10:45" },
+        { "period": 4, "startTime": "10:55", "endTime": "11:40" },
+        { "period": 5, "startTime": "14:00", "endTime": "14:45" },
+        { "period": 6, "startTime": "14:55", "endTime": "15:40" },
+        { "period": 7, "startTime": "16:00", "endTime": "16:45" },
+        { "period": 8, "startTime": "16:55", "endTime": "17:40" },
+        { "period": 9, "startTime": "19:00", "endTime": "19:45" },
+        { "period": 10, "startTime": "19:55", "endTime": "20:40" }
+      ],
+      "jsProvider": "function scheduleHtmlProvider(iframeContent, frameContent, dom) {\n  const doc = dom || document;\n  const table = doc.querySelector('#kbgrid_table_0, .timetable-grid, table[data-timetable]');\n  if (table) return table.outerHTML;\n  if (iframeContent && iframeContent.trim().length > 0) return iframeContent;\n  if (frameContent && frameContent.trim().length > 0) return frameContent;\n  return doc.body ? doc.body.innerHTML : '';\n}",
+      "jsParser": "function scheduleHtmlParser(html) {\n  const result = [];\n  const doc = new DOMParser().parseFromString(String(html || ''), 'text/html');\n  const cards = doc.querySelectorAll('[data-course-name], .course-card');\n  cards.forEach((el) => {\n    const name = (el.getAttribute('data-course-name') || el.textContent || '').trim();\n    if (!name) return;\n    const day = Number(el.getAttribute('data-day') || 1);\n    const start = Number(el.getAttribute('data-start') || 1);\n    const end = Number(el.getAttribute('data-end') || start);\n    const weeksRaw = (el.getAttribute('data-weeks') || '1-16').split(',');\n    const weeks = [];\n    weeksRaw.forEach((seg) => {\n      const part = seg.trim();\n      const m = /^(\\d+)-(\\d+)$/.exec(part);\n      if (m) {\n        for (let w = Number(m[1]); w <= Number(m[2]); w++) weeks.push(w);\n      } else if (/^\\d+$/.test(part)) {\n        weeks.push(Number(part));\n      }\n    });\n    const sections = [];\n    for (let s = start; s <= end; s++) sections.push(s);\n    result.push({\n      name,\n      position: (el.getAttribute('data-room') || '').trim(),\n      teacher: (el.getAttribute('data-teacher') || '').trim(),\n      weeks: weeks.length > 0 ? weeks : [1],\n      day: day >= 1 && day <= 7 ? day : 1,\n      sections: sections.length > 0 ? sections : [1]\n    });\n  });\n  return result;\n}",
+      "jsTimer": "function scheduleTimer() {\n  return {\n    totalWeek: 20,\n    startSemester: '2026-09-07',\n    startWithSunday: false,\n    showWeekend: true,\n    forenoon: 4,\n    afternoon: 4,\n    night: 2,\n    sections: [\n      { section: 1, startTime: '08:00', endTime: '08:45' },\n      { section: 2, startTime: '08:55', endTime: '09:40' },\n      { section: 3, startTime: '10:00', endTime: '10:45' },\n      { section: 4, startTime: '10:55', endTime: '11:40' },\n      { section: 5, startTime: '14:00', endTime: '14:45' },\n      { section: 6, startTime: '14:55', endTime: '15:40' },\n      { section: 7, startTime: '16:00', endTime: '16:45' },\n      { section: 8, startTime: '16:55', endTime: '17:40' },\n      { section: 9, startTime: '19:00', endTime: '19:45' },\n      { section: 10, startTime: '19:55', endTime: '20:40' }\n    ]\n  };\n}",
+      "staticData": {
+        "semesterId": "2026-2027-1",
+        "currentWeek": 1,
+        "maxWeek": 20,
+        "courses": [
+          {
+            "id": "demo-cs101",
+            "courseId": "CS101",
+            "name": "数据结构与算法",
+            "teacher": "张明",
+            "location": "一教 302",
+            "dayOfWeek": 1,
+            "periods": [1, 2],
+            "startTime": "08:00",
+            "endTime": "09:40",
+            "teachingWeeks": "1-16周",
+            "weekNumbers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+          },
+          {
+            "id": "demo-math201",
+            "courseId": "MATH201",
+            "name": "概率论与数理统计",
+            "teacher": "李华",
+            "location": "二教 105",
+            "dayOfWeek": 2,
+            "periods": [3, 4],
+            "startTime": "10:00",
+            "endTime": "11:40",
+            "teachingWeeks": "1-16周",
+            "weekNumbers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+          },
+          {
+            "id": "demo-os301",
+            "courseId": "CS301",
+            "name": "操作系统原理",
+            "teacher": "王芳",
+            "location": "实验楼 B401",
+            "dayOfWeek": 3,
+            "periods": [5, 6],
+            "startTime": "14:00",
+            "endTime": "15:40",
+            "teachingWeeks": "1-16周",
+            "weekNumbers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+          },
+          {
+            "id": "demo-eng102",
+            "courseId": "ENG102",
+            "name": "大学学术英语",
+            "teacher": "陈静",
+            "location": "外语楼 208",
+            "dayOfWeek": 4,
+            "periods": [1, 2],
+            "startTime": "08:00",
+            "endTime": "09:40",
+            "teachingWeeks": "1-14周",
+            "weekNumbers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+          },
+          {
+            "id": "demo-pe204",
+            "courseId": "PE204",
+            "name": "羽毛球专项选修",
+            "teacher": "周伟",
+            "location": "体育馆 2 号场",
+            "dayOfWeek": 5,
+            "periods": [7, 8],
+            "startTime": "16:00",
+            "endTime": "17:40",
+            "teachingWeeks": "1-16周",
+            "weekNumbers": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+          }
+        ]
+      }
+    },
+    "featureSections": [
+      {
+        "id": "demo.campus",
+        "title": "校园指南",
+        "order": 10,
+        "nodes": [
+          {
+            "id": "demo.guide.calendar",
+            "title": "校历和作息",
+            "glyph": "calendar",
+            "template": "guidePage",
+            "driver": "static_guide",
+            "openHook": true,
+            "config": {
+              "summary": "2026-2027 学年第一学期校历和作息",
+              "blocks": [
+                {
+                  "title": "学期关键节点",
+                  "items": [
+                    "第 1 周周一（2026-09-07）开始上课",
+                    "第 1–18 周正常上课",
+                    "第 19–20 周期末考试"
+                  ]
+                },
+                {
+                  "title": "上课时间表",
+                  "items": [
+                    "上午（1–4 节）：08:00–11:40",
+                    "下午（5–8 节）：14:00–17:40",
+                    "晚间（9–10 节）：19:00–20:40"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "demo.academic.web",
+            "title": "教务系统",
+            "glyph": "web",
+            "template": "webview",
+            "driver": "controlled_webview",
+            "openHook": true,
+            "config": {
+              "url": "https://jw.example.edu.cn/login",
+              "title": "示例大学教务系统",
+              "hint": "登录后可在课表页触发 AISchedule 提取。"
+            }
+          },
+          {
+            "id": "demo.campus.hotlines",
+            "title": "校内服务电话",
+            "glyph": "phone",
+            "template": "queryList",
+            "driver": "static_query_list",
+            "openHook": true,
+            "config": {
+              "searchable": true,
+              "emptyText": "没找到这个电话",
+              "items": [
+                {
+                  "title": "教务处学籍与考务科",
+                  "subtitle": "行政楼 203 · 工作日 08:30–17:00",
+                  "value": "010-5550-1001"
+                },
+                {
+                  "title": "校园网络与信息化报修",
+                  "subtitle": "信息中心 101 · 每日 08:00–22:00",
+                  "value": "010-5550-1002"
+                },
+                {
+                  "title": "后勤水电报修调度",
+                  "subtitle": "24 小时值班热线",
+                  "value": "010-5550-1003"
+                },
+                {
+                  "title": "校医院急诊值班室",
+                  "subtitle": "24 小时接诊",
+                  "value": "010-5550-1004"
+                },
+                {
+                  "title": "大学生心理健康中心",
+                  "subtitle": "学生活动中心 305 · 预约咨询",
+                  "value": "010-5550-1005"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

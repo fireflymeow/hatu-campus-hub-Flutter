@@ -1,0 +1,57 @@
+name: Nightly APK
+
+on:
+  push:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Build Nightly APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      PUB_HOSTED_URL: https://pub.flutter-io.cn
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: 安装 Flutter 3.50.1
+        run: |
+          git clone --depth 1 --branch 3.50.1 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = ae9b586f34a8443573f82ef57c3bf914a908cbf7
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/flutter/bin/flutter" config --no-analytics
+
+      - name: 构建每夜版
+        run: |
+          flutter pub get --enforce-lockfile
+          version="0.0.0-dev.${GITHUB_RUN_NUMBER}"
+          flutter build apk --release --no-pub --build-name="$version" --build-number="$GITHUB_RUN_NUMBER"
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/湖应通-每夜版-$version.apk"
+          (cd dist && sha256sum -- *.apk > SHA256SUMS.txt)
+
+      - name: 停止 Gradle daemon
+        if: always()
+        working-directory: android
+        run: |
+          if [ -f gradlew ]; then
+            bash gradlew --stop
+          fi
+
+      - name: 上传每夜版
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: 湖应通-每夜版-dev.${{ github.run_number }}
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14

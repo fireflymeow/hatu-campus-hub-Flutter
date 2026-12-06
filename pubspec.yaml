@@ -1,0 +1,65 @@
+name: hatucampushub
+description: 湖应通——湖南应用技术学院校园助手（Flutter 版）。
+publish_to: 'none'
+
+# 应用语义版本号与 Android 构建号（versionName+versionCode）。
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  archive: 4.7.1
+  xml: 7.0.1
+  dio: ^5.9.0
+  drift: ^2.32.0
+  flutter:
+    sdk: flutter
+  # 6.1.x 仍引用 AGP 9 不支持的 proguard-android.txt。
+  flutter_inappwebview: 6.2.0-beta.3
+  flutter_localizations:
+    sdk: flutter
+  flutter_math_fork: ^0.7.4
+  flutter_riverpod: ^3.4.3
+  flutter_secure_storage: ^10.0.0
+  # 预制头像的矢量角色：SVG 资源随包分发，透明的角色层叠在用户自选底色上。
+  flutter_svg: 2.5.1
+  html: ^0.15.7
+  image: 4.13.1
+  intl: any
+  markdown: ^7.3.1
+  path_provider: ^2.1.6
+  pdfrx_engine: 0.9.6
+  pointycastle: ^4.0.0
+  timezone: ^0.11.0
+  # vendored，含本地性能优化与平台开关补丁；来源、commit 与补丁清单见 third_party/prism_ui/VENDORED.md。
+  prism_ui:
+    path: third_party/prism_ui
+  android_intent_plus: ^6.1.0
+  package_info_plus: ^10.2.2
+  share_plus: 13.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  generate: true
+  assets:
+    - assets/about/
+    - assets/library/
+    - assets/ai_mermaid/
+    - assets/ai/personas/
+    # 首启播种的 3 个官方套组（与 plugins/ 下原件逐字节一致，见 test/lint 守卫）。
+    - assets/plugins/edu.hatu.campus.suite.hatuplugin.json
+    - assets/plugins/com.hatu.homework.chaoxing.hatuplugin.json
+    - assets/plugins/com.hatu.homework.ityxb.hatuplugin.json
+
+# 启动图标：dart run flutter_launcher_icons。
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets_source/launcher/hatucampushub_campus_launcher.png
+  min_sdk_android: 26

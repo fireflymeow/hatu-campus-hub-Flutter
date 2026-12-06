@@ -1,0 +1,62 @@
+[
+ {
+  "hex": "#AAC9E4",
+  "name": "原底色 · 浅冷蓝",
+  "c_ivory": 1.53,
+  "c_navy": 6.86
+ },
+ {
+  "hex": "#E8B4A2",
+  "name": "浅珊瑚",
+  "c_ivory": 1.62,
+  "c_navy": 6.47
+ },
+ {
+  "hex": "#9DBFA6",
+  "name": "鼠尾草绿",
+  "c_ivory": 1.78,
+  "c_navy": 5.88
+ },
+ {
+  "hex": "#D8B25A",
+  "name": "麦黄",
+  "c_ivory": 1.78,
+  "c_navy": 5.88
+ },
+ {
+  "hex": "#7FB6D9",
+  "name": "天青",
+  "c_ivory": 1.94,
+  "c_navy": 5.4
+ },
+ {
+  "hex": "#B49BC8",
+  "name": "藕紫",
+  "c_ivory": 2.2,
+  "c_navy": 4.77
+ },
+ {
+  "hex": "#D99A78",
+  "name": "暖陶土",
+  "c_ivory": 2.1,
+  "c_navy": 4.98
+ },
+ {
+  "hex": "#66809A",
+  "name": "灰蓝",
+  "c_ivory": 3.63,
+  "c_navy": 2.88
+ },
+ {
+  "hex": "#3D5F63",
+  "name": "深青",
+  "c_ivory": 6.16,
+  "c_navy": 1.7
+ },
+ {
+  "hex": "#4A3B5C",
+  "name": "深靛紫",
+  "c_ivory": 8.97,
+  "c_navy": 1.17
+ }
+]

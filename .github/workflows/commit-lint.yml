@@ -1,0 +1,68 @@
+name: Commit Message Lint
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+jobs:
+  commit-lint:
+    name: Enforce English Conventional Commits
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate commit messages
+        shell: python
+        run: |
+          import os, re, subprocess, sys
+
+          event = os.environ.get("GITHUB_EVENT_NAME", "")
+          if event == "pull_request":
+              base = os.environ.get("GITHUB_BASE_REF", "main")
+              rev_range = f"origin/{base}..HEAD"
+          else:
+              rev_range = "HEAD~20..HEAD"
+
+          res = subprocess.run(
+              ["git", "log", "--format=%H%x1f%B%x1e", rev_range],
+              capture_output=True, text=True, encoding="utf-8", errors="replace",
+          )
+          if res.returncode != 0:
+              res = subprocess.run(
+                  ["git", "log", "--format=%H%x1f%B%x1e", "HEAD"],
+                  capture_output=True, text=True, encoding="utf-8", errors="replace",
+              )
+
+          cjk_re = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]")
+          conv_re = re.compile(
+              r"^(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([a-z0-9._/-]+\))?!?:\s+\S+"
+          )
+          merge_re = re.compile(r'^(?:Merge |Revert ")')
+
+          errors = []
+          for record in res.stdout.split("\x1e"):
+              record = record.strip()
+              if not record or "\x1f" not in record:
+                  continue
+              sha, msg = record.split("\x1f", 1)
+              subject = msg.splitlines()[0].strip() if msg.splitlines() else ""
+              if cjk_re.search(msg):
+                  errors.append(f"{sha[:7]}: contains Chinese/CJK characters -> {subject!r}")
+              elif not conv_re.match(subject) and not merge_re.match(subject):
+                  errors.append(f"{sha[:7]}: does not match Conventional Commits -> {subject!r}")
+
+          if errors:
+              print("Commit message lint failed:")
+              for e in errors:
+                  print("  -", e)
+              sys.exit(1)
+
+          print("All checked commit messages follow English Conventional Commits.")

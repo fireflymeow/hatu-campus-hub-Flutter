@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "id": "com.hatu.feature.homework_tools",
+  "name": "作业工具箱",
+  "author": "湖应通官方",
+  "version": "1.0.0",
+  "description": "为作业容器提供待办 TXT 导出与全局作业快捷悬浮球，并集中管理临期提醒窗口与导出文件名前缀。",
+  "category": "feature",
+  "permissions": [
+    "homework:read",
+    "storage:export",
+    "clipboard:write",
+    "navigation:jump",
+    "feature:mount"
+  ],
+  "preferences": [
+    {
+      "key": "dueSoonWindowHours",
+      "label": "临期作业提醒窗口（小时）",
+      "type": "number",
+      "description": "距离截止时间小于该小时数时在底栏与待办列表高亮提示。",
+      "defaultValue": 48
+    },
+    {
+      "key": "homeworkExportPrefix",
+      "label": "作业导出文件名开头",
+      "type": "text",
+      "description": "导出待办作业 TXT 时，文件名用它开头。",
+      "defaultValue": "hatu_homework"
+    }
+  ],
+  "contributes": {
+    "extensions": [
+      {
+        "id": "hw.ext.export_txt",
+        "mount": "homeworkAction",
+        "action": "exportHomeworkTxt",
+        "label": "导出 TXT",
+        "iconName": "download",
+        "fileNamePrefix": "hatu_homework"
+      },
+      {
+        "id": "hw.ext.quick_ball",
+        "mount": "floatingBall",
+        "action": "quickJump",
+        "label": "作业",
+        "iconName": "homework",
+        "target": "homework"
+      }
+    ]
+  }
+}

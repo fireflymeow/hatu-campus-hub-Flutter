@@ -1,0 +1,68 @@
+#!/usr/bin/env sh
+# Enforce English-only Conventional Commits (reject Chinese / CJK characters).
+# Enable locally via: git config core.hooksPath .githooks
+
+msg_file="$1"
+if [ -z "$msg_file" ] || [ ! -f "$msg_file" ]; then
+  exit 0
+fi
+
+# Strip comment lines starting with '#'
+msg="$(grep -v '^#' "$msg_file")"
+subject="$(printf '%s\n' "$msg" | head -n 1)"
+
+# Allow auto-generated merge/revert commits if they contain no CJK characters
+if command -v python3 >/dev/null 2>&1; then
+  PY=python3
+elif command -v python >/dev/null 2>&1; then
+  PY=python
+else
+  PY=""
+fi
+
+if [ -n "$PY" ]; then
+  "$PY" - "$msg_file" <<'EOF'
+import re, sys
+
+with open(sys.argv[1], 'r', encoding='utf-8', errors='replace') as f:
+    lines = [l for l in f.read().splitlines() if not l.lstrip().startswith('#')]
+
+body = '\n'.join(lines).strip()
+subject = lines[0].strip() if lines else ''
+
+cjk_re = re.compile(r'[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3000-\u303f\uff00-\uffef]')
+if cjk_re.search(body):
+    sys.stderr.write(
+        '\n[commit-msg] ERROR: Chinese / CJK characters are not allowed in commit messages.\n'
+        'Please write commit messages in English using Conventional Commits, e.g.:\n'
+        '  feat: add schedule quick parser\n'
+        '  fix(homework): handle expired session gracefully\n'
+        '  docs: update README architecture diagram\n\n'
+    )
+    sys.exit(1)
+
+conv_re = re.compile(
+    r'^(?:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(?:\([a-z0-9._/-]+\))?!?:\s+\S+'
+)
+merge_re = re.compile(r'^(?:Merge |Revert ")')
+
+if not subject or (not conv_re.match(subject) and not merge_re.match(subject)):
+    sys.stderr.write(
+        f'\n[commit-msg] ERROR: Commit subject must follow English Conventional Commits:\n'
+        f'  Got: "{subject}"\n'
+        '  Expected: <type>(<optional-scope>): <english description>\n'
+        '  Types: feat | fix | docs | style | refactor | perf | test | build | ci | chore | revert\n\n'
+    )
+    sys.exit(1)
+EOF
+  exit $?
+fi
+
+# Fallback check without Python: reject non-ASCII characters in commit message
+if printf '%s' "$msg" | LC_ALL=C grep -q '[^ -~	]'; then
+  echo "" >&2
+  echo "[commit-msg] ERROR: Non-ASCII / Chinese characters are not allowed in commit messages." >&2
+  echo "Please use English Conventional Commits (e.g. 'feat: ...', 'fix: ...', 'docs: ...')." >&2
+  echo "" >&2
+  exit 1
+fi

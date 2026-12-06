@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 2,
+  "id": "com.hatu.feature.demo_export",
+  "name": "示例课表导出",
+  "author": "湖应通社区示例",
+  "version": "1.0.0",
+  "description": "把示例课表导成日历文件（ICS）。",
+  "category": "feature",
+  "permissions": [
+    "storage:export"
+  ],
+  "preferences": [
+    {
+      "key": "exportPrefix",
+      "label": "课表导出文件名开头",
+      "type": "text",
+      "description": "导出示例课表日历文件时，文件名用它开头。",
+      "defaultValue": "aischedule_demo"
+    }
+  ],
+  "contributes": {
+    "extensions": [
+      {
+        "id": "demo.ext.timetable_ics",
+        "mount": "timetableAction",
+        "action": "exportTimetableIcs",
+        "label": "导出课表 ICS",
+        "iconName": "calendar",
+        "fileNamePrefix": "aischedule_demo"
+      }
+    ]
+  }
+}

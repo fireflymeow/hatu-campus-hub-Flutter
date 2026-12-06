@@ -1,0 +1,494 @@
+{
+ "meta": {
+  "version": "persona-final-1",
+  "date": "2026-12-05",
+  "approved": "#65（owner 2025-12-04 批准：通用色板按面罩 ≥3:1 收紧、嘴角加粗、学习 book-1、灵感 sparkle-2 默认 #8A9BC0）",
+  "wcag": "WCAG 2.1 相对亮度 L = 0.2126R+0.7152G+0.0722B（sRGB 线性化），对比度 = (Lmax+0.05)/(Lmin+0.05)",
+  "roles": [
+   "bot-1",
+   "book-1",
+   "sparkle-2"
+  ],
+  "order": "colors 数组顺序即 App 色板显示顺序；default 为默认选中色",
+  "source": {
+   "bot-1": "persona-svg-pilot/bot.svg（仅嘴部改粗）+ persona-svg/palettes.json",
+   "book-1": "persona-svg/book-1.svg（原样拷贝）+ persona-svg/palettes.json",
+   "sparkle-2": "persona-svg/sparkle-2.svg（原样拷贝）+ persona-svg/palettes.json"
+  }
+ },
+ "bot-1": {
+  "name": "通用助手 · 湖小应",
+  "slot": "通用",
+  "svg": "bot-1.svg",
+  "viewBox": "0 0 1254 1254",
+  "body": "#FFF0CC",
+  "face": "#233662",
+  "default": "#AAC9E4",
+  "layers": {
+   "body": "g.p-body",
+   "face": "g.p-face"
+  },
+  "criteria": {
+   "face_min": 3.0,
+   "body_min": 1.5,
+   "text": "底色 vs 面罩 ≥3.0，且 vs 象牙白 ≥1.5"
+  },
+  "colors": [
+   {
+    "order": 1,
+    "hex": "#AAC9E4",
+    "name": "原底色 · 浅冷蓝",
+    "status": "kept",
+    "luminance": 0.5592,
+    "contrast": {
+     "face": 6.86,
+     "body": 1.53
+    },
+    "verdict": "pass"
+   },
+   {
+    "order": 2,
+    "hex": "#E8B4A2",
+    "name": "浅珊瑚",
+    "status": "kept",
+    "luminance": 0.5241,
+    "contrast": {
+     "face": 6.47,
+     "body": 1.62
+    },
+    "verdict": "pass"
+   },
+   {
+    "order": 3,
+    "hex": "#9DBFA6",
+    "name": "鼠尾草绿",
+    "status": "kept",
+    "luminance": 0.4718,
+    "contrast": {
+     "face": 5.88,
+     "body": 1.78
+    },
+    "verdict": "pass"
+   },
+   {
+    "order": 4,
+    "hex": "#D8B25A",
+    "name": "麦黄",
+    "status": "kept",
+    "luminance": 0.4718,
+    "contrast": {
+     "face": 5.88,
+     "body": 1.78
+    },
+    "verdict": "pass"
+   },
+   {
+    "order": 5,
+    "hex": "#7FB6D9",
+    "name": "天青",
+    "status": "kept",
+    "luminance": 0.4298,
+    "contrast": {
+     "face": 5.4,
+     "body": 1.94
+    },
+    "verdict": "pass"
+   },
+   {
+    "order": 6,
+    "hex": "#B49BC8",
+    "name": "藕紫",
+    "status": "kept",
+    "luminance": 0.3732,
+    "contrast": {
+     "face": 4.77,
+     "body": 2.2
+    },
+    "verdict": "pass"
+   },
+   {
+    "order": 7,
+    "hex": "#D99A78",
+    "name": "暖陶土",
+    "status": "kept",
+    "luminance": 0.3922,
+    "contrast": {
+     "face": 4.98,
+     "body": 2.1
+    },
+    "verdict": "pass"
+   },
+   {
+    "order": 8,
+    "hex": "#7C8FA8",
+    "name": "雾蓝",
+    "status": "replaced",
+    "luminance": 0.2676,
+    "contrast": {
+     "face": 3.58,
+     "body": 2.93
+    },
+    "verdict": "pass",
+    "replaces": {
+     "hex": "#66809A",
+     "name": "灰蓝",
+     "contrast_face": 2.88,
+     "contrast_body": 3.63
+    }
+   },
+   {
+    "order": 9,
+    "hex": "#6E9088",
+    "name": "水青灰",
+    "status": "replaced",
+    "luminance": 0.2504,
+    "contrast": {
+     "face": 3.38,
+     "body": 3.09
+    },
+    "verdict": "pass",
+    "replaces": {
+     "hex": "#3D5F63",
+     "name": "深青",
+     "contrast_face": 1.7,
+     "contrast_body": 6.16
+    }
+   },
+   {
+    "order": 10,
+    "hex": "#8C7FA0",
+    "name": "雾紫",
+    "status": "replaced",
+    "luminance": 0.2329,
+    "contrast": {
+     "face": 3.19,
+     "body": 3.28
+    },
+    "verdict": "pass",
+    "replaces": {
+     "hex": "#4A3B5C",
+     "name": "深靛紫",
+     "contrast_face": 1.17,
+     "contrast_body": 8.97
+    }
+   }
+  ],
+  "rejected": [
+   {
+    "hex": "#66809A",
+    "name": "灰蓝",
+    "reason": "与面罩 2.88 < 3.0"
+   },
+   {
+    "hex": "#3D5F63",
+    "name": "深青",
+    "reason": "与面罩 1.70 < 3.0"
+   },
+   {
+    "hex": "#4A3B5C",
+    "name": "深靛紫",
+    "reason": "与面罩 1.17 < 3.0"
+   }
+  ]
+ },
+ "book-1": {
+  "name": "学习 · 书灵",
+  "slot": "学习",
+  "svg": "book-1.svg",
+  "viewBox": "0 0 1254 1254",
+  "body": "#51342A",
+  "face": "#FFF0B9",
+  "detail": "#51342A",
+  "default": "#ACC4A1",
+  "layers": {
+   "body": "g.p-body",
+   "face": "g.p-face",
+   "detail": "g.p-detail"
+  },
+  "criteria": {
+   "body_min": 1.5,
+   "text": "底色 vs 外轮廓 #51342A ≥1.5（沿用第一轮判定）"
+  },
+  "colors": [
+   {
+    "order": 1,
+    "hex": "#ACC4A1",
+    "name": "原底色 · 浅鼠尾草绿",
+    "status": "kept",
+    "luminance": 0.5082,
+    "contrast": {
+     "face": 1.65,
+     "body": 5.96
+    },
+    "verdict": "pass",
+    "source_contrast": 5.96
+   },
+   {
+    "order": 2,
+    "hex": "#D9C08A",
+    "name": "麦芽黄",
+    "status": "kept",
+    "luminance": 0.5429,
+    "contrast": {
+     "face": 1.55,
+     "body": 6.33
+    },
+    "verdict": "pass",
+    "source_contrast": 6.33
+   },
+   {
+    "order": 3,
+    "hex": "#E8B4A2",
+    "name": "浅珊瑚",
+    "status": "kept",
+    "luminance": 0.5241,
+    "contrast": {
+     "face": 1.6,
+     "body": 6.13
+    },
+    "verdict": "pass",
+    "source_contrast": 6.13
+   },
+   {
+    "order": 4,
+    "hex": "#A8C4C0",
+    "name": "浅水青",
+    "status": "kept",
+    "luminance": 0.5161,
+    "contrast": {
+     "face": 1.63,
+     "body": 6.04
+    },
+    "verdict": "pass",
+    "source_contrast": 6.04
+   },
+   {
+    "order": 5,
+    "hex": "#9FB7D9",
+    "name": "天青",
+    "status": "kept",
+    "luminance": 0.4625,
+    "contrast": {
+     "face": 1.8,
+     "body": 5.47
+    },
+    "verdict": "pass",
+    "source_contrast": 5.47
+   },
+   {
+    "order": 6,
+    "hex": "#D6A982",
+    "name": "暖陶土",
+    "status": "kept",
+    "luminance": 0.4428,
+    "contrast": {
+     "face": 1.87,
+     "body": 5.26
+    },
+    "verdict": "pass",
+    "source_contrast": 5.26
+   },
+   {
+    "order": 7,
+    "hex": "#C78F8A",
+    "name": "玫瑰陶",
+    "status": "kept",
+    "luminance": 0.3362,
+    "contrast": {
+     "face": 2.38,
+     "body": 4.12
+    },
+    "verdict": "pass",
+    "source_contrast": 4.12
+   },
+   {
+    "order": 8,
+    "hex": "#7C8F6B",
+    "name": "苔绿",
+    "status": "kept",
+    "luminance": 0.2499,
+    "contrast": {
+     "face": 3.07,
+     "body": 3.2
+    },
+    "verdict": "pass",
+    "source_contrast": 3.2
+   },
+   {
+    "order": 9,
+    "hex": "#5F7F84",
+    "name": "深青",
+    "status": "kept",
+    "luminance": 0.1928,
+    "contrast": {
+     "face": 3.79,
+     "body": 2.59
+    },
+    "verdict": "pass",
+    "source_contrast": 2.59
+   },
+   {
+    "order": 10,
+    "hex": "#6B5B7B",
+    "name": "深靛紫",
+    "status": "kept",
+    "luminance": 0.1204,
+    "contrast": {
+     "face": 5.4,
+     "body": 1.82
+    },
+    "verdict": "pass",
+    "source_contrast": 1.82
+   }
+  ]
+ },
+ "sparkle-2": {
+  "name": "灵感 · 星火",
+  "slot": "灵感",
+  "svg": "sparkle-2.svg",
+  "viewBox": "0 0 1254 1254",
+  "body": "#FFABB5",
+  "face": "#542A4A",
+  "default": "#8A9BC0",
+  "layers": {
+   "body": "g.p-body",
+   "face": "g.p-face"
+  },
+  "criteria": {
+   "body_min": 1.5,
+   "text": "底色 vs 珊瑚粉本体 #FFABB5 ≥1.5（沿用第二轮判定）"
+  },
+  "colors": [
+   {
+    "order": 1,
+    "hex": "#8A9BC0",
+    "name": "蓝紫",
+    "status": "kept",
+    "luminance": 0.3265,
+    "contrast": {
+     "face": 4.17,
+     "body": 1.56
+    },
+    "verdict": "pass",
+    "source_contrast": 1.56
+   },
+   {
+    "order": 2,
+    "hex": "#8F9FA8",
+    "name": "雾蓝灰",
+    "status": "kept",
+    "luminance": 0.3346,
+    "contrast": {
+     "face": 4.26,
+     "body": 1.53
+    },
+    "verdict": "pass",
+    "source_contrast": 1.53
+   },
+   {
+    "order": 3,
+    "hex": "#B08F9A",
+    "name": "灰玫瑰",
+    "status": "kept",
+    "luminance": 0.3121,
+    "contrast": {
+     "face": 4.01,
+     "body": 1.62
+    },
+    "verdict": "pass",
+    "source_contrast": 1.62
+   },
+   {
+    "order": 4,
+    "hex": "#A08890",
+    "name": "粉灰玫瑰",
+    "status": "kept",
+    "luminance": 0.271,
+    "contrast": {
+     "face": 3.55,
+     "body": 1.83
+    },
+    "verdict": "pass",
+    "source_contrast": 1.83
+   },
+   {
+    "order": 5,
+    "hex": "#6E8FA8",
+    "name": "中蓝",
+    "status": "kept",
+    "luminance": 0.2579,
+    "contrast": {
+     "face": 3.41,
+     "body": 1.91
+    },
+    "verdict": "pass",
+    "source_contrast": 1.91
+   },
+   {
+    "order": 6,
+    "hex": "#7F7FA0",
+    "name": "灰紫蓝",
+    "status": "kept",
+    "luminance": 0.2223,
+    "contrast": {
+     "face": 3.01,
+     "body": 2.16
+    },
+    "verdict": "pass",
+    "source_contrast": 2.16
+   },
+   {
+    "order": 7,
+    "hex": "#8A6E5F",
+    "name": "暖棕",
+    "status": "kept",
+    "luminance": 0.1738,
+    "contrast": {
+     "face": 2.48,
+     "body": 2.62
+    },
+    "verdict": "pass",
+    "source_contrast": 2.62
+   },
+   {
+    "order": 8,
+    "hex": "#5F7F8F",
+    "name": "青灰",
+    "status": "kept",
+    "luminance": 0.1959,
+    "contrast": {
+     "face": 2.72,
+     "body": 2.39
+    },
+    "verdict": "pass",
+    "source_contrast": 2.39
+   },
+   {
+    "order": 9,
+    "hex": "#6B5A6E",
+    "name": "深紫灰",
+    "status": "kept",
+    "luminance": 0.1156,
+    "contrast": {
+     "face": 1.83,
+     "body": 3.55
+    },
+    "verdict": "pass",
+    "source_contrast": 3.55
+   },
+   {
+    "order": 10,
+    "hex": "#3F4F5F",
+    "name": "深蓝灰",
+    "status": "kept",
+    "luminance": 0.0747,
+    "contrast": {
+     "face": 1.38,
+     "body": 4.71
+    },
+    "verdict": "pass",
+    "source_contrast": 4.71
+   }
+  ]
+ }
+}

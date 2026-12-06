@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全漏洞私下报告
+    url: https://github.com/fireflymeow/hatu-campus-hub-Flutter/blob/main/SECURITY.md
+    about: 请勿在公开 Issue 中披露安全漏洞，按 SECURITY.md 指引私下反馈
+  - name: 文档与插件规范索引
+    url: https://github.com/fireflymeow/hatu-campus-hub-Flutter/blob/main/docs/README.md
+    about: 查阅架构手册、UI 规范与 Schema v2 插件套组开发文档

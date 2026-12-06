@@ -1,0 +1,83 @@
+name: 缺陷报告
+description: 报告可复现的功能异常、界面问题或崩溃
+title: '[缺陷] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。提交前请先搜索现有 Issue，并**不要**粘贴学号、姓名、密码、Cookie、Token 或未脱敏的截图与日志。
+  - type: input
+    id: version
+    attributes:
+      label: 应用版本
+      description: 在「设置 → 关于」中查看，例如 0.1.0+1。
+      placeholder: 0.1.0+1
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: 设备与系统
+      description: 设备型号与 Android 版本，例如 Pixel 7 / Android 15。
+      placeholder: 设备型号 / Android 版本
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: 出现位置
+      options:
+        - 课表
+        - 日程
+        - 功能
+        - 作业
+        - AI 助手
+        - 设置（外观 / 账号 / 提醒 / 插件 / AI 接口）
+        - 启动、登录或通知
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 从启动应用开始，按顺序列出最小复现路径。
+      placeholder: |
+        1. 打开…
+        2. 点击…
+        3. 看到…
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期与实际
+      description: 你期望发生什么，实际发生了什么。
+    validations:
+      required: true
+  - type: dropdown
+    id: suite
+    attributes:
+      label: 相关套组是否已安装并启用
+      options:
+        - 已安装并启用
+        - 已安装但已停用
+        - 未安装
+        - 不确定 / 与套组无关
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 截图、录屏或日志
+      description: 请遮盖学号、姓名、课表、通知与聊天内容。没有可留空。
+      render: text
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: 隐私确认
+      options:
+        - label: 我已移除账号、密码、Cookie、Token 与个人信息。
+          required: true

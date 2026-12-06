@@ -1,0 +1,6185 @@
+{
+  "@@locale": "zh",
+  "gradeReadFailed": "成绩没同步上",
+  "noticeReadFailed": "通知没同步上",
+  "planReadFailed": "执行计划没同步上",
+  "noticeUntitled": "无标题通知",
+  "settingsAboutVersionUnavailable": "现在读不到版本号",
+  "settingsAccountSessionNotSaved": "登录状态未保存",
+  "accountPluginSyncHint": "登录后同步{name}课程和作业",
+  "@accountPluginSyncHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "appearanceGridAnimSharedAxisDesc": "横向平稳滑动并柔和淡入淡出",
+  "settingsAppearanceMode": "明暗模式",
+  "settingsAppearanceSystem": "跟随系统",
+  "settingsAppearanceLight": "浅色",
+  "settingsAppearanceDark": "深色",
+  "settingsAppearancePureBlack": "纯黑背景",
+  "settingsAppearanceSeed": "主题色",
+  "settingsAppearanceStyle": "色彩风格",
+  "settingsAppearanceVivid": "鲜明",
+  "settingsAppearanceTinted": "染色",
+  "settingsAppearanceSoft": "柔和",
+  "settingsAppearanceMonochrome": "单色",
+  "settingsAppearanceLiquidGlass": "液态玻璃",
+  "settingsAppearanceGlassNone": "关闭",
+  "settingsAppearanceGlassStandard": "标准",
+  "settingsAppearanceGlassUltra": "增强",
+  "settingsAppearanceTabAnimation": "页面切换动画",
+  "settingsAppearanceTabSlide": "滑动",
+  "settingsAppearanceTabFade": "淡入淡出",
+  "settingsAppearanceTextScale": "字号",
+  "settingsAppearanceScalePercent": "{percent}%",
+  "@settingsAppearanceScalePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAppearanceLoadFailed": "无法读取显示设置，当前使用默认外观。",
+  "settingsAppearanceRetry": "重试",
+  "settingsAppearanceSaveFailed": "显示设置未保存，请重新选择。",
+  "uiBack": "返回",
+  "@uiBack": {
+    "description": "prism_ui UiLocalizations.back"
+  },
+  "uiCancel": "取消",
+  "@uiCancel": {
+    "description": "prism_ui UiLocalizations.cancel"
+  },
+  "uiClearSearch": "清除搜索",
+  "@uiClearSearch": {
+    "description": "prism_ui UiLocalizations.clearSearch"
+  },
+  "uiClose": "关闭",
+  "@uiClose": {
+    "description": "prism_ui UiLocalizations.close"
+  },
+  "uiCopy": "复制",
+  "@uiCopy": {
+    "description": "prism_ui UiLocalizations.copy"
+  },
+  "uiCut": "剪切",
+  "@uiCut": {
+    "description": "prism_ui UiLocalizations.cut"
+  },
+  "uiDialog": "对话框",
+  "@uiDialog": {
+    "description": "prism_ui UiLocalizations.dialog"
+  },
+  "uiHidePassword": "隐藏密码",
+  "@uiHidePassword": {
+    "description": "prism_ui UiLocalizations.hidePassword"
+  },
+  "uiMore": "更多",
+  "@uiMore": {
+    "description": "prism_ui UiLocalizations.more"
+  },
+  "uiNoSearchResults": "没有匹配的结果",
+  "@uiNoSearchResults": {
+    "description": "prism_ui UiLocalizations.noSearchResults"
+  },
+  "uiPaste": "粘贴",
+  "@uiPaste": {
+    "description": "prism_ui UiLocalizations.paste"
+  },
+  "uiReset": "重置",
+  "@uiReset": {
+    "description": "prism_ui UiLocalizations.reset"
+  },
+  "uiSearch": "搜索",
+  "@uiSearch": {
+    "description": "prism_ui UiLocalizations.search"
+  },
+  "uiSelect": "选中",
+  "@uiSelect": {
+    "description": "prism_ui UiLocalizations.select"
+  },
+  "uiSelectAll": "全选",
+  "@uiSelectAll": {
+    "description": "prism_ui UiLocalizations.selectAll"
+  },
+  "uiShowLess": "收起",
+  "@uiShowLess": {
+    "description": "prism_ui UiLocalizations.showLess"
+  },
+  "uiShowMore": "展开",
+  "@uiShowMore": {
+    "description": "prism_ui UiLocalizations.showMore"
+  },
+  "uiShowPassword": "显示密码",
+  "@uiShowPassword": {
+    "description": "prism_ui UiLocalizations.showPassword"
+  },
+  "uiSort": "排序",
+  "@uiSort": {
+    "description": "prism_ui UiLocalizations.sort"
+  },
+  "uiSubmit": "提交",
+  "@uiSubmit": {
+    "description": "prism_ui UiLocalizations.submit"
+  },
+  "appName": "湖应通",
+  "@appName": {
+    "description": "strings.xml · app_name · ===== 既有键：值不得改动（A 侧既有引用） ====="
+  },
+  "actionConfirm": "确定",
+  "@actionConfirm": {
+    "description": "strings.xml · action_confirm · common：跨模块通用动作与兜底"
+  },
+  "commonErrorRetry": "刚才那一下没完成，再试一次。",
+  "@commonErrorRetry": {
+    "description": "strings_common.xml · common_error_retry · common：通用兜底"
+  },
+  "schoolErrorSessionExpired": "教务会话已失效，请重新登录",
+  "@schoolErrorSessionExpired": {
+    "description": "strings_common.xml · school_error_session_expired · school：教务接口异常（core/data）"
+  },
+  "schoolErrorLoginCaptcha": "请完成验证码后重新登录",
+  "@schoolErrorLoginCaptcha": {
+    "description": "strings_common.xml · school_error_login_captcha · school：教务接口异常（core/data）"
+  },
+  "schoolErrorLoginFailed": "登录未成功，请检查账号和密码",
+  "@schoolErrorLoginFailed": {
+    "description": "strings_common.xml · school_error_login_failed · school：教务接口异常（core/data）"
+  },
+  "schoolErrorRateLimited": "教务这会儿太忙，等会儿再来。",
+  "@schoolErrorRateLimited": {
+    "description": "strings_common.xml · school_error_rate_limited · school：教务接口异常（core/data）"
+  },
+  "schoolErrorNetwork": "教务那边连不上。先看看网络，再试一次。",
+  "@schoolErrorNetwork": {
+    "description": "strings_common.xml · school_error_network · school：教务接口异常（core/data）"
+  },
+  "coreActionCancel": "取消",
+  "@coreActionCancel": {
+    "description": "strings_core.xml · core_action_cancel · core：通用操作"
+  },
+  "coreActionSave": "保存",
+  "@coreActionSave": {
+    "description": "strings_core.xml · core_action_save · core：通用操作"
+  },
+  "coreActionDontSave": "不保存",
+  "@coreActionDontSave": {
+    "description": "strings_core.xml · core_action_dont_save · core：通用操作"
+  },
+  "coreActionGotIt": "知道了",
+  "@coreActionGotIt": {
+    "description": "strings_core.xml · core_action_got_it · core：通用操作"
+  },
+  "coreActionRelogin": "重新登录",
+  "@coreActionRelogin": {
+    "description": "strings_core.xml · core_action_relogin · core：通用操作"
+  },
+  "coreWeekdayShort1": "一",
+  "@coreWeekdayShort1": {
+    "description": "strings_core.xml · core_weekday_short_1 · core：通用操作"
+  },
+  "coreWeekdayShort2": "二",
+  "@coreWeekdayShort2": {
+    "description": "strings_core.xml · core_weekday_short_2 · core：通用操作"
+  },
+  "coreWeekdayShort3": "三",
+  "@coreWeekdayShort3": {
+    "description": "strings_core.xml · core_weekday_short_3 · core：通用操作"
+  },
+  "coreWeekdayShort4": "四",
+  "@coreWeekdayShort4": {
+    "description": "strings_core.xml · core_weekday_short_4 · core：通用操作"
+  },
+  "coreWeekdayShort5": "五",
+  "@coreWeekdayShort5": {
+    "description": "strings_core.xml · core_weekday_short_5 · core：通用操作"
+  },
+  "coreWeekdayShort6": "六",
+  "@coreWeekdayShort6": {
+    "description": "strings_core.xml · core_weekday_short_6 · core：通用操作"
+  },
+  "coreWeekdayShort7": "日",
+  "@coreWeekdayShort7": {
+    "description": "strings_core.xml · core_weekday_short_7 · core：通用操作"
+  },
+  "coreTabTimetable": "课表",
+  "@coreTabTimetable": {
+    "description": "strings_core.xml · core_tab_timetable · core：App 外壳、底栏与弹窗"
+  },
+  "coreTabSchedule": "日程",
+  "@coreTabSchedule": {
+    "description": "strings_core.xml · core_tab_schedule · core：App 外壳、底栏与弹窗"
+  },
+  "coreTabHomework": "作业",
+  "@coreTabHomework": {
+    "description": "strings_core.xml · core_tab_homework · core：App 外壳、底栏与弹窗"
+  },
+  "coreTabProfile": "我的",
+  "@coreTabProfile": {
+    "description": "strings_core.xml · core_tab_profile · core：App 外壳、底栏与弹窗"
+  },
+  "coreSaveCredentialsTitle": "保存账号密码？",
+  "@coreSaveCredentialsTitle": {
+    "description": "strings_core.xml · core_save_credentials_title · core：App 外壳、底栏与弹窗"
+  },
+  "coreSaveCredentialsBody": "保存后可自动更新课表与成绩；密码使用本机硬件密钥加密，不会上传或写入日志。不保存则下次打开需重新登录。",
+  "@coreSaveCredentialsBody": {
+    "description": "strings_core.xml · core_save_credentials_body · core：App 外壳、底栏与弹窗"
+  },
+  "coreSaveCredentialsDebugBody": "保存后可自动更新课表与成绩。密码优先使用本机硬件密钥加密，设备不支持时，debug 版改用软件加密。密码不会上传或写入日志。不保存则下次打开需重新登录。",
+  "@coreSaveCredentialsDebugBody": {
+    "description": "教务保存密码询问的 debug 版说明"
+  },
+  "coreCredentialsNotClearedTitle": "登录信息未清除",
+  "coreCredentialsNotSavedTitle": "密码未保存",
+  "@coreCredentialsNotSavedTitle": {
+    "description": "strings_core.xml · core_credentials_not_saved_title · core：App 外壳、底栏与弹窗"
+  },
+  "coreLogoutConfirm": "确认退出",
+  "@coreLogoutConfirm": {
+    "description": "strings_core.xml · core_logout_confirm · core：App 外壳、底栏与弹窗"
+  },
+  "coreLogoutBody": "退出后清除本账号的登录凭据、课表缓存和个人资料。",
+  "@coreLogoutBody": {
+    "description": "strings_core.xml · core_logout_body · core：App 外壳、底栏与弹窗"
+  },
+  "coreProfileLoggedOut": "未登录",
+  "@coreProfileLoggedOut": {
+    "description": "strings_core.xml · core_profile_logged_out · core：「我的」页"
+  },
+  "coreProfileLoggedOutHint": "登录后读取课表与个人资料",
+  "@coreProfileLoggedOutHint": {
+    "description": "strings_core.xml · core_profile_logged_out_hint · core：「我的」页"
+  },
+  "coreProfileTitle": "个人资料",
+  "@coreProfileTitle": {
+    "description": "strings_core.xml · core_profile_title · core：「我的」页"
+  },
+  "coreProfileFieldAccount": "学号",
+  "@coreProfileFieldAccount": {
+    "description": "strings_core.xml · core_profile_field_account · core：「我的」页"
+  },
+  "coreProfileFieldDepartment": "院系",
+  "@coreProfileFieldDepartment": {
+    "description": "strings_core.xml · core_profile_field_department · core：「我的」页"
+  },
+  "coreProfileFieldMajor": "专业",
+  "@coreProfileFieldMajor": {
+    "description": "strings_core.xml · core_profile_field_major · core：「我的」页"
+  },
+  "coreProfileFieldClass": "班级",
+  "@coreProfileFieldClass": {
+    "description": "strings_core.xml · core_profile_field_class · core：「我的」页"
+  },
+  "coreProfileFieldEnrollmentYear": "入学年份",
+  "@coreProfileFieldEnrollmentYear": {
+    "description": "strings_core.xml · core_profile_field_enrollment_year · core：「我的」页"
+  },
+  "coreProfileFieldBirthday": "生日",
+  "@coreProfileFieldBirthday": {
+    "description": "strings_core.xml · core_profile_field_birthday · core：「我的」页"
+  },
+  "coreProfileFieldMissing": "未提供",
+  "@coreProfileFieldMissing": {
+    "description": "strings_core.xml · core_profile_field_missing · core：「我的」页"
+  },
+  "coreProfileLogin": "登录",
+  "@coreProfileLogin": {
+    "description": "strings_core.xml · core_profile_login · core：「我的」页"
+  },
+  "coreSyncRunning": "正在同步",
+  "@coreSyncRunning": {
+    "description": "strings_core.xml · core_sync_running · core：同步按钮与页头元信息"
+  },
+  "coreSyncExplanationTitle": "同步说明",
+  "@coreSyncExplanationTitle": {
+    "description": "strings_core.xml · core_sync_explanation_title · core：同步按钮与页头元信息"
+  },
+  "coreSyncFailedTemplate": "同步失败：{arg1}",
+  "@coreSyncFailedTemplate": {
+    "description": "strings_core.xml · core_sync_failed_template · core：同步按钮与页头元信息",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "coreSyncContinue": "继续同步",
+  "@coreSyncContinue": {
+    "description": "strings_core.xml · core_sync_continue · core：同步按钮与页头元信息"
+  },
+  "coreSyncErrorDescription": "没同步上",
+  "@coreSyncErrorDescription": {
+    "description": "strings_core.xml · core_sync_error_description · core：同步按钮与页头元信息"
+  },
+  "coreSyncErrorRetrySemantics": "再同步一次",
+  "coreSyncWarningDescription": "登录已失效，查看说明",
+  "@coreSyncWarningDescription": {
+    "description": "strings_core.xml · core_sync_warning_description · core：同步按钮与页头元信息"
+  },
+  "coreSyncWarningSessionExpired": "登录已失效：当前没有有效登录会话，请重新登录。",
+  "@coreSyncWarningSessionExpired": {
+    "description": "strings_core.xml · core_sync_warning_session_expired · core：同步按钮与页头元信息"
+  },
+  "coreHeaderSourceCache": "离线缓存",
+  "@coreHeaderSourceCache": {
+    "description": "strings_core.xml · core_header_source_cache · core：同步按钮与页头元信息"
+  },
+  "coreHeaderSourceCacheShort": "缓存",
+  "@coreHeaderSourceCacheShort": {
+    "description": "strings_core.xml · core_header_source_cache_short · core：同步按钮与页头元信息"
+  },
+  "coreHeaderSourceRead": "最近读取",
+  "@coreHeaderSourceRead": {
+    "description": "strings_core.xml · core_header_source_read · core：同步按钮与页头元信息"
+  },
+  "coreHeaderSourceSync": "最近同步",
+  "@coreHeaderSourceSync": {
+    "description": "strings_core.xml · core_header_source_sync · core：同步按钮与页头元信息"
+  },
+  "coreHeaderSourceSyncShort": "同步",
+  "@coreHeaderSourceSyncShort": {
+    "description": "strings_core.xml · core_header_source_sync_short · core：同步按钮与页头元信息"
+  },
+  "coreHomeworkTitle": "作业",
+  "@coreHomeworkTitle": {
+    "description": "strings_core.xml · core_homework_title · core：作业页公共部分"
+  },
+  "coreHomeworkViewCourse": "按课程",
+  "@coreHomeworkViewCourse": {
+    "description": "strings_core.xml · core_homework_view_course · core：作业页公共部分"
+  },
+  "coreHomeworkViewTodo": "未完成",
+  "@coreHomeworkViewTodo": {
+    "description": "strings_core.xml · core_homework_view_todo · core：作业页公共部分"
+  },
+  "coreHomeworkSyncFailed": "未能同步",
+  "@coreHomeworkSyncFailed": {
+    "description": "strings_core.xml · core_homework_sync_failed · core：作业页公共部分"
+  },
+  "coreHomeworkNoTodo": "暂无未完成",
+  "@coreHomeworkNoTodo": {
+    "description": "strings_core.xml · core_homework_no_todo · core：作业页公共部分"
+  },
+  "coreHomeworkTodoCountTemplate": "{arg1} 项待完成",
+  "@coreHomeworkTodoCountTemplate": {
+    "description": "strings_core.xml · core_homework_todo_count_template · core：作业页公共部分",
+    "placeholders": {
+      "arg1": {
+        "type": "int"
+      }
+    }
+  },
+  "coreHomeworkItyxbSaveTitle": "保存账密以便自动续期？",
+  "@coreHomeworkItyxbSaveTitle": {
+    "description": "strings_core.xml · core_homework_ityxb_save_title · core：作业页公共部分"
+  },
+  "coreHomeworkItyxbSaveBody": "传智的登录状态会过期。存好账号密码后，过期了会自动重新登录。密码会加密存在这台手机上，不会上传，也不会写进日志。",
+  "@coreHomeworkItyxbSaveBody": {
+    "description": "strings_core.xml · core_homework_ityxb_save_body · core：作业页公共部分"
+  },
+  "coreHomeworkItyxbSaveDebugBody": "传智 cookie 会过期且服务端不再续期，存下账密才能在过期后自动重新登录。密码优先使用本机硬件密钥加密，设备不支持时，debug 版改用软件加密。密码不会上传或写入日志。",
+  "@coreHomeworkItyxbSaveDebugBody": {
+    "description": "传智保存密码询问的 debug 版说明"
+  },
+  "coreHomeworkItyxbAccount": "手机号 / 账号",
+  "@coreHomeworkItyxbAccount": {
+    "description": "strings_core.xml · core_homework_ityxb_account · core：作业页公共部分"
+  },
+  "coreHomeworkItyxbPassword": "密码",
+  "@coreHomeworkItyxbPassword": {
+    "description": "strings_core.xml · core_homework_ityxb_password · core：作业页公共部分"
+  },
+  "coreErrorSyncFailed": "没同步上",
+  "@coreErrorSyncFailed": {
+    "description": "strings_core.xml · core_error_sync_failed · core：FeatureError 映射（core/model/FeatureError.kt）"
+  },
+  "coreSchoolErrorIncomplete": "教务返回的数据不完整，请重新同步",
+  "@coreSchoolErrorIncomplete": {
+    "description": "strings_core.xml · core_school_error_incomplete · core：教务接口与整学期导入（core/data）"
+  },
+  "coreSchoolErrorUnavailable": "教务系统这会儿不可用，等会儿再来。",
+  "@coreSchoolErrorUnavailable": {
+    "description": "strings_core.xml · core_school_error_unavailable · core：教务接口与整学期导入（core/data）"
+  },
+  "coreSchoolErrorProfileMismatch": "个人资料账号不匹配",
+  "@coreSchoolErrorProfileMismatch": {
+    "description": "strings_core.xml · core_school_error_profile_mismatch · core：教务接口与整学期导入（core/data）"
+  },
+  "coreSchoolErrorLoginNoSession": "登录响应缺少会话",
+  "@coreSchoolErrorLoginNoSession": {
+    "description": "strings_core.xml · core_school_error_login_no_session · core：教务接口与整学期导入（core/data）"
+  },
+  "coreSchoolErrorStudentsOnly": "目前仅支持学生账号",
+  "@coreSchoolErrorStudentsOnly": {
+    "description": "strings_core.xml · core_school_error_students_only · core：教务接口与整学期导入（core/data）"
+  },
+  "coreSemesterErrorPartialTemplate": "{arg1} 周的课表没更新上，其他周已保存。等会儿再同步一次。",
+  "@coreSemesterErrorPartialTemplate": {
+    "description": "strings_core.xml · core_semester_error_partial_template · core：教务接口与整学期导入（core/data）",
+    "placeholders": {
+      "arg1": {
+        "type": "int"
+      }
+    }
+  },
+  "coreSemesterErrorTimeoutTemplate": "更新超过 {arg1} 秒，已保留完成的课表。等会儿再同步一次。",
+  "@coreSemesterErrorTimeoutTemplate": {
+    "description": "strings_core.xml · core_semester_error_timeout_template · core：教务接口与整学期导入（core/data）",
+    "placeholders": {
+      "arg1": {
+        "type": "int"
+      }
+    }
+  },
+  "corePasswordProtectionStrongbox": "密码：StrongBox 独立安全芯片保护",
+  "@corePasswordProtectionStrongbox": {
+    "description": "strings_core.xml · core_password_protection_strongbox · core：本机密钥保护说明（core/security）"
+  },
+  "corePasswordProtectionTee": "密码：TEE 硬件安全区保护",
+  "@corePasswordProtectionTee": {
+    "description": "strings_core.xml · core_password_protection_tee · core：本机密钥保护说明（core/security）"
+  },
+  "corePasswordProtectionLegacyHardware": "密码：硬件密钥保护，系统无法区分 TEE / StrongBox",
+  "@corePasswordProtectionLegacyHardware": {
+    "description": "strings_core.xml · core_password_protection_legacy_hardware · core：本机密钥保护说明（core/security）"
+  },
+  "corePasswordProtectionSoftware": "仅软件 Keystore，不保存密码；会话仍加密保存",
+  "@corePasswordProtectionSoftware": {
+    "description": "strings_core.xml · core_password_protection_software · core：本机密钥保护说明（core/security）"
+  },
+  "coreProtectionDebugSoftware": "软件加密（仅 debug 版）",
+  "@coreProtectionDebugSoftware": {
+    "description": "debug 版的本机软件加密保护级别"
+  },
+  "corePasswordProtectionUnavailable": "硬件密钥不可用，不保存密码；请重新输入密码",
+  "@corePasswordProtectionUnavailable": {
+    "description": "strings_core.xml · core_password_protection_unavailable · core：本机密钥保护说明（core/security）"
+  },
+  "coreSessionProtectionNotSaved": "登录状态还没存好",
+  "@coreSessionProtectionNotSaved": {
+    "description": "strings_core.xml · core_session_protection_not_saved · core：本机密钥保护说明（core/security）"
+  },
+  "coreSessionProtectionStrongbox": "会话：StrongBox 独立安全芯片保护",
+  "@coreSessionProtectionStrongbox": {
+    "description": "strings_core.xml · core_session_protection_strongbox · core：本机密钥保护说明（core/security）"
+  },
+  "coreSessionProtectionTee": "会话：TEE 硬件密钥保护",
+  "@coreSessionProtectionTee": {
+    "description": "strings_core.xml · core_session_protection_tee · core：本机密钥保护说明（core/security）"
+  },
+  "coreSessionProtectionSoftware": "会话：系统软件密钥加密，无硬件保护",
+  "@coreSessionProtectionSoftware": {
+    "description": "strings_core.xml · core_session_protection_software · core：本机密钥保护说明（core/security）"
+  },
+  "coreSessionProtectionUnverified": "会话：系统密钥加密，具体硬件级别无法核实",
+  "@coreSessionProtectionUnverified": {
+    "description": "strings_core.xml · core_session_protection_unverified · core：本机密钥保护说明（core/security）"
+  },
+  "coreSessionProtectionHardwareUnverified": "会话：硬件密钥保护，具体级别无法核实",
+  "@coreSessionProtectionHardwareUnverified": {
+    "description": "strings_core.xml · core_session_protection_hardware_unverified · core：本机密钥保护说明（core/security）"
+  },
+  "coreSessionProtectionUnavailable": "会话保护状态不可用",
+  "@coreSessionProtectionUnavailable": {
+    "description": "strings_core.xml · core_session_protection_unavailable · core：本机密钥保护说明（core/security）"
+  },
+  "appSyncRestoreFailed": "本地资料没恢复好。再试一次。",
+  "@appSyncRestoreFailed": {
+    "description": "strings_core.xml · app_sync_restore_failed · app：AppViewModel 的同步状态与借用校验"
+  },
+  "appSyncErrorSessionExpired": "登录已失效",
+  "@appSyncErrorSessionExpired": {
+    "description": "strings_core.xml · app_sync_error_session_expired · app：AppViewModel 的同步状态与借用校验"
+  },
+  "appSyncRunning": "正在同步课表",
+  "@appSyncRunning": {
+    "description": "strings_core.xml · app_sync_running · app：AppViewModel 的同步状态与借用校验"
+  },
+  "appSyncProgressTemplate": "正在同步课表 {arg1}/{arg2}",
+  "@appSyncProgressTemplate": {
+    "description": "strings_core.xml · app_sync_progress_template · app：AppViewModel 的同步状态与借用校验",
+    "placeholders": {
+      "arg1": {
+        "type": "int"
+      },
+      "arg2": {
+        "type": "int"
+      }
+    }
+  },
+  "appCredentialsClearFailed": "本机已保存的登录信息未能清除，下次打开可能仍会自动登录。",
+  "appCredentialsSaveFailed": "本机无法安全保存密码，下次打开需重新登录",
+  "@appCredentialsSaveFailed": {
+    "description": "strings_core.xml · app_credentials_save_failed · app：AppViewModel 的同步状态与借用校验"
+  },
+  "appLogoutCleanupFailed": "账号已退出，但这台手机上的资料还没清完。再退出一次试试。",
+  "@appLogoutCleanupFailed": {
+    "description": "strings_core.xml · app_logout_cleanup_failed · app：AppViewModel 的同步状态与借用校验"
+  },
+  "settingsTitle": "设置",
+  "@settingsTitle": {
+    "description": "strings_core.xml · settings_title · settings：我的 → 设置及其二级页"
+  },
+  "settingsEntryReminders": "课程提醒",
+  "@settingsEntryReminders": {
+    "description": "strings_core.xml · settings_entry_reminders · settings：我的 → 设置及其二级页"
+  },
+  "settingsLogoutNotice": "退出登录会删除本机保存的登录状态、课表缓存与个人资料。",
+  "@settingsLogoutNotice": {
+    "description": "strings_core.xml · settings_logout_notice · settings：我的 → 设置及其二级页"
+  },
+  "settingsAboutTitle": "关于",
+  "@settingsAboutTitle": {
+    "description": "strings_core.xml · settings_about_title · settings：我的 → 设置及其二级页"
+  },
+  "settingsAboutVersionBuild": "{version} ({build})",
+  "@settingsAboutVersionBuild": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAboutGplPill": "GPL-3.0 开源",
+  "settingsAboutSource": "湖南应用技术学院 · 数据来源：学校移动教务系统",
+  "@settingsAboutSource": {
+    "description": "strings_core.xml · settings_about_source · settings：我的 → 设置及其二级页"
+  },
+  "settingsAboutPrivacyTitle": "隐私与数据说明",
+  "@settingsAboutPrivacyTitle": {
+    "description": "strings_core.xml · settings_about_privacy_title · settings：我的 → 设置及其二级页"
+  },
+  "settingsAboutFeedback": "试用反馈请提供应用版本、操作步骤及错误提示；截图请遮盖学号、姓名等个人信息。",
+  "@settingsAboutFeedback": {
+    "description": "strings_core.xml · settings_about_feedback · settings：我的 → 设置及其二级页"
+  },
+  "settingsAboutWhatTitle": "特性",
+  "settingsAboutFeaturePluginsTitle": "插件化空白容器",
+  "settingsAboutFeaturePluginsBody": "功能页与数据源由已安装套组提供，可逐项开关",
+  "settingsAboutFeatureCanvasTitle": "全自绘界面",
+  "settingsAboutFeatureCanvasBody": "控件、图标与动效自绘，深浅双色同一套语言",
+  "settingsAboutFeatureAiTitle": "AI 只读助手",
+  "settingsAboutFeatureAiBody": "自动执行仅限本地只读查询，课表与日程写入须人工确认",
+  "settingsAboutFeatureFooter": "无自建后端：查询直接连接学校与相关平台系统。",
+  "settingsAboutPrivacyLocalTitle": "只保存在本机",
+  "settingsAboutPrivacyLocalBody": "资料、课表和查询缓存保存在本机应用私有空间",
+  "settingsAboutPrivacyNoServerTitle": "无自建服务器",
+  "settingsAboutPrivacyNoServerBody": "不上传自建服务器，也不随系统备份迁移",
+  "settingsAboutPrivacyRealtimeTitle": "按需实时查询",
+  "settingsAboutPrivacyRealtimeBody": "空闲教室仅实时查询；通知展开不会标记学校消息已读",
+  "settingsAboutSupportTitle": "版本与支持",
+  "settingsAboutCopyVersionTitle": "复制版本信息",
+  "settingsAboutCopyVersionBody": "版本、构建号与包名",
+  "settingsAboutCopyVersionValue": "{appName} {version} ({build})\n{packageName}",
+  "@settingsAboutCopyVersionValue": {
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      },
+      "packageName": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAboutCopyVersionDone": "已复制版本信息",
+  "settingsAboutCopyVersionFailed": "复制失败，请稍后重试",
+  "settingsAboutContributorsTitle": "开发贡献者",
+  "settingsAboutContributorBody": "Git 提交身份 · 以 GPL-3.0 维护本项目",
+  "settingsAboutContributorInitial": "湖",
+  "settingsAboutLegalTitle": "许可与声明",
+  "settingsAboutLicenseTitle": "开源许可",
+  "settingsAboutLicenseBody": "GNU GPL-3.0",
+  "settingsAboutThirdPartyTitle": "第三方声明",
+  "settingsAboutThirdPartyBody": "prism_ui、FlClash、Lucide、Lobe Icons 等",
+  "settingsAboutUnofficialTitle": "非官方声明",
+  "settingsAboutUnofficialBody": "第三方非官方学生校园辅助工具",
+  "settingsAboutLicensesOwnTitle": "本应用",
+  "settingsAboutLicensesOwnBody": "湖应通以 GNU GPL-3.0 授权，许可原文随仓库 LICENSE 提供。",
+  "settingsAboutLicensesDependenciesTitle": "依赖与第三方许可",
+  "settingsAboutLicensesFooter": "清单由 Flutter LicenseRegistry 从随包许可读取。",
+  "settingsAboutLicenseEntrySubtitle": "查看许可原文",
+  "settingsAboutLicenseEmpty": "没有读取到许可条目",
+  "settingsAboutLicenseError": "许可清单读取失败",
+  "settingsAboutLicenseRetry": "重新读取",
+  "settingsAboutLicensesUnnamedTitle": "其他许可",
+  "@settingsAboutLicensesUnnamedTitle": {
+    "description": "settings：我的 → 设置 → 关于 → 开源许可；LicenseRegistry 中未声明包名的条目"
+  },
+  "settingsAboutThirdPartyCaption": "与学校及各平台官方无隶属关系",
+  "settingsAboutThirdPartyDataTitle": "数据来源",
+  "settingsAboutThirdPartyDataBody": "学校移动教务系统、学习通、传智教育与图书馆系统；不含自建后端",
+  "settingsAboutThirdPartyUiTitle": "界面与图标",
+  "settingsAboutThirdPartyUiBody": "prism_ui / FlClash / Lucide / Feather / Lobe Icons，逐文件溯源见 THIRD_PARTY_NOTICES.md",
+  "settingsAboutThirdPartyRegistryTitle": "许可清单",
+  "settingsAboutThirdPartyRegistryBody": "完整第三方许可由 LicenseRegistry 随 APK 提供，见「开源许可」。",
+  "settingsAboutUnofficialSheetBody": "湖应通是第三方非官方学生校园辅助工具，由学生自行开发维护，与湖南应用技术学院及各平台官方无隶属、赞助或背书关系。",
+  "settingsAboutColophonRuntime": "prism_ui · 仅 Android（minSdk 26）",
+  "settingsAboutSponsorTitle": "支持开发",
+  "settingsAboutSponsorCardTitle": "赞赏支持",
+  "settingsAboutSponsorBody": "如果湖应通帮到了你，可以扫码请开发组喝一杯；赞赏完全自愿，不涉及任何功能差异。",
+  "settingsAboutSponsorFooter": "青丝的赞赏码 · 点二维码可放大。",
+  "settingsAboutSponsorExpand": "放大赞赏码",
+  "settingsAboutSponsorQrLabel": "青丝的微信赞赏码",
+  "settingsAboutSponsorSheetTitle": "赞赏码",
+  "settingsAboutSponsorSheetCaption": "青丝的赞赏码 · 微信扫码",
+  "settingsAboutSponsorSheetNote": "赞赏完全自愿，不涉及功能解锁或任何差别对待。如果二维码失效，请告知开发组更换。",
+  "settingsAboutColophonLicense": "以 GNU GPL-3.0 授权，许可原文见仓库 LICENSE",
+  "settingsAboutActionSource": "源码仓库",
+  "settingsAboutActionIssues": "反馈问题",
+  "settingsAboutActionCopy": "复制版本",
+  "settingsAboutBentoFeaturesSummary": "空白容器 · 液态玻璃 · AI 助手",
+  "settingsAboutBentoPrivacySummary": "零自建后端 · 本机硬件加密",
+  "settingsAboutBentoDetailHint": "查看详情",
+  "settingsAboutGithubRepoTitle": "GitHub 开源仓库",
+  "settingsAboutGithubRepoBody": "fireflymeow/hatu-campus-hub-Flutter",
+  "settingsAboutRepoSectionTitle": "开源与反馈",
+  "settingsAboutGithubIssuesTitle": "问题与建议反馈",
+  "settingsAboutGithubIssuesBody": "GitHub Issues · 报告缺陷或提交想法",
+  "settingsAboutContributorsAllTitle": "全部贡献者",
+  "settingsAboutContributorsAllBody": "在 GitHub 查看项目贡献者列表",
+  "settingsAboutContributorsLoading": "正在从 GitHub 获取贡献者...",
+  "settingsAboutContributorsError": "暂时无法获取 GitHub 贡献者列表",
+  "settingsAboutContributorsRetry": "点按重试",
+  "settingsAboutContributorCommits": "{count} 次提交",
+  "@settingsAboutContributorCommits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAboutContributorHandleCommits": "@{login} · {count} 次提交",
+  "@settingsAboutContributorHandleCommits": {
+    "placeholders": {
+      "login": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsAboutOpenLinkFailed": "无法打开外部链接，请检查浏览器",
+  "settingsAccountLoggedIn": "已登录",
+  "@settingsAccountLoggedIn": {
+    "description": "strings_core.xml · settings_account_logged_in · settings：我的 → 设置及其二级页"
+  },
+  "settingsAccountLoggedOut": "未登录",
+  "@settingsAccountLoggedOut": {
+    "description": "strings_core.xml · settings_account_logged_out · settings：我的 → 设置及其二级页"
+  },
+  "settingsAccountSessionSaved": "登录状态已保存",
+  "@settingsAccountSessionSaved": {
+    "description": "strings_core.xml · settings_account_session_saved · settings：我的 → 设置及其二级页"
+  },
+  "settingsAccountSessionTemporary": "登录状态仅本次有效",
+  "@settingsAccountSessionTemporary": {
+    "description": "strings_core.xml · settings_account_session_temporary · settings：我的 → 设置及其二级页"
+  },
+  "settingsAccountAutoUpdateOn": "自动更新：已开启",
+  "@settingsAccountAutoUpdateOn": {
+    "description": "strings_core.xml · settings_account_auto_update_on · settings：我的 → 设置及其二级页"
+  },
+  "settingsAccountAutoUpdateOff": "自动更新：未开启",
+  "@settingsAccountAutoUpdateOff": {
+    "description": "strings_core.xml · settings_account_auto_update_off · settings：我的 → 设置及其二级页"
+  },
+  "settingsAccountRelogin": "重新登录",
+  "@settingsAccountRelogin": {
+    "description": "strings_core.xml · settings_account_relogin · settings：我的 → 设置及其二级页"
+  },
+  "settingsAccountLogin": "登录",
+  "@settingsAccountLogin": {
+    "description": "strings_core.xml · settings_account_login · settings：我的 → 设置及其二级页"
+  },
+  "settingsAppearanceTitle": "显示与效果",
+  "@settingsAppearanceTitle": {
+    "description": "strings_core.xml · settings_appearance_title · settings：我的 → 设置及其二级页"
+  },
+  "settingsAppearanceGlass": "调整玻璃效果",
+  "@settingsAppearanceGlass": {
+    "description": "strings_core.xml · settings_appearance_glass · settings：我的 → 设置及其二级页"
+  },
+  "settingsSyncTitle": "同步与缓存",
+  "@settingsSyncTitle": {
+    "description": "strings_core.xml · settings_sync_title · settings：我的 → 设置及其二级页"
+  },
+  "settingsSyncNever": "尚未同步",
+  "@settingsSyncNever": {
+    "description": "strings_core.xml · settings_sync_never · settings：我的 → 设置及其二级页"
+  },
+  "settingsSyncCachedWeeksTemplate": "已缓存 {arg1} / {arg2} 周",
+  "@settingsSyncCachedWeeksTemplate": {
+    "description": "strings_core.xml · settings_sync_cached_weeks_template · settings：我的 → 设置及其二级页",
+    "placeholders": {
+      "arg1": {
+        "type": "int"
+      },
+      "arg2": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSyncLastTemplate": "最近同步：{arg1}",
+  "@settingsSyncLastTemplate": {
+    "description": "strings_core.xml · settings_sync_last_template · settings：我的 → 设置及其二级页",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSyncLastTimePattern": "M月d日 HH:mm",
+  "@settingsSyncLastTimePattern": {
+    "description": "strings_core.xml · settings_sync_last_time_pattern · 只用于显示的日期格式（DateTimeFormatter 模式）"
+  },
+  "settingsSyncRunning": "正在同步…",
+  "@settingsSyncRunning": {
+    "description": "strings_core.xml · settings_sync_running · 只用于显示的日期格式（DateTimeFormatter 模式）"
+  },
+  "settingsSyncAction": "同步",
+  "@settingsSyncAction": {
+    "description": "strings_core.xml · settings_sync_action · 只用于显示的日期格式（DateTimeFormatter 模式）"
+  },
+  "featureEntryNotices": "站内通知",
+  "@featureEntryNotices": {
+    "description": "strings_core.xml · feature_entry_notices · feature：底栏「功能」页"
+  },
+  "featureEntryGrades": "成绩查询",
+  "@featureEntryGrades": {
+    "description": "strings_core.xml · feature_entry_grades · feature：底栏「功能」页"
+  },
+  "featureEntryPlan": "执行计划",
+  "@featureEntryPlan": {
+    "description": "strings_core.xml · feature_entry_plan · feature：底栏「功能」页"
+  },
+  "featureEntryClassrooms": "空闲教室",
+  "@featureEntryClassrooms": {
+    "description": "strings_core.xml · feature_entry_classrooms · feature：底栏「功能」页"
+  },
+  "featureEntryLibraryPersonal": "个人图书馆",
+  "@featureEntryLibraryPersonal": {
+    "description": "strings_core.xml · feature_entry_library_personal · feature：底栏「功能」页"
+  },
+  "featureEntryLibrarySeats": "座位预约",
+  "@featureEntryLibrarySeats": {
+    "description": "strings_core.xml · feature_entry_library_seats · feature：底栏「功能」页"
+  },
+  "featureEntryLibraryAbout": "关于图书馆",
+  "@featureEntryLibraryAbout": {
+    "description": "strings_core.xml · feature_entry_library_about · feature：底栏「功能」页"
+  },
+  "featureEntryLibraryDatabase": "图书馆数据库",
+  "@featureEntryLibraryDatabase": {
+    "description": "strings_core.xml · feature_entry_library_database · feature：底栏「功能」页"
+  },
+  "featureEntryBorrowApplication": "借用申请",
+  "@featureEntryBorrowApplication": {
+    "description": "strings_core.xml · feature_entry_borrow_application · feature：底栏「功能」页"
+  },
+  "featureOpenInDingtalkTemplate": "{arg1}，在钉钉中打开",
+  "@featureOpenInDingtalkTemplate": {
+    "description": "strings_core.xml · feature_open_in_dingtalk_template · feature：底栏「功能」页",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "featureLibraryAutofill": "填充图书馆账密",
+  "@featureLibraryAutofill": {
+    "description": "strings_core.xml · feature_library_autofill · feature：底栏「功能」页"
+  },
+  "featureSyncGrades": "同步成绩",
+  "@featureSyncGrades": {
+    "description": "strings_core.xml · feature_sync_grades · feature：底栏「功能」页"
+  },
+  "featureSyncPlan": "同步执行计划",
+  "@featureSyncPlan": {
+    "description": "strings_core.xml · feature_sync_plan · feature：底栏「功能」页"
+  },
+  "featureSyncNotices": "同步通知",
+  "@featureSyncNotices": {
+    "description": "strings_core.xml · feature_sync_notices · feature：底栏「功能」页"
+  },
+  "featureSyncClassrooms": "同步教室",
+  "@featureSyncClassrooms": {
+    "description": "strings_core.xml · feature_sync_classrooms · feature：底栏「功能」页"
+  },
+  "featureTabMyBorrowings": "我的借用",
+  "@featureTabMyBorrowings": {
+    "description": "strings_core.xml · feature_tab_my_borrowings · feature：底栏「功能」页"
+  },
+  "loginHintReadyToImport": "网页登录完成，可导入教务数据",
+  "loginUaAndroidChrome": "Android Chrome",
+  "loginUaIphoneSafari": "iPhone Safari",
+  "loginErrorLoadFailed": "页面没加载出来。先看看网络。",
+  "loginErrorUaPreference": "登录页还没准备好，再试一次。",
+  "loginErrorSessionSave": "登录成功，但无法保存会话，下次打开可能需要重新登录。",
+  "loginTitle": "登录教务",
+  "@loginTitle": {
+    "description": "strings_core.xml · login_title · login：网页登录教务"
+  },
+  "loginReload": "刷新页面",
+  "@loginReload": {
+    "description": "strings_core.xml · login_reload · login：网页登录教务"
+  },
+  "webViewOpenInBrowser": "用浏览器打开",
+  "webViewOpenInBrowserFailed": "无法打开浏览器，请重试",
+  "loginAddress": "网址",
+  "@loginAddress": {
+    "description": "strings_core.xml · login_address · login：网页登录教务"
+  },
+  "loginAddressGo": "前往",
+  "loginAction": "登录",
+  "@loginAction": {
+    "description": "strings_core.xml · login_action · login：网页登录教务"
+  },
+  "loginHintPending": "先登录一下。",
+  "@loginHintPending": {
+    "description": "strings_core.xml · login_hint_pending · login：网页登录教务"
+  },
+  "loginErrorHttpsOnly": "只支持 https 地址",
+  "@loginErrorHttpsOnly": {
+    "description": "strings_core.xml · login_error_https_only · login：网页登录教务"
+  },
+  "loginErrorBlockedRedirect": "已阻止非 https 跳转",
+  "@loginErrorBlockedRedirect": {
+    "description": "strings_core.xml · login_error_blocked_redirect · login：网页登录教务"
+  },
+  "loginErrorCertificate": "证书校验失败，已停止加载",
+  "@loginErrorCertificate": {
+    "description": "strings_core.xml · login_error_certificate · login：网页登录教务"
+  },
+  "loginErrorNotLoggedIn": "先登录一下。",
+  "@loginErrorNotLoggedIn": {
+    "description": "strings_core.xml · login_error_not_logged_in · login：网页登录教务"
+  },
+  "loginErrorMissingCredentials": "请先在上方网页输入账号和密码",
+  "@loginErrorMissingCredentials": {
+    "description": "strings_core.xml · login_error_missing_credentials · login：网页登录教务"
+  },
+  "loginUaTitle": "浏览器标识",
+  "@loginUaTitle": {
+    "description": "strings_core.xml · login_ua_title · login：网页登录教务"
+  },
+  "loginUaDescriptionTemplate": "浏览器标识：{arg1}",
+  "@loginUaDescriptionTemplate": {
+    "description": "strings_core.xml · login_ua_description_template · login：网页登录教务",
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "loginUaDone": "完成",
+  "@loginUaDone": {
+    "description": "strings_core.xml · login_ua_done · login：网页登录教务"
+  },
+  "loginUaSystemDefault": "系统默认",
+  "@loginUaSystemDefault": {
+    "description": "strings_core.xml · login_ua_system_default · login：网页登录教务"
+  },
+  "loginUaDingtalk": "钉钉",
+  "@loginUaDingtalk": {
+    "description": "strings_core.xml · login_ua_dingtalk · login：网页登录教务"
+  },
+  "loginUaCustom": "自定义",
+  "@loginUaCustom": {
+    "description": "strings_core.xml · login_ua_custom · login：网页登录教务"
+  },
+  "loginUaCustomField": "自定义 UA",
+  "@loginUaCustomField": {
+    "description": "strings_core.xml · login_ua_custom_field · login：网页登录教务"
+  },
+  "loginImportTitle": "导入课程信息？",
+  "@loginImportTitle": {
+    "description": "strings_core.xml · login_import_title · login：网页登录教务"
+  },
+  "loginImportAction": "导入",
+  "@loginImportAction": {
+    "description": "strings_core.xml · login_import_action · login：网页登录教务"
+  },
+  "loginImportBody": "将从教务读取课表与个人资料，仅保存在本机。",
+  "@loginImportBody": {
+    "description": "strings_core.xml · login_import_body · login：网页登录教务"
+  },
+  "dingtalkOpenFailed": "未能打开钉钉，请确认已安装并可正常使用",
+  "@dingtalkOpenFailed": {
+    "description": "strings_core.xml · dingtalk_open_failed · dingtalk：钉钉入口"
+  },
+  "dingtalkOpenRequested": "已发起钉钉打开请求",
+  "@dingtalkOpenRequested": {
+    "description": "strings_core.xml · dingtalk_open_requested · dingtalk：钉钉入口"
+  },
+  "dingtalkUrlCopied": "已复制目标网址",
+  "@dingtalkUrlCopied": {
+    "description": "strings_core.xml · dingtalk_url_copied · dingtalk：钉钉入口"
+  },
+  "dingtalkCopyUrl": "复制网址",
+  "@dingtalkCopyUrl": {
+    "description": "strings_core.xml · dingtalk_copy_url · dingtalk：钉钉入口"
+  },
+  "classroomNoValidNodes": "学校没返回有效节次，等会儿再试一次。",
+  "@classroomNoValidNodes": {
+    "description": "教室筛选没有可用节次"
+  },
+  "classroomDateOutOfRange": "所选日期超过学校可查询日期，请调整使用时间",
+  "@classroomDateOutOfRange": {
+    "description": "教室查询日期超出学校给出的结束日期"
+  },
+  "classroomSyncFailed": "教室没同步上",
+  "@classroomSyncFailed": {
+    "description": "空闲教室查询失败且没有可展示的原文"
+  },
+  "classroomFiltersFailed": "筛选条件没加载出来",
+  "@classroomFiltersFailed": {
+    "description": "教室筛选条件加载失败且没有可展示的原文"
+  },
+  "classroomBuildingsFailed": "教学楼加载失败",
+  "@classroomBuildingsFailed": {
+    "description": "教学楼加载失败且没有可展示的原文"
+  },
+  "classroomRecordsStale": "借用记录没同步上",
+  "@classroomRecordsStale": {
+    "description": "借用记录只能显示上次缓存"
+  },
+  "classroomRecordsFailed": "借用记录同步失败",
+  "@classroomRecordsFailed": {
+    "description": "借用记录读取失败且没有可展示的原文"
+  },
+  "classroomMalformed": "教务返回的内容看不懂，等会儿再试一次。",
+  "@classroomMalformed": {
+    "description": "教室或借用记录载荷不是对象数组"
+  },
+  "classroomUnread": "未读取",
+  "@classroomUnread": {
+    "description": "教室查询还没有时间戳"
+  },
+  "borrowPermissionDenied": "学校当前未开放学生借用申请",
+  "@borrowPermissionDenied": {
+    "description": "节次接口未允许学生借用"
+  },
+  "borrowNodesChanged": "学校可用节次已变化，请重新选择",
+  "@borrowNodesChanged": {
+    "description": "提交前复核发现节次已不在学校列表里"
+  },
+  "borrowRoomUnavailable": "所选教室已不在空闲列表，请重新查询",
+  "@borrowRoomUnavailable": {
+    "description": "提交前复核发现教室已不空闲"
+  },
+  "borrowReviewersChanged": "学校审批人已变化，请重新读取",
+  "@borrowReviewersChanged": {
+    "description": "提交前复核发现审批人已变化"
+  },
+  "borrowPending": "上次提交结果尚未确认。请先核对「我的借用」，避免重复申请。",
+  "@borrowPending": {
+    "description": "借用未确认锁还在，拒绝再提交"
+  },
+  "borrowRejected": "学校未接受申请，请检查申请信息或权限",
+  "@borrowRejected": {
+    "description": "学校明确拒绝借用申请"
+  },
+  "borrowSubmissionUnknown": "提交结果尚未确认，请先查看「我的借用」，避免重复申请",
+  "@borrowSubmissionUnknown": {
+    "description": "借用提交没有得到 code 0 或 code 1"
+  },
+  "coreBorrowErrorRejected": "学校未接受申请，请检查申请信息或权限",
+  "@coreBorrowErrorRejected": {
+    "description": "借用被拒绝时的结构化错误文案"
+  },
+  "coreBorrowErrorSubmissionUnknown": "提交结果尚未确认，请先查看「我的借用」，避免重复申请",
+  "@coreBorrowErrorSubmissionUnknown": {
+    "description": "借用提交未确认时的结构化错误文案"
+  },
+  "borrowMissingRoom": "学校未提供教室编号，无法申请",
+  "@borrowMissingRoom": {
+    "description": "借用草稿没有教室编号"
+  },
+  "borrowPastDate": "不能申请过去的日期",
+  "@borrowPastDate": {
+    "description": "借用日期早于上海时区的今天"
+  },
+  "borrowInvalidPeriods": "请选择正确的起止节次",
+  "@borrowInvalidPeriods": {
+    "description": "借用节次不在 1 到 99 的合法区间"
+  },
+  "borrowInvalidPhone": "请输入有效手机号或带区号的座机号",
+  "@borrowInvalidPhone": {
+    "description": "借用联系电话格式不正确"
+  },
+  "borrowMissingReason": "请填写借用用途",
+  "@borrowMissingReason": {
+    "description": "借用用途为空"
+  },
+  "borrowInvalidAttendance": "活动人数应为正整数",
+  "@borrowInvalidAttendance": {
+    "description": "借用活动人数不是正整数"
+  },
+  "borrowInvalidReviewers": "学校未提供可用审批人，请联系学校",
+  "@borrowInvalidReviewers": {
+    "description": "借用审批人为空或已失效"
+  },
+  "borrowInvalidFields": "申请字段不完整",
+  "@borrowInvalidFields": {
+    "description": "借用报文不是约定的 11 个字段"
+  },
+  "borrowBusy": "正在提交，请稍候",
+  "@borrowBusy": {
+    "description": "借用提交还在进行"
+  },
+  "borrowStorage": "借用结果还没存到本机。先回借用记录确认，别急着重复提交。",
+  "@borrowStorage": {
+    "description": "借用未确认锁没有写进去"
+  },
+  "libraryHbnAgricultureName": "HBN 环球农业大数据平台",
+  "libraryHbnAgricultureDescription": "农业统计、价格监测与海外文献",
+  "libraryHbnFinanceName": "环球财经数据平台",
+  "libraryHbnFinanceDescription": "全球财经、商品贸易与进出口数据",
+  "libraryCnkiName": "中国知网",
+  "libraryCnkiDescription": "期刊、学位论文、会议与报纸全文",
+  "libraryRdfybkName": "人大复印报刊资料",
+  "libraryRdfybkDescription": "人文社科学术精华与全文数据库",
+  "libraryYjsexamName": "起点考研网",
+  "libraryYjsexamDescription": "考研公共课与专业课备考资源",
+  "libraryQdexamName": "起点考试网",
+  "libraryQdexamDescription": "英语四六级、计算机与资格考试",
+  "librarySslibraryName": "汇雅电子书",
+  "librarySslibraryDescription": "超星中文电子图书，可用个人账号登录",
+  "libraryKechengsizhengName": "新时代高校课程思政数据库",
+  "libraryKechengsizhengDescription": "课程思政专题课程与教学案例",
+  "libraryNewacademicName": "新学术新知学术发现系统",
+  "libraryNewacademicDescription": "外文期刊发现与文献传递",
+  "libraryHnadlName": "湖南省高校数字图书馆",
+  "libraryHnadlDescription": "全省高校共享数字资源平台",
+  "libraryCnkiExpressName": "全球学术快报",
+  "libraryCnkiExpressDescription": "知网手机客户端：安装后注册，再用位置关联绑定学校",
+  "timetableSchoolFallback": "湖南应用技术学院",
+  "timetableViewSwitch": "视图切换",
+  "timetableViewSwitchCurrent": "视图切换，当前为{view}",
+  "@timetableViewSwitchCurrent": {
+    "placeholders": {
+      "view": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableViewWeekGrid": "表格式",
+  "timetableViewWeekTimeline": "时间线按周",
+  "timetableViewDayTimeline": "时间线按天",
+  "timetableTodayShort": "今",
+  "timetableToday": "今天",
+  "timetableWeekTemplate": "第 {week} 周",
+  "@timetableWeekTemplate": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "timetableWeekCurrentTemplate": "第 {week} 周 · 本周",
+  "@timetableWeekCurrentTemplate": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "timetablePrevWeek": "上一周",
+  "timetableNextWeek": "下一周",
+  "timetableSelectWeekSemantics": "选择教学周，第 {week} 周",
+  "@timetableSelectWeekSemantics": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "timetableSyncAction": "同步课表",
+  "timetableSyncRunning": "课表同步中",
+  "timetableSyncFailedKeepCache": "同步失败，当前仍显示已缓存课表",
+  "timetableSyncStatusNormal": "课表已就绪，可手动同步最新课表。",
+  "timetableViewSaveFailed": "视图切换没保存上，再试一次。",
+  "timetableEmptyGuest": "登录后同步课表",
+  "timetableEmptyNoData": "这一周还没有课表",
+  "timetableEmptyNoCourses": "本周暂无课程",
+  "timetableDayEmpty": "当天无课",
+  "timetablePeriodHeader": "节次",
+  "timetableMonthTemplate": "{month}月",
+  "@timetableMonthTemplate": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "timetableWeekdayTemplate": "周{day}",
+  "@timetableWeekdayTemplate": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableDateMissing": "日期未提供",
+  "timetablePeriodSeparator": "、",
+  "timetablePeriodsTemplate": "第{periods}节",
+  "@timetablePeriodsTemplate": {
+    "placeholders": {
+      "periods": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableTimeUnknown": "时间未提供",
+  "timetableLocationMissing": "地点未提供",
+  "timetableFieldMissing": "教务系统未提供",
+  "timetableConflictBadge": "{count} 门",
+  "@timetableConflictBadge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timetableConflictTitle": "此时段有多门课程",
+  "timetableConflictSubtitle": "{periods} · {location}",
+  "@timetableConflictSubtitle": {
+    "placeholders": {
+      "periods": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableReminderHighlighted": "提醒定位课程",
+  "timetableCourseInProgress": "进行中",
+  "timetableDetailDate": "上课日期",
+  "timetableDetailTime": "上课时间",
+  "timetableDetailLocation": "上课地点",
+  "timetableDetailTeacher": "教学老师",
+  "timetableDetailWeeks": "教学周",
+  "timetableDetailDatePattern": "yyyy年M月d日",
+  "timetableUnscheduledTitle": "未安排上课的课程",
+  "timetableUnscheduledDescription": "这些课程在教务中没有排定节次",
+  "timetableUnscheduledPeriods": "未排节次",
+  "timetableWeekDateHeader": "周{day} · {date}",
+  "@timetableWeekDateHeader": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableWeekDateTodayHeader": "周{day} · {date} · 今天",
+  "@timetableWeekDateTodayHeader": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableDayStripSelectSemantics": "选择周{day}，{date}",
+  "@timetableDayStripSelectSemantics": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableGridHeaderSemantics": "周{day}，{date}",
+  "@timetableGridHeaderSemantics": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableCourseCellSemantics": "{name}，周{day}，{periods}，{location}",
+  "@timetableCourseCellSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "periods": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableConflictCellSemantics": "{summary}，共 {count} 门课程，点击选择",
+  "@timetableConflictCellSemantics": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timetableCourseDetailSemantics": "{summary}，点击查看详情",
+  "@timetableCourseDetailSemantics": {
+    "placeholders": {
+      "summary": {
+        "type": "String"
+      }
+    }
+  },
+  "featureSourceTimeTemplate": "{source} · {time}",
+  "@featureSourceTimeTemplate": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "featureRetrySync": "重试",
+  "featureFailedKeepPrevious": "同步失败，以下为上次结果",
+  "featureSearchCourseHint": "搜索课程名称或编号",
+  "featureCourseUnnamed": "未命名课程",
+  "featureFieldNotProvided": "学校暂未提供",
+  "featureFieldDash": "—",
+  "featureSemesterLoadFailed": "学期列表没同步上，刷新试试。",
+  "featureFieldCourseCode": "课程编号",
+  "featureFieldCredit": "学分",
+  "featureFieldAttribute": "课程属性",
+  "gradesAverageGpa": "学校平均成绩绩点",
+  "gradesGpaMissing": "暂未提供",
+  "gradesFilterSemester": "学期",
+  "gradesFilterMode": "成绩口径",
+  "gradesAllSemesters": "全部学期",
+  "gradesModeBest": "最好",
+  "gradesModeAll": "全部",
+  "gradesModeFirst": "首次",
+  "gradesEmpty": "该查询范围暂无成绩",
+  "gradesSearchEmpty": "未找到匹配课程",
+  "gradesCountTemplate": "{shown} / {total} 条成绩",
+  "@gradesCountTemplate": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "gradesCourseCountTemplate": "{count} 门课程",
+  "@gradesCourseCountTemplate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gradesSemesterUnknown": "学期未提供",
+  "gradesSemesterMissingInRange": "查询范围：{range}；学校未提供记录所属学期",
+  "@gradesSemesterMissingInRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesCreditTemplate": "学分：{credit}",
+  "@gradesCreditTemplate": {
+    "placeholders": {
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "gradesDetailTitle": "课程成绩详情",
+  "gradesFieldCourseName": "课程名称",
+  "gradesFieldScore": "成绩",
+  "gradesFieldSemester": "学期",
+  "gradesFieldNature": "课程性质",
+  "gradesFieldExamination": "考试性质",
+  "gradesRowSemantics": "{name}，成绩{score}，学分{credit}，查看课程成绩详情",
+  "@gradesRowSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "score": {
+        "type": "String"
+      },
+      "credit": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeTabUnread": "未读通知",
+  "noticeTabRead": "已读通知",
+  "noticeEmptyUnread": "暂无未读通知",
+  "noticeEmptyRead": "暂无已读通知",
+  "noticeFailedKeepPrevious": "同步失败，以下为上次读取的通知",
+  "noticeEmptyBody": "该通知没有正文",
+  "noticeSyncedLatest": "已同步最新",
+  "noticeExpandedSemantics": "{title}，已展开正文",
+  "@noticeExpandedSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "noticeCollapsedSemantics": "{title}，点击展开正文",
+  "@noticeCollapsedSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "executionPlanSelector": "培养方案",
+  "executionDefaultPlan": "默认执行计划",
+  "executionPlanListFailed": "培养方案列表没加载出来；当前方案内容不受影响，刷新试试。",
+  "executionContentLoading": "正在加载当前方案内容…",
+  "executionEmpty": "暂无执行计划",
+  "executionSearchEmpty": "没有匹配的课程",
+  "executionCourseCountTemplate": "{shown} / {total} 门课程",
+  "@executionCourseCountTemplate": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "executionFieldHours": "学时",
+  "executionFieldEvaluation": "考核方式",
+  "executionFieldExamination": "是否考试",
+  "executionFieldDepartment": "开课单位",
+  "executionFieldPairTemplate": "{label}：{value}",
+  "@executionFieldPairTemplate": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "featureBorrowPendingTitle": "有未确认的教室借用申请",
+  "featureBorrowPendingBadge": "待核对",
+  "classroomAllChoice": "全部",
+  "classroomQuickMorning": "上午",
+  "classroomQuickAfternoon": "下午",
+  "classroomQuickEvening": "晚上",
+  "classroomQuickAllday": "全天",
+  "classroomDateLabel": "使用日期",
+  "classroomDateSelectTitle": "选择使用日期",
+  "classroomDateToday": "今天",
+  "classroomDateTomorrow": "明天",
+  "classroomDateAfterTomorrow": "后天",
+  "classroomDateMonthYearTemplate": "{year}年{month}月",
+  "@classroomDateMonthYearTemplate": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomDatePrevMonth": "上个月",
+  "classroomDateNextMonth": "下个月",
+  "classroomDateRangeHintTemplate": "学校可查至 {endDate}",
+  "@classroomDateRangeHintTemplate": {
+    "placeholders": {
+      "endDate": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomDateConfirm": "使用此日期",
+  "classroomStartPeriod": "起始节次",
+  "classroomEndPeriod": "截止节次",
+  "classroomPeriodRangeTemplate": "第 {start}–{end} 节",
+  "@classroomPeriodRangeTemplate": {
+    "placeholders": {
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomPeriodSpanCaptionTemplate": "起：{start} 小节 · 止：{end} 小节",
+  "@classroomPeriodSpanCaptionTemplate": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomMoreFilters": "更多筛选",
+  "classroomCampusLabel": "校区",
+  "classroomBuildingLabel": "教学楼",
+  "classroomBuildingLoading": "正在读取教学楼…",
+  "classroomRoomTypeLabel": "教室类型",
+  "classroomRoomTypeLoadFailed": "教室类型加载失败，其他筛选仍可使用。",
+  "classroomRoomTypeRetry": "重试",
+  "classroomQueryAction": "查询",
+  "classroomQueryRunning": "正在同步…",
+  "classroomQuerySemantics": "查询空闲教室",
+  "classroomQueryRunningSemantics": "正在同步教室",
+  "classroomReloadFilters": "重新加载筛选条件",
+  "classroomReloadBuildings": "重新加载教学楼",
+  "classroomDraftSection": "查询条件",
+  "classroomDraftModifiedHint": "筛选条件已修改，点「查询」更新结果",
+  "classroomAppliedCountTemplate": "显示 {shown} / {total} 间教室",
+  "@classroomAppliedCountTemplate": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomAppliedTotalTemplate": "共 {total} 间空闲教室",
+  "@classroomAppliedTotalTemplate": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "classroomPromptBeforeQuery": "选好日期和节次后，点「查询」看空闲教室。",
+  "classroomAvailabilityNotice": "空闲不代表已预约或保证可借用。",
+  "classroomSearchHint": "搜索教室名称、编号、教学楼或校区",
+  "classroomEmptyForScopeTemplate": "{scope}没有空闲教室。换个日期或节次再查",
+  "@classroomEmptyForScopeTemplate": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomEmpty": "没有空闲教室。换个日期或节次再查",
+  "classroomSearchEmpty": "没有匹配的教室",
+  "classroomLocationMissing": "学校未提供位置",
+  "classroomNumberTemplate": "编号：{number}",
+  "@classroomNumberTemplate": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomSeatSummaryTemplate": "座位：{seats}",
+  "@classroomSeatSummaryTemplate": {
+    "placeholders": {
+      "seats": {
+        "type": "String"
+      }
+    }
+  },
+  "classroomActionBorrow": "借用",
+  "classroomMissingRoomIdHint": "学校未提供有效教室标识，暂不可借用",
+  "classroomDetailTitle": "教室详情",
+  "classroomFieldCampus": "校区",
+  "classroomFieldBuilding": "教学楼",
+  "classroomFieldName": "教室名称",
+  "classroomFieldNumber": "教室编号",
+  "classroomFieldSeats": "座位数",
+  "classroomFieldExamSeats": "考试座位数",
+  "classroomFieldAppliedScope": "实际查询范围",
+  "classroomFieldSource": "数据来源",
+  "classroomFieldDataTime": "数据时间",
+  "classroomSourceRealtime": "学校实时查询",
+  "classroomConfirmPeriodsTitle": "确认借用节次",
+  "classroomConfirmPeriodsNotice": "快速查询按学校时段返回空闲结果，请确认申请使用的具体节次。提交前还会重新核对可用状态。",
+  "classroomConfirmPeriodsAction": "确认节次",
+  "classroomQuickScopeTemplate": "{mode}（第 {start}–{end} 节）",
+  "@classroomQuickScopeTemplate": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "borrowSummaryDatePeriodsTemplate": "{date} · 第 {start}–{end} 节",
+  "@borrowSummaryDatePeriodsTemplate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "borrowSystemNotice": "申请将发送至学校教务系统，审核通过前不代表借用成功。",
+  "borrowViewMyRecords": "查看我的借用",
+  "borrowAllowResubmit": "允许重新提交",
+  "borrowConfirmUnlock": "确认无重复后重新提交",
+  "borrowConfirmUnlockHint": "请先在「我的借用」确认无重复记录，再点击确认解除锁定。",
+  "borrowUnlocking": "正在允许重新提交…",
+  "borrowUnlockSucceeded": "已允许重新提交，请确认与已有申请不重复",
+  "borrowUnlockFailed": "允许重新提交失败",
+  "borrowPeriodsUnavailable": "所选节次已不可用，请重新查询空闲教室",
+  "borrowReviewersLoadFailed": "审批人加载失败",
+  "borrowFieldPhone": "联系电话",
+  "borrowPhoneHint": "手机号或带区号座机号",
+  "borrowFieldReason": "借用用途",
+  "borrowReasonHint": "填写本次借用教室的具体用途",
+  "borrowFieldAttendanceOptional": "活动人数（选填）",
+  "borrowAttendanceHint": "正整数，可留空",
+  "borrowReviewersHeader": "审批人（默认全部）",
+  "borrowReviewersLoading": "正在同步审批人…",
+  "borrowReviewersReload": "重新同步审批人",
+  "borrowReviewersSelectedTemplate": "已选 {count} 人",
+  "@borrowReviewersSelectedTemplate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "borrowReviewersEmpty": "学校未返回审批人，请重新同步。",
+  "borrowActionReview": "核对申请",
+  "borrowConfirmTitle": "确认借用申请",
+  "borrowConfirmFieldRoom": "教室",
+  "borrowConfirmFieldCapacity": "容量",
+  "borrowConfirmFieldDate": "日期",
+  "borrowConfirmFieldPeriods": "节次",
+  "borrowConfirmFieldAttendance": "活动人数",
+  "borrowConfirmAttendanceEmpty": "未填写（选填）",
+  "borrowConfirmFieldType": "借用类型",
+  "borrowConfirmTypeNonTeaching": "非教学活动",
+  "borrowConfirmFieldMultimedia": "多媒体",
+  "borrowConfirmMultimediaNo": "否",
+  "borrowConfirmFieldReviewers": "审批人",
+  "borrowConfirmSubmit": "确认并提交申请",
+  "borrowSubmitting": "正在提交…",
+  "borrowBackToEdit": "返回修改",
+  "borrowOutcomeAccepted": "申请已提交，请在「我的借用」查看审核结果",
+  "borrowRejectedTitle": "学校未接受申请",
+  "borrowPrecheckNetworkFailed": "申请尚未发出，教务连接失败，请重新核对",
+  "borrowPrecheckRateLimited": "申请尚未发出，教务服务繁忙，请稍后重新核对",
+  "borrowPrecheckVerifyFailed": "申请尚未发出，权限或审批流程校验失败，请重新读取",
+  "borrowRecordsStatusFilter": "审核状态",
+  "borrowRecordsStatusAll": "全部状态",
+  "borrowRecordsStatusMissing": "学校未提供审核状态",
+  "borrowRecordsSyncAction": "同步借用记录",
+  "borrowRecordsSyncing": "正在同步借用记录",
+  "borrowRecordsSearchHint": "搜索用途、教室或备注",
+  "borrowRecordsCountTemplate": "显示 {shown} / {total} 条记录",
+  "@borrowRecordsCountTemplate": {
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "borrowRecordsEmpty": "还没有借用记录",
+  "borrowRecordsSearchEmpty": "没有匹配的借用记录",
+  "borrowRecordsClearFilters": "清除筛选",
+  "borrowRecordsUntitled": "教室借用",
+  "borrowRecordsScheduleTemplate": "第 {week} 周 · 星期 {day} · {node} 节",
+  "@borrowRecordsScheduleTemplate": {
+    "placeholders": {
+      "week": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      },
+      "node": {
+        "type": "String"
+      }
+    }
+  },
+  "borrowRecordsLocationCapacityTemplate": "{location} · 容量 {capacity}",
+  "@borrowRecordsLocationCapacityTemplate": {
+    "placeholders": {
+      "location": {
+        "type": "String"
+      },
+      "capacity": {
+        "type": "String"
+      }
+    }
+  },
+  "borrowRecordsDetailTitle": "借用详情",
+  "borrowRecordsFieldWeek": "借用周次",
+  "borrowRecordsFieldDay": "星期",
+  "borrowRecordsFieldNode": "节次",
+  "borrowRecordsFieldRoom": "教室",
+  "borrowRecordsFieldCapacity": "教室容量",
+  "borrowRecordsFieldRemarks": "备注",
+  "dingtalkOriginalUrlLabel": "原网址",
+  "dingtalkOpenFailedTitle": "无法打开钉钉",
+  "dingtalkOpenFailedHint": "可复制原网址，稍后重新尝试。",
+  "libraryLoading": "正在加载图书馆",
+  "libraryReload": "重新加载图书馆",
+  "libraryWebClose": "关闭页面",
+  "libraryWebUnavailable": "这会儿打不开内置网页，等会儿再试。",
+  "libraryErrorExternalBrowser": "无法打开外部浏览器。",
+  "libraryErrorBlockedNavigation": "已阻止非 HTTPS 或不受信任的页面跳转。",
+  "libraryErrorCertificate": "图书馆连接证书验证失败，已停止加载。",
+  "libraryErrorLoadFailed": "图书馆页面没加载出来。先看看网络，再试一次。",
+  "libraryErrorHttpFailed": "图书馆这会儿给不了页面，等会儿再试。",
+  "libraryAutofillRequireLoginPage": "请先进入本馆网页登录页，再使用自动填充。",
+  "libraryAutofillDialogTitle": "填充图书馆登录",
+  "libraryAutofillAccountLabel": "图书馆账号",
+  "libraryAutofillPasswordLabel": "图书馆密码",
+  "libraryAutofillRememberTitle": "本机加密保存图书馆密码",
+  "libraryAutofillProtectionChecking": "正在检查本机密钥保护…",
+  "libraryAutofillProtectionUnavailable": "硬件密钥暂不可用，本次不保存密码",
+  "libraryAutofillProtectionGuest": "未登录教务账号，本次不保存密码",
+  "libraryAutofillSubmit": "仅填充，不登录",
+  "libraryAutofillClearSaved": "删除已保存的图书馆账密",
+  "libraryAutofillClearSavedFailed": "已保存的图书馆账密还没删掉。等会儿再试一次。",
+  "libraryAutofillClearSavedDone": "已删除本机保存的图书馆账密。",
+  "libraryAutofillFilled": "账密已填入；验证码和登录请在官方页面中自行完成。",
+  "libraryAutofillMissingFields": "未找到唯一登录输入框，请直接在官方页面输入。",
+  "libraryAutofillPageLeftReenter": "页面已离开本馆登录页，请重新进入后填充。",
+  "libraryAutofillPageLeftNotFilled": "页面已离开本馆登录页，未执行填充。",
+  "libraryAutofillSaveFailed": "图书馆账密没存进本机密钥保护。可以取消保存，或等会儿再试。",
+  "libraryAutofillFailed": "自动填充没完成。可以在官方页面手动输入。",
+  "libraryDefaultLoginTitle": "默认登录说明",
+  "libraryDefaultLoginBack": "返回填充",
+  "libraryDefaultLoginCredentials": "默认账号：学号\n默认密码：@Hatu+学号",
+  "libraryDefaultLoginNote": "如果已修改密码，请使用修改后的密码。填写后仍需在图书馆官方页面自行完成登录。",
+  "libraryPasswordProtectionTitle": "图书馆密码保护",
+  "libraryPasswordProtectionBody": "图书馆账密与教务账密独立。仅使用系统验证过的硬件密钥加密保存（StrongBox、TEE，或旧版系统无法进一步区分的硬件保护）；密文位于本机私有空间，不上传自建服务器，不随系统备份迁移。软件密钥设备不保存密码。只有你点击填充后，账密才会写入本馆官方登录页，不会自动提交。",
+  "libraryPasswordProtectionDebugBody": "图书馆账密与教务账密独立。优先使用本机硬件密钥加密保存，设备不支持时，debug 版改用软件加密；密文位于本机私有空间，不上传自建服务器，不随系统备份迁移。只有你点击填充后，账密才会写入本馆官方登录页，不会自动提交。",
+  "libraryPasswordProtectionDontSave": "本次不保存",
+  "libraryPasswordProtectionConfirm": "了解并启用保存",
+  "librarySeatQrTitle": "图书馆官方二维码",
+  "librarySeatQrSemantics": "图书馆公众号官方二维码",
+  "librarySeatQrTapHint": "点击二维码可放大查看或截图",
+  "librarySeatQrViewerTitle": "公众号二维码",
+  "librarySeatSaveQr": "保存二维码",
+  "librarySeatSavingQr": "正在保存…",
+  "librarySeatSaveSuccess": "二维码已保存到相册",
+  "librarySeatSaveFailed": "二维码没保存上，再试一次；也可以点开二维码放大后截图。",
+  "librarySeatSavePermissionDenied": "未获得保存权限，可以点击二维码放大后截图；复制昵称和打开微信仍可使用。",
+  "librarySeatCopyNickname": "复制公众号昵称",
+  "librarySeatNicknameCopiedTemplate": "已复制公众号昵称：{name}",
+  "@librarySeatNicknameCopiedTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySeatOpenWeChat": "打开微信",
+  "librarySeatOpenWeChatFailed": "未能打开微信，请确认已安装微信。你仍可保存二维码或复制公众号昵称。",
+  "librarySeatHowToTitle": "如何预约座位",
+  "librarySeatExpandGuideSemantics": "展开预约步骤",
+  "librarySeatCollapseGuideSemantics": "收起预约步骤",
+  "librarySeatHowToBody": "打开微信后，可在扫一扫中从相册识别二维码，或搜索公众号昵称；进入公众号后选择『我的图书馆 → 座位预约』。",
+  "libraryAboutIntroduction": "本馆介绍",
+  "libraryAboutLayout": "功能布局",
+  "libraryAboutOpeningHours": "开放时间",
+  "libraryAboutLoadingFallback": "资料还在读取；如果一直出不来，等会儿再试。",
+  "libraryImageFullscreenSemantics": "全屏{title}",
+  "@libraryImageFullscreenSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryImageScalePercent": "缩放 {percent}%",
+  "@libraryImageScalePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryImageClose": "关闭全屏图片",
+  "libraryImageHint": "双指缩放 · 轻点关闭",
+  "libraryDatabasesGuideTitle": "数据库使用说明",
+  "libraryDatabasesGuideStep1Title": "1. 安装应用",
+  "libraryDatabasesGuideStep1Body": "在手机应用商店搜索“全球学术快报”并安装。",
+  "libraryDatabasesGuideStep2Title": "2. 注册登录",
+  "libraryDatabasesGuideStep2Body": "打开应用后用手机号注册，也可选择微信、QQ 或微博登录。",
+  "libraryDatabasesGuideStep3Title": "3. 立即关联",
+  "libraryDatabasesGuideStep3Body": "进入“我的”，点击“立即关联”。",
+  "libraryDatabasesGuideStep4Title": "4. 使用机构账户下载",
+  "libraryDatabasesGuideStep4Body": "在关联页面打开“使用机构账户下载”开关。",
+  "libraryDatabasesGuideStep5Title": "5. 位置关联",
+  "libraryDatabasesGuideStep5Body": "选择“位置关联”，在校内（办公区域附近）完成机构绑定；关联后可在校外下载知网文献。",
+  "libraryDatabasesGuideFallback": "关联失败时，可返回数据库列表改用“中国知网”网页版。",
+  "libraryDatabaseLoading": "正在加载数据库",
+  "libraryDatabaseReload": "重新加载",
+  "libraryDatabaseOpenLinkFailed": "无法打开该链接。",
+  "libraryDatabaseErrorBlockedNavigation": "已阻止不受信任的链接跳转。",
+  "libraryDatabaseErrorCertificate": "数据库连接证书验证失败，已停止加载。",
+  "libraryDatabaseErrorLoadFailed": "页面没加载出来。先看看网络，再试一次。",
+  "libraryDatabaseErrorHttpFailed": "数据库这会儿给不了页面，等会儿再试。",
+  "homeworkCxLogin": "登录超星",
+  "homeworkItyxbLogin": "登录传智",
+  "homeworkCxLoginHint": "扫码或输入账号密码，登录后自动返回。",
+  "homeworkItyxbLoginHint": "扫码或输入账号密码，登录后自动返回。",
+  "homeworkLoginComplete": "登录完成",
+  "homeworkCourseTasks": "课程任务",
+  "homeworkTaskDetails": "作业详情",
+  "homeworkNoCourses": "暂无课程",
+  "homeworkNoTasks": "该课程暂无任务",
+  "homeworkTaskUnnamed": "未命名任务",
+  "homeworkTaskUrlUnavailable": "此任务暂无可用的网页地址。",
+  "homeworkCxPartialFailure": "{count} 门课程未能同步，列表可能不全",
+  "@homeworkCxPartialFailure": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeworkSyncFailedWithData": "同步失败，以下为上次结果",
+  "homeworkItyxbCanRelogin": "已保存账号密码，会话过期后可自动登录。",
+  "homeworkItyxbInvalidCredentials": "传智账号或密码不对，没有保存自动登录凭据。",
+  "homeworkExam": "考试 · {title}",
+  "@homeworkExam": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkDeadlinePattern": "MM-dd HH:mm",
+  "homeworkDueWithinHours": "{date} 截止 · 剩 {hours} 小时",
+  "@homeworkDueWithinHours": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "homeworkDueAt": "{date} 截止",
+  "@homeworkDueAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkExpiredAt": "{date} 已截止",
+  "@homeworkExpiredAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkDeadlineWithStatus": "{deadline} · {status}",
+  "@homeworkDeadlineWithStatus": {
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkNotStarted": "未开始",
+  "homeworkInProgress": "进行中",
+  "homeworkEnded": "已结束",
+  "homeworkExpiredUnsubmitted": "已截止 · 未交",
+  "homeworkSubmitted": "已交卷",
+  "homeworkScored": "已交卷 · {score} 分",
+  "@homeworkScored": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkDueSoon": "有作业将在 48 小时内截止",
+  "coreHomeworkSourceAll": "全部",
+  "homeworkPlatformCourseTemplate": "{platform} · {course}",
+  "@homeworkPlatformCourseTemplate": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkAllNeedLogin": "暂未登录平台，登录后自动汇总作业",
+  "homeworkAllPlatformMissing": "{platform}未登录，登录后一并汇总未完成作业",
+  "@homeworkAllPlatformMissing": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkAllLoginNow": "去登录",
+  "homeworkPlatformSyncFailed": "{platform} 没同步上",
+  "@homeworkPlatformSyncFailed": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkPlatformSyncFailedWithData": "{platform}同步失败，以下为上次结果",
+  "@homeworkPlatformSyncFailedWithData": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEditIdentityHint": "换个昵称或头像",
+  "featureLayoutCardAction": "切换为宫格视图",
+  "featureLayoutListAction": "切换为列表视图",
+  "scheduleViewCalendar": "日历",
+  "scheduleViewQuadrant": "四象限",
+  "scheduleAddAction": "新建日程",
+  "scheduleEditTitle": "编辑日程",
+  "scheduleBackToToday": "回到今天",
+  "scheduleDateMonthDayTemplate": "{month}月{day}日",
+  "@scheduleDateMonthDayTemplate": {
+    "placeholders": {
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleDateYearMonthDayTemplate": "{year}年{month}月{day}日",
+  "@scheduleDateYearMonthDayTemplate": {
+    "placeholders": {
+      "year": {
+        "type": "int"
+      },
+      "month": {
+        "type": "int"
+      },
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleDateWithWeekdayTemplate": "{date} · {weekday}",
+  "@scheduleDateWithWeekdayTemplate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleRepeatNone": "不重复",
+  "scheduleRepeatDaily": "每天",
+  "scheduleRepeatWeekly": "每周",
+  "scheduleRepeatWeeklyDaysTemplate": "每周{days}",
+  "@scheduleRepeatWeeklyDaysTemplate": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleRepeatBiweekly": "每两周",
+  "scheduleRepeatMonthly": "每月",
+  "scheduleRepeatYearly": "每年",
+  "scheduleQuadrantImportantUrgent": "重要且紧急",
+  "scheduleQuadrantImportant": "重要不紧急",
+  "scheduleQuadrantUrgent": "紧急不重要",
+  "scheduleQuadrantNeither": "不重要不紧急",
+  "scheduleQuadrantEmpty": "暂无",
+  "scheduleCategoryHomework": "作业",
+  "scheduleCategoryExam": "考试",
+  "scheduleCategoryLife": "生活",
+  "scheduleCategoryOther": "其他",
+  "scheduleCategoryAdd": "新建分类",
+  "scheduleCategoryInputHint": "输入新分类名称",
+  "scheduleCategoryAddConfirm": "添加",
+  "scheduleReminderNone": "不提醒",
+  "scheduleReminderOnTime": "准时",
+  "scheduleReminderBeforeTemplate": "提前 {minutes} 分钟",
+  "@scheduleReminderBeforeTemplate": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleUntitled": "未命名日程",
+  "scheduleDayEmpty": "这一天还没有日程",
+  "scheduleMarkDoneSemantics": "标记完成，{title}",
+  "@scheduleMarkDoneSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleDeleteTaskSemantics": "删除 {title}",
+  "@scheduleDeleteTaskSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleDeleteAction": "删除",
+  "scheduleDeletedTemplate": "已删除「{title}」",
+  "@scheduleDeletedTemplate": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleUndoAction": "撤销",
+  "scheduleGuestNotice": "当前未登录，日程仅在本次会话中保留，登录后按账号独立保存。",
+  "scheduleSaveFailed": "日程没保存上，再试一次。",
+  "scheduleReloadAction": "重新加载",
+  "scheduleFieldTitle": "标题",
+  "scheduleTitleHint": "输入日程标题",
+  "scheduleFieldDate": "日期",
+  "scheduleFieldTime": "时间",
+  "scheduleTimeHour": "小时",
+  "scheduleTimeMinute": "分钟",
+  "scheduleTimeApply": "使用此时间",
+  "scheduleTimeInvalid": "请输入 0–23 小时和 0–59 分钟",
+  "scheduleFieldQuadrant": "象限",
+  "scheduleFieldReminder": "提前提醒",
+  "scheduleFieldCategory": "分类",
+  "scheduleFieldRepeat": "重复",
+  "scheduleFieldCourse": "关联课程",
+  "scheduleFieldNote": "备注",
+  "scheduleNoteHint": "补充地点、材料或说明",
+  "scheduleFieldSubtasks": "子项",
+  "scheduleSubtaskHint": "输入子项内容",
+  "scheduleSubtaskDeleteSemantics": "删除子项 {title}",
+  "@scheduleSubtaskDeleteSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleSubtaskToggleSemantics": "切换子项完成状态，{title}",
+  "@scheduleSubtaskToggleSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleDeleteTaskButton": "删除日程",
+  "scheduleDeleteConfirmBody": "删除后无法恢复，需要重新创建。",
+  "scheduleDeleteConfirmAction": "确认删除",
+  "scheduleImportInputHint": "例如：明天下午三点交实验报告，周五上午十点高数小测",
+  "scheduleImportingHint": "正在整理成日程…",
+  "scheduleImportPreviewHint": "勾选要加入的日程。点开可修改，点击「加入日程」后保存。",
+  "scheduleImportConfirm": "加入日程",
+  "scheduleImportErrorMissingKey": "请先在 AI 设置中配置供应商、模型和 API Key。",
+  "scheduleImportErrorInvalidEndpoint": "接口地址必须是 https。",
+  "scheduleImportErrorInvalidModel": "请先在设置中填写服务端模型名。",
+  "scheduleImportErrorMissingContent": "接口返回里没有可用的内容。",
+  "scheduleImportErrorNoTasks": "没认出日程，换个说法再试。",
+  "scheduleImportErrorRejectedKey": "API Key 被拒绝。",
+  "scheduleImportErrorRejectedKeyCode": "API Key 被拒绝（{code}）。",
+  "@scheduleImportErrorRejectedKeyCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleImportErrorQuota": "用得太勤了，或者额度见底了。等会儿再试。",
+  "scheduleImportErrorServer": "AI 这会儿罢工了，等会儿再试。",
+  "scheduleImportErrorServerCode": "服务端暂时不可用（{code}）。",
+  "@scheduleImportErrorServerCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleImportErrorHttpCode": "请求失败（{code}）。",
+  "@scheduleImportErrorHttpCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleImportErrorHttpDetail": "请求失败（{code}）：{detail}",
+  "@scheduleImportErrorHttpDetail": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleImportErrorDns": "连不上 AI。检查网络，或者看看地址有没有填错。",
+  "scheduleImportErrorTimeout": "AI 半天没动静，等会儿再试。",
+  "scheduleImportErrorNetwork": "网络不太对。先看看网络，再试一次。",
+  "scheduleImportErrorGeneric": "这次没整理成日程，等会儿再试。",
+  "reminderMasterSwitch": "课程提醒总开关",
+  "reminderMasterSubtitle": "为当前账号的未来课程安排本地提醒",
+  "reminderMasterEnabledHint": "按下方节点安排；是否送达取决于通知权限",
+  "reminderMasterDisabledHint": "已停止未来计划及现有课程提醒",
+  "reminderNodesTitle": "提前提醒节点",
+  "reminderNodesSubtitle": "对所有课程生效",
+  "reminderNodesSelectedTemplate": "已选：{nodes}",
+  "@reminderNodesSelectedTemplate": {
+    "placeholders": {
+      "nodes": {
+        "type": "String"
+      }
+    }
+  },
+  "reminderNodesSeparator": "、",
+  "reminderNodeCustomLabel": "自定义提前分钟（1–120）",
+  "reminderNodeAdd": "添加自定义节点",
+  "reminderNodeMinuteRange": "请输入 1–120 的整数分钟",
+  "reminderNodeLimit": "最多设置 4 个不同提醒节点",
+  "reminderNodeDuplicate": "该提醒节点已存在",
+  "reminderNodeEmpty": "至少保留一个提醒节点",
+  "reminderLiveUpdates": "实时活动",
+  "reminderLiveUpdatesSubtitle": "在课前最多 30 分钟尝试系统胶囊；关闭不影响普通提醒",
+  "reminderHideDetails": "锁屏隐藏详情",
+  "reminderHideDetailsSubtitle": "使用通用提示，隐藏课程名和地点；最终显示受系统限制",
+  "reminderPermissionsTitle": "通知与权限",
+  "reminderNotificationsLabel": "通知权限",
+  "reminderNotificationsAllowed": "已允许",
+  "reminderNotificationsDenied": "未允许，课程提醒无法展示",
+  "reminderNotificationsAllow": "允许通知",
+  "reminderNotificationsSettings": "系统通知设置",
+  "reminderChannelLabel": "课程提醒渠道",
+  "reminderChannelEnabled": "已启用",
+  "reminderChannelDisabled": "已关闭，课程提醒无法展示",
+  "reminderExactAlarmLabel": "精确提醒",
+  "reminderExactAlarmAllowed": "已获准；深度休眠仍可能延迟密集节点",
+  "reminderExactAlarmDenied": "未获准，提醒可能延迟",
+  "reminderExactAlarmSettings": "闹钟与提醒权限",
+  "reminderLiveLabel": "实时活动状态",
+  "reminderLiveMasterOff": "总开关已关闭",
+  "reminderLiveDisabled": "已关闭；普通提醒独立运行",
+  "reminderLiveUnsupported": "系统不支持标准提升，使用普通通知",
+  "reminderLiveNotAllowed": "系统未允许提升，使用普通通知",
+  "reminderLiveAllowed": "已允许请求提升，是否展示胶囊由系统决定",
+  "reminderLiveSettings": "实时活动系统设置",
+  "reminderPromotableLabel": "通知提升特征",
+  "reminderPromotableYes": "已具备，不代表已展示胶囊",
+  "reminderPromotableNo": "不具备，当前使用普通通知",
+  "reminderPromotableUnknown": "尚无活动通知可检查",
+  "reminderPromotedLabel": "系统提升标记",
+  "reminderPromotedYes": "系统已返回提升标记；最终可见效果以设备为准",
+  "reminderPromotedNo": "未观察到提升标记",
+  "reminderDataLabel": "课表数据",
+  "reminderDataNoAccount": "未登录，课程提醒暂停",
+  "reminderDataNoSnapshot": "还没有同步成功的课表",
+  "reminderDataNoSemester": "课表缺少学期信息",
+  "reminderDataTodayNotCovered": "当前学期数据未覆盖今天",
+  "reminderMissingTimeLabel": "时间待确认",
+  "reminderMissingTimeTemplate": "{count} 门课程无法确定开课时间，已跳过定时提醒",
+  "@reminderMissingTimeTemplate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reminderWhyTitle": "为什么没收到提醒？",
+  "reminderWhyBody": "系统负责卡片、胶囊及动画。每个节点尝试提醒，上课即撤下；休眠、免打扰、强行停止和厂商限制可能影响投递。重新打开后只恢复未来节点，不补发过期提醒。",
+  "reminderSettingsLoadFailed": "无法读取课程提醒设置",
+  "reminderSettingsSaveFailed": "课程提醒设置没保存上，再试一次。",
+  "reminderSystemSettingsUnavailable": "系统没有提供此设置入口，请在系统设置中查看湖应通权限。",
+  "reminderGuideTitle": "课程提醒通知授权",
+  "reminderGuideBody": "课表已同步。允许通知后，可在上课前按设置节点提醒。系统实时活动是否展示仍由设备决定。",
+  "reminderGuideNote": "默认提前 15 分钟；可在「设置 › 课程提醒」修改或关闭。",
+  "reminderGuideDecline": "暂不授权",
+  "reminderGuideAllow": "允许课程通知",
+  "pluginsTitle": "插件",
+  "pluginsImportAction": "导入插件",
+  "pluginsGoManageAction": "前往插件管理",
+  "pluginHookFailed": "插件「{name}」Hook 异常，建议停用或卸载该插件",
+  "@pluginHookFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginHookManualInput": "此操作不支持预填参数，请手动填写",
+  "pluginMountScheduleMenu": "日程菜单",
+  "pluginsPlanTitle": "确认插件变更",
+  "pluginsPlanEnable": "启用「{name}」",
+  "pluginsPlanDisable": "停用「{name}」",
+  "pluginsPlanAffected": "以下插件将停用",
+  "pluginsPlanMissing": "这个插件想接入的位置没找到",
+  "pluginsHookTarget": "接入位置",
+  "pluginsHookAppearance": "改外观",
+  "pluginsHookClick": "改点击动作",
+  "pluginsHookBlock": "换掉整个入口",
+  "pluginsHookInstallStopped": "这个插件会改动入口，所以先不启用。确认接入位置没问题后再开。",
+  "pluginsUpdateStopped": "此次更新将停用当前插件，更新后需手动启用。",
+  "pluginsPlanFailed": "插件变更失败：{reason}",
+  "@pluginsPlanEnable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsPlanDisable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@pluginsPlanFailed": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsTabAll": "全部",
+  "pluginsTabTimetable": "教务",
+  "pluginsTabFeatures": "功能",
+  "pluginsTabHomework": "作业",
+  "pluginsHeaderAll": "已安装插件",
+  "pluginsHeaderTimetable": "教务插件",
+  "pluginsHeaderFeatures": "功能插件",
+  "pluginsHeaderHomework": "作业插件",
+  "pluginsFooterHint": "点开一个插件，里面的小开关都归你管。",
+  "pluginsEmptyTitle": "这里还空空的",
+  "pluginsTabEmptyTitle": "这个分类还空着",
+  "pluginsTabEmptyDesc": "可以先导一个进来，或者去「全部」里看看。",
+  "pluginsStatusActiveTimetable": "主教务",
+  "pluginsStatusEnabled": "已启用",
+  "pluginsStatusDisabled": "已停用",
+  "pluginsMetaTemplate": "{author} · v{version}",
+  "@pluginsMetaTemplate": {
+    "placeholders": {
+      "author": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsContribTimetableChip": "课表 · {driver}",
+  "@pluginsContribTimetableChip": {
+    "placeholders": {
+      "driver": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsContribNoticeBellChip": "站内通知",
+  "pluginsContribFeaturesChip": "功能 {count} 项",
+  "@pluginsContribFeaturesChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginsContribHomeworkChip": "作业源 {count} 个",
+  "@pluginsContribHomeworkChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginsContribExtensionsChip": "拓展 {count} 项",
+  "@pluginsContribExtensionsChip": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginsActionSetActiveTimetable": "设为默认教务",
+  "pluginsActionAiScheduleExtract": "从网页拿课表",
+  "pluginsActionDetails": "管理功能和设置",
+  "pluginsActionSelfTest": "给插件做个检查",
+  "pluginsActionExportJson": "导出插件",
+  "pluginsActionCopyJson": "复制配置",
+  "pluginsActionUninstall": "卸载",
+  "pluginsParseFailed": "插件解析失败",
+  "pluginsInstalledToast": "已安装插件「{name}」",
+  "@pluginsInstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsSuiteEnabledToast": "已启用插件「{name}」",
+  "@pluginsSuiteEnabledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsSuiteDisabledToast": "已停用插件「{name}」",
+  "@pluginsSuiteDisabledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsTimetableSelectedToast": "已切换主教务为「{name}」",
+  "@pluginsTimetableSelectedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsExportSavedToast": "已导出插件配置至 {fileName}",
+  "@pluginsExportSavedToast": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsExportCopiedToast": "已将插件 JSON 配置复制到剪贴板",
+  "pluginsImportSheetTitle": "导入插件",
+  "pluginsImportFromFileTitle": "从本地文件导入",
+  "pluginsImportFromFileSubtitle": "选择 .hatuplugin.json / .hatuplugin / .json 插件包文件",
+  "pluginsImportFromUrlTitle": "从 HTTPS 链接导入",
+  "pluginsImportFromUrlSubtitle": "用 https 链接下载；有校验码也可以填",
+  "pluginsImportPasteTitle": "粘贴插件 JSON 导入",
+  "pluginsImportPasteSubtitle": "粘贴符合 schemaVersion: 2 的插件配置文本",
+  "pluginsImportRepoTitle": "淘点新插件",
+  "pluginsImportRepoSubtitle": "逛逛社区插件，查查有没有更新",
+  "pluginsUrlImportTitle": "从 HTTPS 链接导入",
+  "pluginsUrlImportHint": "仅接受 https:// 直链（禁止 HTTP 明文与自动跨站重定向，上限 2 MB）。",
+  "pluginsUrlFieldLabel": "插件 HTTPS 链接",
+  "pluginsUrlFieldHint": "https://example.com/suite.hatuplugin.json",
+  "pluginsSha256FieldLabel": "可选 SHA-256 校验值（64 位十六进制）",
+  "pluginsSha256FieldHint": "留空跳过指纹匹配，建议配合官方索引哈希校验",
+  "pluginsUrlDownloadContinue": "下载并解析",
+  "pluginsUrlDownloading": "正在下载并校验…",
+  "pluginsUrlInvalid": "这个链接不太对。要用 https:// 开头的插件链接。",
+  "pluginsUrlDownloadFailed": "插件下载失败：{error}",
+  "@pluginsUrlDownloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsPasteSheetTitle": "粘贴插件配置",
+  "pluginsPasteSheetGuide": "把插件的 .hatuplugin.json 文本粘进来。",
+  "pluginsPasteFromClipboard": "从剪贴板粘贴",
+  "pluginsClipboardEmpty": "剪贴板中没有可用文本",
+  "pluginsClipboardPasted": "已从剪贴板粘贴插件配置",
+  "pluginsPasteFieldHint": "在此粘贴插件 JSON 文本…",
+  "pluginsParseContinue": "解析并继续",
+  "pluginsInstallAsPrimary": "确认安装后，此插件将成为主教务，课表和校内功能将随之切换。",
+  "pluginsReplacePrimary": "确认安装后，主教务将从「{previous}」切换为「{next}」，课表与校内功能将随之切换。",
+  "@pluginsReplacePrimary": {
+    "placeholders": {
+      "previous": {
+        "type": "String"
+      },
+      "next": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsInstallConfirmTitle": "要安装这个插件吗？",
+  "pluginsInstallConfirmAction": "安装",
+  "pluginsInstallConfirmId": "插件标识",
+  "pluginsInstallConfirmAuthor": "作者",
+  "pluginsInstallConfirmVersion": "版本",
+  "pluginsInstallConfirmUpgradeTemplate": "v{nextVersion}（覆盖升级：v{prevVersion} → v{nextVersion}）",
+  "@pluginsInstallConfirmUpgradeTemplate": {
+    "placeholders": {
+      "prevVersion": {
+        "type": "String"
+      },
+      "nextVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsInstallConfirmHosts": "允许访问域名",
+  "pluginsInstallConfirmPermissions": "声明权限",
+  "pluginPermissionNetworkTemplate": "联网访问 {host}",
+  "@pluginPermissionNetworkTemplate": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPermissionWebviewLogin": "在应用内网页里登录账号",
+  "pluginPermissionSandboxJs": "运行插件自带的小脚本",
+  "pluginPermissionTimetableReadWrite": "查看和整理你的课表",
+  "pluginPermissionFeatureMount": "在应用页面里加入口",
+  "pluginPermissionHomeworkRead": "查看作业",
+  "pluginPermissionHomeworkReadWrite": "查看和同步作业",
+  "pluginPermissionStorageExport": "把文件保存到本机",
+  "pluginPermissionClipboardWrite": "复制内容到剪贴板",
+  "pluginPermissionNavigationJump": "在应用里跳转到其他页面",
+  "pluginPermissionUnknownTemplate": "未识别权限：{permission}",
+  "@pluginPermissionUnknownTemplate": {
+    "placeholders": {
+      "permission": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsInstallConfirmContributes": "装好后，它能做这些事",
+  "pluginsInstallConfirmTimetableLine": "课表和教务：{school}",
+  "@pluginsInstallConfirmTimetableLine": {
+    "placeholders": {
+      "school": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsInstallConfirmNoticeLine": "课表顶栏通知铃铛：{title}",
+  "@pluginsInstallConfirmNoticeLine": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsInstallConfirmFeaturesLine": "功能页节点：{count} 个（{names}）",
+  "@pluginsInstallConfirmFeaturesLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsInstallConfirmHomeworkLine": "作业数据源：{count} 个（{names}）",
+  "@pluginsInstallConfirmHomeworkLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsInstallConfirmExtensionsLine": "拓展入口：{count} 项（{names}）",
+  "@pluginsInstallConfirmExtensionsLine": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsUninstallConfirmTitle": "卸载插件",
+  "pluginsUninstallConfirmAction": "确认卸载",
+  "pluginsUninstallConfirmActiveTimetable": "确定要卸载「{name}」吗？卸载后主教务将留空，该插件的课表与校内功能将停用。",
+  "@pluginsUninstallConfirmActiveTimetable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsUninstallConfirmNormal": "确定要卸载「{name}」吗？卸载后该插件挂载的功能节点、作业数据源与拓展入口将一并移除。",
+  "@pluginsUninstallConfirmNormal": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsUninstalledToast": "已卸载插件「{name}」",
+  "@pluginsUninstalledToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsDetailMasterTitle": "启用此插件",
+  "pluginsDetailMasterSubtitle": "总开关关闭时，插件下全部课表、功能节点、作业源与拓展均会暂停挂载",
+  "pluginsDetailTimetableSection": "课表与校园通知",
+  "pluginsDetailTimetableToggle": "启用课表与教务接入",
+  "pluginsDetailNoticeBellToggle": "课表顶栏显示站内通知铃铛",
+  "pluginsDetailFeaturesSection": "功能区节点开关",
+  "pluginsDetailHomeworkSection": "作业平台开关",
+  "pluginsDetailExtensionsSection": "拓展动作与悬浮球开关",
+  "pluginsDetailExtensionRunNow": "立即执行",
+  "pluginsDetailPreferencesSection": "插件参数偏好",
+  "pluginsDetailPreferenceSave": "保存参数",
+  "pluginsDetailPreferenceSavedToast": "已保存设置「{label}」",
+  "@pluginsDetailPreferenceSavedToast": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsDetailPreferenceNumberError": "请输入合法的数字",
+  "pluginsDetailToggleUpdatedToast": "已更新节点状态",
+  "pluginsDetailHomeworkStatusTemplate": "{status} · {driver}",
+  "@pluginsDetailHomeworkStatusTemplate": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "driver": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsHomeworkLoggedIn": "已登录",
+  "pluginsHomeworkLoggedOut": "未登录",
+  "pluginsRepoSheetTitle": "插件仓库订阅源",
+  "pluginsRepoAddHint": "添加第三方或自建静态仓库的 https://.../index.json 地址",
+  "pluginsRepoUrlHint": "https://raw.githubusercontent.com/.../index.json",
+  "pluginsRepoAddAction": "订阅仓库",
+  "pluginsRepoRefreshAction": "刷新并检查更新",
+  "pluginsRepoRemoveAction": "取消订阅",
+  "pluginsRepoEmptyTitle": "尚未订阅任何插件仓库",
+  "pluginsRepoEmptyDesc": "可粘贴任意支持湖应通 Schema v2 静态索引（index.json）的 HTTPS 地址。",
+  "pluginsRepoFetchFailed": "拉取仓库索引失败：{error}",
+  "@pluginsRepoFetchFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsRepoUpToDate": "已是最新 v{version}",
+  "@pluginsRepoUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsRepoUpdateAvailable": "发现新版 v{version}",
+  "@pluginsRepoUpdateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsRepoInstalledTag": "已安装",
+  "pluginsRepoInstallAction": "安装",
+  "pluginsRepoUpgradeAction": "更新",
+  "pluginsRepoAddedToast": "已订阅仓库「{name}」",
+  "@pluginsRepoAddedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsRepoEmptyEntries": "该仓库索引暂未包含可用插件",
+  "pluginsRepoCountSummary": "共收录 {count} 个插件",
+  "@pluginsRepoCountSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginsSelfTestTitle": "插件自检诊断 · {name}",
+  "@pluginsSelfTestTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginsSelfTestRunning": "正在运行静态规范与端点可达性检测…",
+  "pluginsSelfTestRerun": "重新检测",
+  "pluginsSelfTestPassPill": "通过",
+  "pluginsSelfTestWarnPill": "警告",
+  "pluginsSelfTestFailPill": "失败",
+  "pluginsSelfTestAllPassedToast": "自检全部通过",
+  "aiScheduleTitle": "导入 {school} 课表",
+  "@aiScheduleTitle": {
+    "placeholders": {
+      "school": {
+        "type": "String"
+      }
+    }
+  },
+  "aiScheduleExtractAction": "导入课表",
+  "aiScheduleExtracting": "正在把课表拿进来…",
+  "aiScheduleHintReady": "先登录，打开你的周课表，再点「导入课表」。",
+  "aiScheduleErrorBlockedHost": "已拦截访问白名单外域名（仅允许当前插件声明域名）",
+  "aiScheduleErrorNoParser": "当前插件未配置 AISchedule 解析脚本 (jsParser)",
+  "aiScheduleRejectedTitle": "课表未通过宿主规范校验",
+  "aiScheduleSavedFullLiveToast": "课表抓取成功，已开启实时状态与课程提醒（第 {current}/{max} 周）",
+  "@aiScheduleSavedFullLiveToast": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "aiScheduleSavedStaticOnlyToast": "已保存静态课表，部分实时能力受限（{reasons}）",
+  "@aiScheduleSavedStaticOnlyToast": {
+    "placeholders": {
+      "reasons": {
+        "type": "String"
+      }
+    }
+  },
+  "featuresEmptyNoPluginLabel": "暂无可用校园功能",
+  "featuresEmptyNoPluginDesc": "客户端默认不内置具体学校入口；安装并启用包含功能节点的插件后，此处会自动挂载对应服务。",
+  "timetableEmptyNoPluginLabel": "尚未配置课表插件",
+  "timetableEmptyNoPluginDesc": "请先前往「设置 → 插件」导入或启用学校课表插件，或使用 AISchedule 演示插件预览。",
+  "timetableStaticComplianceWarning": "当前课表仅以静态模式展示，已关闭今日高亮、进行中进度与课前提醒：{reasons}",
+  "@timetableStaticComplianceWarning": {
+    "placeholders": {
+      "reasons": {
+        "type": "String"
+      }
+    }
+  },
+  "timetableStaticComplianceFallbackReason": "缺少完整周历日期或作息时刻表",
+  "homeworkEmptyNoPluginLabel": "未启用任何作业平台",
+  "homeworkEmptyNoPluginDesc": "前往「设置 → 插件」安装或开启需要聚合的作业平台插件",
+  "pluginNodeSearchHint": "搜索列表项…",
+  "pluginNodeEmptyItems": "当前节点暂无可展示的数据条目",
+  "pluginNodeCopiedToast": "已复制：{value}",
+  "@pluginNodeCopiedToast": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginNodeRequiresAuthLabel": "请先登录「{school}」教务后查看",
+  "@pluginNodeRequiresAuthLabel": {
+    "placeholders": {
+      "school": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginNodeFilterEmpty": "暂无匹配的筛选结果",
+  "pluginNodeWebBlocked": "已拦截跳转：目标网址不在插件允许域名白名单内",
+  "pluginNodeWebLoadFailed": "网页没加载出来。先看看网络。",
+  "pluginNodeWebClose": "关闭网页",
+  "pluginNodeExternalOpenFailedTitle": "未能直接拉起外部应用",
+  "pluginNodeExternalOpenFailedBody": "未检测到对应外部应用或链接受系统限制，你可复制备用网页地址在浏览器打开。",
+  "pluginNodeExternalCopyFallback": "复制备用链接",
+  "pluginNodeExternalOpenRequested": "已发起外部应用跳转请求",
+  "pluginFloatingBallMultiSemantics": "快捷悬浮球菜单（{count} 项可用拓展）",
+  "@pluginFloatingBallMultiSemantics": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountSchoolSectionWithName": "{schoolName}账号",
+  "@accountSchoolSectionWithName": {
+    "placeholders": {
+      "schoolName": {
+        "type": "String"
+      }
+    }
+  },
+  "profileSchoolSectionWithName": "{schoolName}用户信息",
+  "@profileSchoolSectionWithName": {
+    "placeholders": {
+      "schoolName": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleTeachingWeekTemplate": "第 {week} 周",
+  "@scheduleTeachingWeekTemplate": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleExpandMonthTooltip": "展开月历",
+  "scheduleCollapseWeekTooltip": "收起为周历",
+  "scheduleCountdownTodayTemplate": "今天 · {title}",
+  "@scheduleCountdownTodayTemplate": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleCountdownDaysTemplate": "距 {title} {days} 天",
+  "@scheduleCountdownDaysTemplate": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleFieldCountdown": "倒计时置顶",
+  "scheduleFieldCountdownHint": "在今天顶部展示剩余天数",
+  "scheduleGroupOverdueTemplate": "已逾期 ({count})",
+  "@scheduleGroupOverdueTemplate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleRolloverAllAction": "顺延至今天",
+  "scheduleRolloverDoneToast": "已将 {count} 项顺延至今天",
+  "@scheduleRolloverDoneToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleGroupUrgent": "快截止与重要",
+  "scheduleGroupTodayOther": "今日其他",
+  "scheduleGroupUnscheduledTemplate": "未安排 ({count})",
+  "@scheduleGroupUnscheduledTemplate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleGroupCompletedTemplate": "已完成 ({count})",
+  "@scheduleGroupCompletedTemplate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleDateUnscheduled": "未安排",
+  "scheduleSearchHint": "搜索日程、作业或课程",
+  "scheduleSearchEmpty": "没有匹配的日程或作业",
+  "scheduleHomeworkGoSubmit": "去交",
+  "scheduleHomeworkPlanAction": "设哪天做",
+  "scheduleHomeworkClearPlanAction": "恢复按截止日显示",
+  "scheduleHomeworkIgnoreAction": "忽略此作业",
+  "scheduleHomeworkIgnoredToast": "已忽略「{title}」",
+  "@scheduleHomeworkIgnoredToast": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleHomeworkPlannedTagTemplate": "计划 {date}",
+  "@scheduleHomeworkPlannedTagTemplate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleHomeworkDueTodayTemplate": "今天 {time} 截止",
+  "@scheduleHomeworkDueTodayTemplate": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "scheduleHomeworkDueHoursTemplate": "剩 {hours} 小时",
+  "@scheduleHomeworkDueHoursTemplate": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleHomeworkDueSoonMinutesTemplate": "剩 {minutes} 分钟",
+  "@scheduleHomeworkDueSoonMinutesTemplate": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleHomeworkPlanSheetTitle": "安排作业时间",
+  "scheduleSwipeRescheduleAction": "改期",
+  "scheduleRescheduleSheetTitle": "修改日期",
+  "scheduleDateNextMonday": "下周一",
+  "scheduleRepeatUntilLabel": "重复截止",
+  "scheduleRepeatNoEnd": "长期有效",
+  "scheduleQuickAddHint": "输入事项，如：周五下午3点交高数报告",
+  "scheduleQuickAddExpandForm": "更多设置",
+  "scheduleAddedToast": "已加入日程",
+  "scheduleGuestMergeTitle": "发现未登录时的日程",
+  "scheduleGuestMergeBodyTemplate": "本机有 {count} 项未登录时记录的日程，是否并入当前教务账号？",
+  "@scheduleGuestMergeBodyTemplate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleGuestMergeConfirm": "并入当前账号",
+  "scheduleGuestMergeDiscard": "丢弃",
+  "timetableCourseSchedulesTitle": "课程相关日程",
+  "timetableAddCourseScheduleAction": "添加本课日程",
+  "noticeAddToScheduleAction": "加入日程",
+  "reminderScheduleChannelLabel": "日程提醒渠道",
+  "reminderScheduleChannelEnabled": "已启用",
+  "reminderScheduleChannelDisabled": "已关闭，日程提醒无法展示",
+  "aiHubOrbLabel": "AI",
+  "aiHubEntryLabel": "AI 助手",
+  "aiHubEntrySemantic": "打开 AI 助手",
+  "aiHubTitle": "AI 助手",
+  "aiHubChatViewLabel": "对话",
+  "aiHubDashboardViewLabel": "看板",
+  "aiHubExpandFullscreenTooltip": "展开为全屏看板",
+  "aiHubCollapseHalfTooltip": "收起为半屏助手",
+  "aiHubCloseTooltip": "关闭助手",
+  "aiHubSessionsTooltip": "历史对话",
+  "aiHubPersonaMemoryTooltip": "人设与记忆",
+  "aiHubNewChatTooltip": "新建对话",
+  "aiHubOpenAiSettings": "AI 设置",
+  "aiHubOpenSettingsShort": "去配置",
+  "aiHubNoModelChipLabel": "未配置模型",
+  "aiHubNoModelTitle": "AI 还没上岗",
+  "aiHubNoModelDescription": "设置好 AI 后，学校里的事问它。图片或通知丢给它，它能整理成日程，也能帮你安排要做的事。",
+  "aiHubNoModelActionHint": "前往「设置 → AI 接口」完成配置",
+  "aiHubModelVisionBadge": "识图",
+  "aiHubModelReasoningBadge": "推理",
+  "aiHubReasoningEffortTooltip": "调整思考强度",
+  "aiHubReasoningLow": "低",
+  "aiHubReasoningMedium": "中",
+  "aiHubReasoningHigh": "高",
+  "aiHubReasoningUnsupported": "不支持",
+  "aiHubModelSwitchSuccess": "已切换至 {model}",
+  "@aiHubModelSwitchSuccess": {
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubGreetingMorning": "早上好，{name}",
+  "@aiHubGreetingMorning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubGreetingAfternoon": "下午好，{name}",
+  "@aiHubGreetingAfternoon": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubGreetingEvening": "晚上好，{name}",
+  "@aiHubGreetingEvening": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubGreetingDefaultUser": "同学",
+  "aiHubPulseTitle": "今日校园动态",
+  "aiHubBriefingTitle": "AI 今日简报",
+  "aiHubBriefingPreviewTitle": "今天先看这里",
+  "aiHubBriefingNowLabel": "现在",
+  "aiHubBriefingSuggestLabel": "建议",
+  "aiHubBriefingNextLabel": "接下来",
+  "aiHubBriefingNoEvents": "今天没有需要特别留意的事项，可以按自己的节奏安排。",
+  "aiHubBriefingOpenChat": "进入对话",
+  "aiHubBriefingConfiguredHint": "配置模型后，我可以结合你的校园数据给出更具体的安排建议。",
+  "aiHubBriefingPromptHint": "结合课表、作业、日程和通知，帮你安排今天",
+  "aiHubBriefingSummary": "今天有 {courseCount} 节课、{homeworkCount} 项待交作业和 {scheduleCount} 项日程。{focus}",
+  "@aiHubBriefingSummary": {
+    "placeholders": {
+      "courseCount": {
+        "type": "int"
+      },
+      "homeworkCount": {
+        "type": "int"
+      },
+      "scheduleCount": {
+        "type": "int"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubBriefingFocusHomework": "优先留意「{title}」。",
+  "@aiHubBriefingFocusHomework": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubBriefingFocusCourse": "下一节是「{title}」，{subtitle}。",
+  "@aiHubBriefingFocusCourse": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "subtitle": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubBriefingActionNow": "先处理「{title}」",
+  "@aiHubBriefingActionNow": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubBriefingActionSuggest": "去看看「{title}」",
+  "@aiHubBriefingActionSuggest": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubBriefingActionNext": "准备「{title}」",
+  "@aiHubBriefingActionNext": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubPulseZeroTokenBadge": "本地实时聚合",
+  "aiHubPulseNextCourseLabel": "下节课",
+  "aiHubPulseCurrentCourseLabel": "正在上课",
+  "aiHubPulseNoTimetable": "暂未同步课表",
+  "aiHubPulseNoMoreCourseToday": "今日课程已结束",
+  "aiHarnessAppearanceChange": "修改外观或课表显示设置",
+  "aiHarnessReminderChange": "修改课程提醒设置",
+  "aiHarnessHistory": "历史对话搜索",
+  "aiHarnessSettings": "应用设置",
+  "aiHarnessSyncOnOpen": "打开应用时自动同步",
+  "aiHarnessSyncManual": "仅手动同步",
+  "aiHarnessSyncIntervalMinutes": "自动同步间隔：{minutes} 分钟",
+  "@aiHarnessSyncIntervalMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHarnessTimetable": "课表",
+  "aiHarnessHomework": "作业",
+  "aiHarnessExecutionPlan": "培养方案",
+  "aiHarnessNotices": "校园通知",
+  "aiHarnessClassrooms": "空闲教室",
+  "aiHarnessBorrowRecords": "教室借用记录",
+  "aiHarnessLibraryDatabases": "图书馆电子资源",
+  "aiHarnessApprovalTitle": "操作审批",
+  "aiHarnessContinue": "继续",
+  "aiHarnessReject": "拒绝",
+  "aiHarnessTimeQuestion": "你想在几点收到提醒？",
+  "aiHarnessAccountTitle": "登录账号",
+  "aiHarnessGradesTitle": "成绩查询",
+  "aiHarnessFetchedAt": "数据获取时间：{time}",
+  "@aiHarnessFetchedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHarnessStale": "未能获取最新数据",
+  "aiHarnessPermissionTitle": "AI 助手操作权限",
+  "aiHarnessRequireApproval": "请求批准",
+  "aiHarnessAutoReview": "YOLO 模式",
+  "aiHarnessFullAccess": "完全权限",
+  "aiHarnessReviewUnavailable": "审查暂不可用，是否继续执行这项操作？",
+  "aiHarnessNoAccountData": "当前账号资料不可用",
+  "aiHarnessNoResultData": "暂无可显示的数据",
+  "aiHarnessNoGradesData": "暂未获取到成绩数据",
+  "aiHarnessScheduleSaved": "日程提醒",
+  "aiHubPulseTodayScheduleLabel": "今日日程",
+  "aiHubPulseScheduleOverdue": "{pending} 项待办 · {overdue} 项逾期",
+  "@aiHubPulseScheduleOverdue": {
+    "placeholders": {
+      "pending": {
+        "type": "int"
+      },
+      "overdue": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubPulseScheduleEmpty": "今日暂无日程",
+  "aiHubPulseNoticeCount": "{count} 条未读",
+  "@aiHubPulseNoticeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubPulseNoticeClear": "已全部查阅",
+  "aiHubPulseNoticeLabel": "未读通知",
+  "aiHubPulseUrgentHomeworkLabel": "48 小时内截止",
+  "aiHubPulseNoUrgentHomework": "暂无临期作业",
+  "aiHubPulseHomeworkCount": "{count} 项待交",
+  "@aiHubPulseHomeworkCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubPulseScheduleSummary": "{pending} 项未完成日程",
+  "@aiHubPulseScheduleSummary": {
+    "placeholders": {
+      "pending": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubPulseAllClear": "今天很清净",
+  "aiHubGenerateBriefingButton": "AI 生成今日行动简报",
+  "aiHubGenerateBriefingPrompt": "请结合我今天的课表、未完成作业、日程和未读通知，生成一份简洁可执行的今日行动简报。",
+  "aiHubSectionCourses": "课程",
+  "aiHubSectionHomework": "作业",
+  "aiHubSectionSchedule": "日程",
+  "aiHubSectionNotices": "消息",
+  "aiHubPulseCourseGroupCount": "今天 {count} 节",
+  "@aiHubPulseCourseGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubPulseCourseGroupEmpty": "今日暂无课程",
+  "aiHubPulseCourseEndedTag": "已结束",
+  "aiHubPulseHomeworkGroupCount": "{count} 项待交",
+  "@aiHubPulseHomeworkGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubPulseHomeworkGroupEmpty": "暂无待交作业",
+  "aiHubPulseHomeworkUrgentTag": "临期",
+  "aiHubPulseScheduleGroupCount": "今天 {count} 项",
+  "@aiHubPulseScheduleGroupCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubPulseScheduleOverdueTag": "逾期",
+  "aiHubPulseOverdueDaysLabel": "逾期 {days} 天",
+  "@aiHubPulseOverdueDaysLabel": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubPulseTimeUnset": "未设置时间",
+  "aiHubSectionCapabilities": "AI 专项能力",
+  "aiHubCapScheduleImportTitle": "识图导日程",
+  "aiHubCapScheduleImportPrompt": "请帮我把图片或下面这段通知整理成个人日程：",
+  "aiHubCapScheduleImportDesc": "拍照或粘贴通知文字，整理成个人日程",
+  "aiHubCapHomeworkPlanTitle": "赶 Due 规划",
+  "aiHubCapHomeworkPlanPrompt": "请查看我近期的未完成作业和这周课表，帮我制定赶 Due 完成计划。",
+  "aiHubCapHomeworkPlanDesc": "结合作业截止时间和课表空档，安排完成顺序",
+  "aiHubCapAcademicAuditTitle": "学业诊断",
+  "aiHubCapAcademicAuditPrompt": "请结合我的已修成绩与执行计划，分析目前学分进度和需要注意的课程。",
+  "aiHubCapAcademicAuditDesc": "盘点历年成绩、学分绩点与培养方案完成进度",
+  "aiHubCapClassroomFindTitle": "空教室推荐",
+  "aiHubCapClassroomFindPrompt": "帮我查询今天现在及接下来两节课有哪些空闲教室适合自习。",
+  "aiHubCapClassroomFindDesc": "按时段与教学楼快速筛选当前可用的自习空教室",
+  "aiHubCapNoticeDigestTitle": "通知提炼",
+  "aiHubCapNoticeDigestPrompt": "请帮我梳理最近未读的校内通知，提炼重点事项、截止时间和涉及人员。",
+  "aiHubCapNoticeDigestDesc": "总结未读站内通知要点，提取时间地点与关键要求",
+  "aiHubCapPersonaMemoryTitle": "人设与记忆",
+  "aiHubCapPersonaMemoryDesc": "定制 AI 助手性格与偏好，管理已记住的个人信息",
+  "aiHubContextHomework2": "根据这周课表帮我规划作业完成顺序",
+  "aiHubThinkingInProgress": "正在思考…",
+  "aiHubThinkingLabel": "思考过程",
+  "aiHubToolInProgress": "正在调用校园能力…",
+  "aiHubCopyCode": "复制代码",
+  "aiRichTextLoadImage": "加载图片",
+  "aiRichTextDiagramFullScreen": "全屏查看图示",
+  "aiRichTextSaveImage": "保存 PNG",
+  "aiRichTextShareImage": "分享图片",
+  "aiRichTextImageSaved": "已保存图片",
+  "aiRichTextImageExportFailed": "这张图暂时导不出去，等会儿再试。",
+  "aiRichTextDiagram": "图示",
+  "aiHubCopyMessage": "复制内容",
+  "aiHubCopied": "已复制到剪贴板",
+  "aiHubRetry": "重试",
+  "aiHubStopGenerating": "停止生成",
+  "aiHubScrollToBottom": "回到底部",
+  "aiHubImageAttachedTag": "附图",
+  "aiHubEmptyChatHint": "问我任何关于课表、作业、成绩、空教室或日程安排的问题",
+  "aiHubRequestFailed": "请求未完成：{error}",
+  "@aiHubRequestFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubUserRoleLabel": "我",
+  "aiHubCardScheduleCreateTitle": "待确认写入的日程（{count} 项）",
+  "@aiHubCardScheduleCreateTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubCardScheduleSelectedCount": "已选 {selected}/{total} 项",
+  "@aiHubCardScheduleSelectedCount": {
+    "placeholders": {
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubCardScheduleConfirmWrite": "确认写入日程",
+  "aiHubCardScheduleWritten": "已写入 {count} 项日程并更新提醒",
+  "@aiHubCardScheduleWritten": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubCardScheduleEditItem": "编辑",
+  "aiHubCardScheduleTimeUnknown": "全天",
+  "aiHubCardScheduleTitleLabel": "日程标题",
+  "aiHubCardScheduleDateLabel": "日期",
+  "aiHubCardScheduleTimeLabel": "时间",
+  "aiHubCardScheduleNoteLabel": "备注",
+  "aiHubCardScheduleReminderLabel": "提醒",
+  "aiHubCardScheduleNoSelection": "请至少勾选一项日程",
+  "aiHubCardScheduleSelectAll": "全选",
+  "aiHubCardScheduleDeselectAll": "取消全选",
+  "aiHubCardScheduleWriteFailed": "日程没写进去，再试一次。",
+  "aiHubCardScheduleMutationTitle": "日程变更确认",
+  "aiHubCardScheduleMutationApply": "确认执行",
+  "aiHubCardScheduleMutationApplied": "已完成变更",
+  "aiHubCardScheduleMutationUpdate": "修改日程",
+  "aiHubCardScheduleMutationDelete": "删除日程",
+  "aiHubCardScheduleMutationComplete": "标记完成",
+  "aiHubCardScheduleMutationFailed": "日程变更没完成，再试一次。",
+  "aiHubCardMemorySavedTitle": "已沉淀至个人记忆库",
+  "aiHubCardMemoryUndo": "撤销记住",
+  "aiHubCardMemoryUndone": "已从记忆库移除",
+  "aiHubCardControlTitle": "客户端操控执行结果",
+  "aiHubCardDeepLinkAction": "立即前往",
+  "aiComposerOptions": "更多输入选项",
+  "aiComposerUploadFile": "上传文件",
+  "aiComposerUploadImage": "上传图片",
+  "aiComposerSubmenu": "{label} ›",
+  "@aiComposerSubmenu": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "aiComposerModels": "模型切换",
+  "aiComposerPersonas": "人格切换",
+  "aiHubInputPlaceholder": "问问{persona}…",
+  "@aiHubInputPlaceholder": {
+    "placeholders": {
+      "persona": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubSwitchToVoiceTooltip": "切换语音输入",
+  "aiHubSwitchToKeyboardTooltip": "切换键盘输入",
+  "aiHubRemoveImageTooltip": "移除图片",
+  "aiHubSendTooltip": "发送",
+  "aiHubToolsUnavailable": "当前模型无法调用工具，本轮将以文字回复。",
+  "aiHubVisionNotSupported": "当前所选模型未开启识图能力，可在 AI 接口设置中切换支持识图的模型或开启「识图」开关",
+  "aiHubVoiceHoldToTalk": "按住说话",
+  "aiHubVoiceReleaseToSend": "松手发送 · 上滑取消 · 右滑转文字",
+  "aiHubVoiceSlideUpCancel": "松开手指，取消发送",
+  "aiHubVoiceSlideRightEdit": "松开手指，转文字微调",
+  "aiHubVoiceListeningPlaceholder": "正在倾听，请说话…",
+  "aiHubVoiceRecognizing": "正在识别…",
+  "aiHubVoiceCancelled": "已取消语音输入",
+  "aiHubVoiceMicDenied": "未授予麦克风权限，无法使用语音输入",
+  "aiHubVoicePermissionTip": "请在系统弹窗或设置中允许麦克风权限",
+  "aiHubVoiceNoMatch": "没听清，再说一次。",
+  "aiHubVoiceUnavailable": "当前设备暂不可用系统语音识别",
+  "aiHubImageLoadFailed": "读取图片失败，请重新选择",
+  "aiHubImageTooLarge": "图片超过 8 MB，压缩后再发一次。",
+  "aiHubSheetPersonaTab": "角色人设",
+  "aiHubSheetMemoryTab": "个人记忆库",
+  "aiHubPersonaActiveTag": "当前使用",
+  "aiHubPersonaCustomTag": "自定义",
+  "aiHubPersonaAddButton": "新建人设",
+  "aiHubPersonaCreateTitle": "新建人设",
+  "aiHubPersonaEditTitle": "编辑人设",
+  "aiHubPersonaNameLabel": "人设名称",
+  "aiHubPersonaNameHint": "例如：严谨学霸导师",
+  "aiHubPersonaTaglineLabel": "一句话简介",
+  "aiHubPersonaTaglineHint": "一句话描述 TA 的风格与专长",
+  "aiHubPersonaGreetingLabel": "问候语模板",
+  "aiHubPersonaGreetingHint": "例如：你好，今天想先了解哪些校园动态？",
+  "aiHubPersonaPromptHint": "描述助手的语气、回答风格与侧重点",
+  "aiHubPersonaDeleteTitle": "删除自定义人设",
+  "aiHubPersonaDeleteMessage": "确认删除助手「{name}」吗？",
+  "@aiHubPersonaDeleteMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubPersonaSavedToast": "已保存人设「{name}」",
+  "@aiHubPersonaSavedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubPersonaDeletedToast": "已删除人设「{name}」",
+  "@aiHubPersonaDeletedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubPersonaSwitchedToast": "已切换人设为「{name}」",
+  "@aiHubPersonaSwitchedToast": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubMemoryAddButton": "新增记忆",
+  "aiHubMemoryCreateTitle": "新增记忆",
+  "aiHubMemoryEditTitle": "编辑记忆",
+  "aiHubMemoryClearAllButton": "清空该助手的记忆",
+  "aiHubMemoryClearConfirmTitle": "清空该助手的记忆",
+  "aiHubMemoryClearConfirmMessage": "确认删除该助手拥有的 {count} 条记忆吗？此操作不可撤销。",
+  "@aiHubMemoryClearConfirmMessage": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubMemoryContentLabel": "记忆内容",
+  "aiHubMemoryContentHint": "例如：我是软件工程专业，习惯晚上去图书馆三楼自习",
+  "aiHubMemoryCategoryLabel": "分类",
+  "aiHubMemoryCategoryPreference": "个人偏好",
+  "aiHubMemoryCategoryHabit": "作息习惯",
+  "aiHubMemoryCategoryProfile": "用户画像",
+  "aiHubMemoryCategoryTask": "任务约定",
+  "aiHubMemoryCategoryAcademic": "学业背景",
+  "aiHubMemoryCategoryLife": "校园生活",
+  "aiHubMemoryCategoryGoal": "近期目标",
+  "aiHubMemoryCategoryOther": "其他",
+  "aiHubMemorySearchHint": "搜索记忆内容",
+  "aiHubMemoryFilterAll": "全部",
+  "aiHubMemoryStatusFilterActive": "有效",
+  "aiHubMemoryStatusFilterArchived": "已归档",
+  "aiHubMemorySharedBadge": "跨人格共享",
+  "aiHubMemoryArchivedBadge": "已归档",
+  "aiHubMemoryForgottenBadge": "已遗忘",
+  "aiHubMemoryOwnerBadge": "所属：{name}",
+  "@aiHubMemoryOwnerBadge": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubMemoryActionArchive": "归档",
+  "aiHubMemoryActionRestore": "恢复",
+  "aiHubMemoryActionSetCore": "设为常驻",
+  "aiHubMemoryActionClearCore": "取消常驻",
+  "aiHubMemoryActionHistory": "历史版本",
+  "aiHubMemoryArchiveToast": "已归档，摘要仍可在相关对话中召回",
+  "aiHubMemoryArchivePlainToast": "已归档该条记忆",
+  "aiHubMemoryRestoreToast": "已恢复该条记忆",
+  "aiHubMemoryForgetTitle": "删除这条长期记忆",
+  "aiHubMemoryForgetMessage": "仅删除这条长期记忆，原始聊天仍保留。删除后不会参与常驻、自动召回和后台整理。",
+  "aiHubMemoryForgetToast": "已删除这条长期记忆，原始聊天仍保留",
+  "aiHubMemoryCoreToast": "已更新常驻设置",
+  "aiHubMemoryBudgetTitle": "常驻预算",
+  "aiHubMemoryBudgetOver": "超出预算，请合并或取消部分常驻",
+  "aiHubMemoryBudgetTotal": "总计 {used}/{limit}",
+  "@aiHubMemoryBudgetTotal": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubMemorySemanticTitle": "语义召回",
+  "aiHubMemorySemanticOn": "已启用在线语义召回",
+  "aiHubMemorySemanticOff": "未配置 embedding 模型，仅使用本地关键词",
+  "aiHubMemorySemanticLast": "最近一轮命中 {count} 条",
+  "@aiHubMemorySemanticLast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubMemorySemanticDegraded": "上次召回已降级：{reason}",
+  "@aiHubMemorySemanticDegraded": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubMemoryDegradationNoRoute": "没有可用的 embedding 路由",
+  "aiHubMemoryDegradationDisabled": "语义召回未启用",
+  "aiHubMemoryDegradationTimeout": "在线语义请求超时",
+  "aiHubMemoryDegradationFailed": "在线语义请求失败",
+  "aiHubMemoryDegradationRateLimited": "在线语义服务限流",
+  "aiHubMemoryDegradationSensitive": "当前问题含敏感信息，已禁止外发",
+  "aiHubMemoryDegradationNoSignal": "本轮无检索信号",
+  "aiHubMemoryOperationsTitle": "整理记录",
+  "aiHubMemoryOperationsEmpty": "暂无整理记录",
+  "aiHubMemoryOperationsEntry": "查看整理记录",
+  "aiHubMemoryOperationsCount": "{count} 条记录",
+  "@aiHubMemoryOperationsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubMemoryOperationAdd": "新增",
+  "aiHubMemoryOperationUpdate": "更新",
+  "aiHubMemoryOperationMerge": "合并",
+  "aiHubMemoryOperationArchive": "归档",
+  "aiHubMemoryOperationRestore": "恢复",
+  "aiHubMemoryOperationForget": "遗忘",
+  "aiHubMemoryOperationImport": "导入",
+  "aiHubMemoryOperationCuration": "后台整理",
+  "aiHubMemoryActorUser": "用户",
+  "aiHubMemoryActorDialogue": "对话模型",
+  "aiHubMemoryActorBackground": "后台任务",
+  "aiHubMemoryActorImport": "备份导入",
+  "aiHubMemoryOperationResult": "{kind} · {actor}",
+  "@aiHubMemoryOperationResult": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "actor": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubMemoryOperationConflicts": "{count} 条冲突",
+  "@aiHubMemoryOperationConflicts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubMemoryOperationPreviewEmpty": "（无正文快照）",
+  "aiHubMemoryHistoryTitle": "历史版本",
+  "aiHubMemoryHistoryEmpty": "暂无历史版本",
+  "aiHubMemoryHistoryRevision": "版本 {revision}",
+  "@aiHubMemoryHistoryRevision": {
+    "placeholders": {
+      "revision": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubMemoryHistoryBefore": "变更前",
+  "aiHubMemoryHistoryAfter": "变更后",
+  "aiHubMemoryHistorySource": "来源会话：{id}",
+  "@aiHubMemoryHistorySource": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubMemoryHistoryReason": "原因：{reason}",
+  "@aiHubMemoryHistoryReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubMemoryCurationRun": "立即整理",
+  "aiHubMemoryCurationRunning": "正在整理…",
+  "aiHubMemoryCurationDone": "已整理 {merged} 组合并、{archived} 条归档",
+  "@aiHubMemoryCurationDone": {
+    "placeholders": {
+      "merged": {
+        "type": "int"
+      },
+      "archived": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubMemoryCurationNoChange": "没有需要整理的记忆",
+  "aiHubMemoryCurationFailed": "整理失败，请稍后重试",
+  "aiHubMemoryCurationLast": "上次整理：{time}",
+  "@aiHubMemoryCurationLast": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubMemoryCurationNever": "尚未整理",
+  "aiHubMemorySearchEmpty": "没有匹配的记忆",
+  "aiHubBackupExportTitle": "加密导出",
+  "aiHubBackupExportSubtitle": "用口令加密人格与记忆，可在本机或新设备恢复",
+  "aiHubBackupExportPassword": "设置导出密码",
+  "aiHubBackupExportPasswordConfirm": "再次输入密码",
+  "aiHubBackupExportPasswordHint": "至少 8 位；密码无法找回，请自行妥善保管",
+  "aiHubBackupExportPasswordTooShort": "密码至少 8 位",
+  "aiHubBackupExportPasswordMismatch": "两次输入的密码不一致",
+  "aiHubBackupExportAction": "导出加密备份",
+  "aiHubBackupExportSuccess": "加密备份已导出",
+  "aiHubBackupExportCancelled": "已取消导出",
+  "aiHubBackupExportFailed": "导出失败，请稍后重试",
+  "aiHubBackupExportWarning": "密码无法找回；备份中不含 API Key、密码与 Cookie",
+  "aiHubBackupImportSubtitle": "选择 .hatubackup 文件，先预览再合入",
+  "aiHubBackupImportAction": "选择备份文件",
+  "aiHubBackupImportPickFailed": "无法读取所选文件",
+  "aiHubBackupImportPasswordTitle": "输入备份密码",
+  "aiHubBackupImportWrongPassword": "密码错误或文件已被篡改",
+  "aiHubBackupImportUnsupported": "备份格式版本不受支持",
+  "aiHubBackupImportCorrupt": "备份文件损坏或格式不正确",
+  "aiHubBackupImportPreviewTitle": "导入预览",
+  "aiHubBackupImportPreviewSummary": "人格 {personas} 个 · 记忆 {memories} 条 · 归档 {archived} 条 · 冲突 {conflicts} 条",
+  "@aiHubBackupImportPreviewSummary": {
+    "placeholders": {
+      "personas": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      },
+      "archived": {
+        "type": "int"
+      },
+      "conflicts": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubBackupImportPreviewForgotten": "{count} 条已遗忘记忆默认保持遗忘",
+  "@aiHubBackupImportPreviewForgotten": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubBackupImportPreviewRestoreForgotten": "同时恢复已遗忘条目",
+  "aiHubBackupImportPreviewRestoring": "将恢复 {count} 条已遗忘记忆",
+  "@aiHubBackupImportPreviewRestoring": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubBackupImportMergeAction": "合入当前数据",
+  "aiHubBackupImportSuccess": "已合入 {memories} 条记忆",
+  "@aiHubBackupImportSuccess": {
+    "placeholders": {
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubBackupImportFailed": "导入失败，现有数据未改动",
+  "aiHubBackupImportEmpty": "备份中没有可导入的内容",
+  "aiSettingsEmbeddingTitle": "语义记忆召回",
+  "aiSettingsEmbeddingSubtitle": "复用当前供应商与密钥调用 embedding；失败自动降级为本地关键词",
+  "aiSettingsEmbeddingEnabled": "启用在线语义召回",
+  "aiSettingsEmbeddingProvider": "Embedding 供应商",
+  "aiSettingsEmbeddingModel": "Embedding 模型 ID",
+  "aiSettingsEmbeddingModelHint": "例如 text-embedding-3-small",
+  "aiSettingsEmbeddingSaved": "语义召回设置已保存",
+  "aiSettingsCurationTitle": "后台自动整理",
+  "aiSettingsCurationSubtitle": "每日最多一次，本地合并重复与归档旧任务，可在整理记录查看",
+  "aiHubMemoryCountSummary": "共 {count} 条记忆",
+  "@aiHubMemoryCountSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubMemoryEmpty": "暂无记忆条目。在对话中对 AI 说「帮我记住…」，或点击右上角手动添加。",
+  "aiHubMemorySavedToast": "已保存至个人记忆库",
+  "aiHubMemoryDeletedToast": "已删除该条记忆",
+  "aiHubMemoryClearedToast": "已清空该助手拥有的记忆",
+  "aiHubSessionsSheetTitle": "对话历史",
+  "aiHubSessionsClearAll": "清空当前助手的历史",
+  "aiHubSessionsClearConfirmTitle": "清空对话历史",
+  "aiHubSessionsClearConfirmMessage": "确认删除全部历史对话吗？",
+  "aiHubSessionsEmpty": "暂无历史对话记录",
+  "aiHubSessionUntitled": "新对话",
+  "aiHubSessionActiveTag": "当前",
+  "aiHubSessionMessageCount": "{count} 条消息",
+  "@aiHubSessionMessageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubForkSession": "从此处分叉新对话",
+  "aiHubTurnDeleteTitle": "删除这条提问和回复",
+  "aiHubSessionDeleteTitle": "删除对话",
+  "aiHubSessionDeleteMessage": "确认删除「{title}」吗？",
+  "@aiHubSessionDeleteMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubSessionDeletedToast": "已删除对话",
+  "aiHubSessionsClearedToast": "已清空对话历史",
+  "aiHubEditAction": "编辑",
+  "aiHubCollapseAction": "收起",
+  "aiHubExpandAction": "展开",
+  "aiHubDeleteAction": "删除",
+  "aiHubCancelAction": "取消",
+  "aiHubSaveAction": "保存",
+  "aiHubConfirmAction": "确认",
+  "aiHubCardPluginFeatureTag": "插件功能",
+  "aiHubCardPluginExtensionTag": "插件扩展",
+  "aiHubCardPluginCenterTag": "插件中心",
+  "aiHubCardPluginOpenNodeAction": "打开功能",
+  "aiHubCardPluginRunExtensionAction": "执行扩展",
+  "aiHubCardPluginOpenCenterAction": "管理插件",
+  "aiHubPluginUnavailableToast": "该插件能力当前未启用或已卸载",
+  "aiHubAssistantLoadError": "暂时无法读取助手与记忆",
+  "aiHubAssistantWriteError": "刚才那一步没完成，再试一次。",
+  "aiHubSheetRetry": "重试",
+  "aiHubSoulTitle": "SOUL（Markdown 原文）",
+  "aiHubSoulImport": "导入 SOUL（.md）",
+  "aiHubSoulImportCreate": "用文件新建助手",
+  "aiHubSoulImportReplace": "替换「{name}」的 SOUL",
+  "@aiHubSoulImportReplace": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubSoulImportReplaceHint": "仅替换 SOUL 原文，保留助手名称、头像、记忆和会话。",
+  "aiHubSoulImportError": "请选择包含文本且不超过 64 KiB 的 UTF-8 Markdown 文件。",
+  "aiHubSoulLengthError": "SOUL 原文不能超过 64 KiB。",
+  "aiHubSoulSaved": "已保存 SOUL",
+  "aiHubSoulHistory": "SOUL 历史版本",
+  "aiHubSoulHistoryEmpty": "暂无 SOUL 历史版本",
+  "aiHubSoulVersion": "版本 {version}",
+  "@aiHubSoulVersion": {
+    "placeholders": {
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubSoulRestoreTitle": "恢复此 SOUL 版本？",
+  "aiHubSoulRestoreHint": "此版本将成为当前 SOUL，当前版本将进入历史记录。",
+  "aiHubRestoreAction": "恢复",
+  "aiHubPersonaAvatarLabel": "头像",
+  "aiHubPersonaAvatarBot": "通用助手",
+  "aiHubPersonaAvatarBook": "学习",
+  "aiHubPersonaAvatarSparkle": "灵感",
+  "aiHubPersonaAvatarHeart": "陪伴",
+  "aiHubPersonaAvatarSchedule": "日程规划",
+  "aiHubPersonaAvatarDue": "赶 Due",
+  "aiHubPersonaAvatarCampus": "校园向导",
+  "aiHubPersonaAvatarColorOriginalLightCoolBlue": "原底色 · 浅冷蓝",
+  "aiHubPersonaAvatarColorLightCoral": "浅珊瑚",
+  "aiHubPersonaAvatarColorSageGreen": "鼠尾草绿",
+  "aiHubPersonaAvatarColorWheatYellow": "麦黄",
+  "aiHubPersonaAvatarColorSkyAzure": "天青",
+  "aiHubPersonaAvatarColorLotusPurple": "藕紫",
+  "aiHubPersonaAvatarColorWarmTerracotta": "暖陶土",
+  "aiHubPersonaAvatarColorGrayBlue": "灰蓝",
+  "aiHubPersonaAvatarColorDeepTeal": "深青",
+  "aiHubPersonaAvatarColorDeepIndigoPurple": "深靛紫",
+  "aiHubPersonaAvatarColorOriginalLightSageGreen": "原底色 · 浅鼠尾草绿",
+  "aiHubPersonaAvatarColorMaltYellow": "麦芽黄",
+  "aiHubPersonaAvatarColorShallowWaterCyan": "浅水青",
+  "aiHubPersonaAvatarColorRosePottery": "玫瑰陶",
+  "aiHubPersonaAvatarColorMossGreen": "苔绿",
+  "aiHubPersonaAvatarColorBluePurple": "蓝紫",
+  "aiHubPersonaAvatarColorMistyBlueGray": "雾蓝灰",
+  "aiHubPersonaAvatarColorGrayRose": "灰玫瑰",
+  "aiHubPersonaAvatarColorPinkGrayRose": "粉灰玫瑰",
+  "aiHubPersonaAvatarColorMediumBlue": "中蓝",
+  "aiHubPersonaAvatarColorGrayPurpleBlue": "灰紫蓝",
+  "aiHubPersonaAvatarColorWarmBrown": "暖棕",
+  "aiHubPersonaAvatarColorCyanGray": "青灰",
+  "aiHubPersonaAvatarColorDeepPurpleGray": "深紫灰",
+  "aiHubPersonaAvatarColorDeepBlueGray": "深蓝灰",
+  "aiHubPersonaAvatarColorOriginalMutedRose": "原底色 · 灰调玫瑰",
+  "aiHubPersonaAvatarColorLightLotusRoot": "浅藕荷",
+  "aiHubPersonaAvatarColorMistySkyBlue": "雾天青",
+  "aiHubPersonaAvatarColorLightWheat": "浅麦",
+  "aiHubPersonaAvatarColorLightSage": "浅鼠尾草",
+  "aiHubPersonaAvatarColorWarmPotteryPink": "暖陶粉",
+  "aiHubPersonaAvatarColorGrayPurple": "灰紫",
+  "aiHubPersonaAvatarColorDeepMistBlue": "深雾蓝",
+  "aiHubPersonaAvatarColorDeepRoseGray": "深玫瑰灰",
+  "aiHubPersonaAvatarColorOriginalMutedCoral": "原底色 · 灰调珊瑚",
+  "aiHubPersonaAvatarColorLightPotteryPink": "浅陶粉",
+  "aiHubPersonaAvatarColorLotusRootPurple": "藕荷",
+  "aiHubPersonaAvatarColorOriginalLakeBlue": "原底色 · 湖蓝",
+  "aiHubPersonaAvatarColorShallowWaterGreen": "浅水绿",
+  "aiHubPersonaAvatarColorLightPottery": "浅陶",
+  "aiHubPersonaAvatarColorMediumLakeBlue": "中湖蓝",
+  "aiHubPersonaAvatarColorDeepWaterCyan": "深水青",
+  "aiHubPersonaAvatarColorInkGreen": "墨绿",
+  "aiHubPersonaAvatarColorDeepTealGray": "深青灰",
+  "aiHubPersonaAvatarColorMistyBlue": "雾蓝",
+  "aiHubPersonaAvatarColorWaterCyanGray": "水青灰",
+  "aiHubPersonaAvatarColorMistyPurple": "雾紫",
+  "aiHubPersonaAvatarColorLabel": "底色",
+  "aiHubPersonaAvatarColorSwatch": "底色 {name}",
+  "@aiHubPersonaAvatarColorSwatch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubPersonaAvatarGallery": "从相册选择",
+  "aiHubPersonaAvatarPhoto": "自定义照片",
+  "aiHubPersonaAvatarEntry": "上传或粘贴",
+  "aiHubPersonaAvatarUploadPhoto": "上传照片",
+  "aiHubPersonaAvatarPastePhoto": "粘贴照片",
+  "aiHubPersonaAvatarPasteEmpty": "剪贴板里没有可用的照片",
+  "aiHubPersonaAvatarPrevRole": "上一个角色",
+  "aiHubPersonaAvatarNextRole": "下一个角色",
+  "aiHubPersonaAvatarError": "无法使用所选图片，请换一张试试。",
+  "aiHubPersonaUnknown": "未知助手",
+  "aiHubMemorySharedFrom": "来自「{name}」",
+  "@aiHubMemorySharedFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubMemoryCore": "常驻",
+  "aiHubMemoryEnabled": "启用记忆",
+  "aiHubMemoryDisabled": "已停用",
+  "aiHubMemoryPin": "设为常驻",
+  "aiHubMemoryUnpin": "取消常驻",
+  "aiHubMemoryResetCore": "恢复自动判断",
+  "aiHubMemoryShareTitle": "共享给其他助手",
+  "aiHubMemoryShareCount": "已共享给 {count} 位助手",
+  "@aiHubMemoryShareCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubMemoryShareEmpty": "暂无其他可共享的助手",
+  "aiHubBackupTitle": "助手与记忆备份",
+  "aiHubBackupEnabled": "启用自动备份",
+  "aiHubBackupScope": "备份助手资料、SOUL 和记忆。聊天记录不纳入备份。",
+  "aiHubBackupInterval": "备份间隔（天）",
+  "aiHubBackupIntervalHint": "请输入大于 0 的整数",
+  "aiHubBackupLoadError": "暂时无法读取备份",
+  "aiHubBackupSettingsSaved": "已保存备份设置",
+  "aiHubBackupList": "可用备份",
+  "aiHubBackupEmpty": "暂无备份",
+  "aiHubBackupSummary": "{personas} 位助手 · {memories} 条记忆",
+  "@aiHubBackupSummary": {
+    "placeholders": {
+      "personas": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubBackupRestoreTitle": "恢复备份",
+  "aiHubBackupRestoreEntire": "恢复整份备份",
+  "aiHubBackupConfirmEntire": "将助手和记忆恢复到备份时的状态。备份后新增的助手和记忆将从当前列表移除，聊天记录仍会保留。",
+  "aiHubBackupConfirm": "将恢复选中的 {personas} 位助手和 {memories} 条记忆，并覆盖对应条目的现有内容。",
+  "@aiHubBackupConfirm": {
+    "placeholders": {
+      "personas": {
+        "type": "int"
+      },
+      "memories": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubBackupRestored": "已恢复选中的备份内容",
+  "aiHubBackupRestorePermissions": "恢复时保留现行授权。若要重新授权备份中的助手，请在对应记忆下勾选。",
+  "aiHubBackupSelectAll": "选中整份备份",
+  "aiHubBackupMemoryOwner": "归属「{name}」",
+  "@aiHubBackupMemoryOwner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubBackupMemoryMissingOwner": "请先选中此记忆所属的助手",
+  "aiHubBackupOldShare": "授权「{name}」查看此记忆",
+  "@aiHubBackupOldShare": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubBackupCurrentShare": "当前已授权，恢复时保留",
+  "aiHubBackupOldShareHint": "来自备份的旧授权",
+  "aiHubBackupMissingRecipient": "此助手不存在或未选中恢复",
+  "aiButlerNextCourseTitle": "下一节课",
+  "aiButlerTodayCoursesTitle": "今日课表",
+  "aiButlerTimetableSubtitle": "{date} · 第 {week} 周",
+  "@aiButlerTimetableSubtitle": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "aiButlerNextBadge": "下一节",
+  "aiButlerNoCourses": "这一天没有课程安排",
+  "aiButlerNoNextCourse": "接下来没有已排的课程",
+  "aiButlerCachedPill": "缓存",
+  "aiButlerPeriods": "第 {periods} 节",
+  "@aiButlerPeriods": {
+    "placeholders": {
+      "periods": {
+        "type": "String"
+      }
+    }
+  },
+  "aiButlerCourseSemantics": "{name}，{time}，{location}，查看课程详情",
+  "@aiButlerCourseSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "aiButlerHomeworkTitle": "作业截止",
+  "aiButlerHomeworkSummary": "共 {total} 项",
+  "@aiButlerHomeworkSummary": {
+    "placeholders": {
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aiButlerHomeworkSoonSummary": "{count} 项 48 小时内截止",
+  "@aiButlerHomeworkSoonSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiButlerHomeworkDueSoon": "48 小时内",
+  "aiButlerHomeworkExpired": "已截止",
+  "aiButlerHomeworkSubmitted": "已提交",
+  "aiButlerHomeworkNoDeadline": "截止时间未知",
+  "aiButlerHomeworkSubmit": "去提交",
+  "aiButlerHomeworkEmpty": "没有待完成的作业",
+  "aiButlerHomeworkUnavailable": "未找到这项作业的平台会话，已为你打开作业页",
+  "aiButlerTruncated": "仅显示前 {count} 项",
+  "@aiButlerTruncated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiButlerGradesTitle": "成绩与绩点",
+  "aiButlerAllSemesters": "全部学期",
+  "aiButlerSemesterPicker": "切换学期",
+  "aiButlerGpaLabel": "平均绩点",
+  "aiButlerGpaTrend": "绩点趋势",
+  "aiButlerGradeCount": "{count} 门课程",
+  "@aiButlerGradeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiButlerShowAllGrades": "展开全部 {count} 门",
+  "@aiButlerShowAllGrades": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiButlerToolsUnavailable": "当前模型未启用工具调用，AI 助手会直接文字回答，课表、作业和成绩卡片暂不可用",
+  "aiFileTooMany": "每条消息最多添加 5 个文件",
+  "aiFileTooLarge": "单个文件不能超过 20 MB",
+  "aiFileLegacy": "请另存为新格式（DOCX、XLSX 或 PPTX）",
+  "aiFileUnsupported": "暂不支持这种文件格式",
+  "aiFileEmpty": "文件没有可读取的文字",
+  "aiFileScanRequiresVision": "这个 PDF 没有可提取的文字，请切换到支持识图的模型",
+  "aiFileReadFailed": "无法读取文件",
+  "aiFileError": "{name}：{reason}",
+  "aiFileSheets": "{count} 个工作表",
+  "aiFilePages": "{count} 页",
+  "aiFileTruncated": "已截去 {count} 个字符",
+  "aiFileRendered": "发送前 {count} 页图片",
+  "aiFileRemove": "移除文件",
+  "@aiFileError": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "@aiFileSheets": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@aiFilePages": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@aiFileTruncated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@aiFileRendered": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "scheduleAiImportTitle": "AI 导入日程",
+  "scheduleAiImportHint": "说出要安排的事项，也可以输入或粘贴文字。",
+  "scheduleAiImportUseExample": "点按填入例句",
+  "scheduleAiImportExample": "明天下午三点交实验报告，周五复习高数。",
+  "scheduleAiImportSettings": "去 AI 设置",
+  "scheduleAiImportSaveFailed": "日程没保存上，再试一次。",
+  "scheduleAiImportNoDate": "缺少日期",
+  "scheduleAiImportNoTime": "缺少时间",
+  "scheduleAiImportConflict": "与其他日程时间冲突",
+  "scheduleAiImportSelect": "选择{title}",
+  "@scheduleAiImportSelect": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsEntryAi": "AI",
+  "aiSettingsIntroTitle": "连接模型服务",
+  "aiSettingsIntroBody": "先选服务商、填密钥、挑个模型，再试试它能不能用。",
+  "aiSettingsAdd": "添加 AI 供应商",
+  "aiSettingsShare": "共用模型",
+  "aiSettingsShareHint": "日程助手使用 AI 助手当前选择的模型。",
+  "aiSettingsButler": "AI 助手",
+  "aiSettingsSchedule": "日程助手",
+  "aiSettingsChooseModel": "请选择模型",
+  "aiSettingsProviderList": "服务商",
+  "aiSettingsLoadFailed": "加载 AI 配置失败",
+  "aiSettingsRetry": "重试",
+  "aiSettingsNoModels": "先去 AI 设置里，把服务商和模型加上。",
+  "aiSettingsScheduleShared": "当前共用 AI 助手的模型。关闭「共用模型」后可单独选择。",
+  "aiHarnessRequireApprovalHint": "每次修改设置或变更日程等受控操作前，均弹出审批卡片请你确认。",
+  "aiHarnessAutoReviewHint": "自动审查每项操作，遇到高风险操作或无法判断时请你确认。",
+  "aiHarnessFullAccessHint": "所有操作均免确认，包括提交作业和发出借阅申请。密码和 Cookie 始终不会交给 AI。",
+  "aiHarnessFullAccessWarning": "AI 可能误删或改错日程、误提交作业或发出申请，也可能产生其他不可撤销的结果。开启后，这些操作将直接执行。",
+  "aiHarnessFullAccessConfirm": "仍要开启",
+  "aiSettingsGetKey": "去哪里申请 API Key",
+  "aiSettingsOpenKeyFailed": "无法打开服务商网站",
+  "aiSettingsPresetTitle": "选择服务商",
+  "aiSettingsKeyStep": "填写 API Key",
+  "aiSettingsModelStep": "选择模型并测试连通",
+  "aiSettingsTestRequired": "请先测试所选模型的连通性",
+  "aiSettingsPresetCustom": "自定义供应商",
+  "aiSettingsPresetCustomHint": "自定义名称、Base URL 与协议类型",
+  "aiSettingsPresetMiMo": "小米 MiMo 大模型开放平台",
+  "aiSettingsPresetDeepSeek": "DeepSeek 开放平台",
+  "aiSettingsPresetKimi": "月之暗面 Kimi 开放平台",
+  "aiSettingsPresetVolc": "火山方舟（支持 Chat Completions 与 Responses）",
+  "aiSettingsPresetGlm": "智谱开放平台 BigModel",
+  "aiSettingsPresetVolcName": "火山引擎",
+  "aiSettingsPresetGlmName": "智谱 GLM",
+  "aiSettingsPresetTeleAiName": "电信星辰",
+  "aiSettingsPresetTeleAi": "天翼 AI 开放平台 · 星辰 MaaS",
+  "aiSettingsSwitched": "已切换模型：{value1}",
+  "@aiSettingsSwitched": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSettingsMissingKey": "该供应商尚未保存 API Key，请先编辑供应商凭据",
+  "aiSettingsTestOk": "{value1} 测试通过 · {value2} ms",
+  "@aiSettingsTestOk": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      },
+      "value2": {
+        "type": "int"
+      }
+    }
+  },
+  "aiSettingsTestFailed": "{value1} 测试失败：{value2}",
+  "@aiSettingsTestFailed": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      },
+      "value2": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSettingsRemovedModel": "已删除模型：{value1}",
+  "@aiSettingsRemovedModel": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSettingsAddedModel": "已添加模型：{value1}",
+  "@aiSettingsAddedModel": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSettingsUpdatedModel": "已更新模型参数：{value1}",
+  "@aiSettingsUpdatedModel": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSettingsDeleteProvider": "删除供应商",
+  "aiSettingsCancel": "取消",
+  "aiSettingsDelete": "删除",
+  "aiSettingsConfirmDeleteProvider": "确认删除「{value1}」及其在本机保存的 API Key 与模型列表吗？",
+  "@aiSettingsConfirmDeleteProvider": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSettingsRemovedProvider": "已删除供应商：{value1}",
+  "@aiSettingsRemovedProvider": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSettingsProviderInfo": "{value1} · {value2} 个模型",
+  "@aiSettingsProviderInfo": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      },
+      "value2": {
+        "type": "int"
+      }
+    }
+  },
+  "aiSettingsAddCustomModel": "自定义添加模型",
+  "aiSettingsEditProvider": "配置供应商",
+  "aiSettingsEmptyProvider": "该供应商暂无启用模型",
+  "aiSettingsAddModel": "添加模型",
+  "aiSettingsKeyStorage": "密钥会加密存在这台手机上，AI 助手和日程助手可以共用。",
+  "aiSettingsCurrentModel": "当前使用模型",
+  "aiSettingsSpeed": "测速",
+  "aiSettingsTestSpeed": "测速测试",
+  "aiSettingsEditParameters": "编辑参数",
+  "aiSettingsVision": "识图",
+  "aiSettingsReasoning": "思考: {value1}",
+  "@aiSettingsReasoning": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSettingsContextSize": "输入 {value1} · 输出 {value2}",
+  "@aiSettingsContextSize": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      },
+      "value2": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSettingsFailedBadge": "✗ 测试失败",
+  "aiSettingsNeedProviderName": "请填写供应商名称",
+  "aiSettingsNeedProviderId": "服务商 ID 还没填",
+  "aiSettingsNeedKey": "请填写 API Key",
+  "aiSettingsEmptyFetch": "接口未返回模型列表，可手动自定义添加模型或使用推荐模型",
+  "aiSettingsNetworkFailure": "获取模型列表失败：网络连接异常",
+  "aiSettingsFetchFailed": "模型列表没拿到。先检查地址和 API Key。",
+  "aiSettingsNeedModels": "请至少勾选或自定义添加一个模型",
+  "aiSettingsProviderSaved": "已保存 {value1}（{value2} 个模型）",
+  "@aiSettingsProviderSaved": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      },
+      "value2": {
+        "type": "int"
+      }
+    }
+  },
+  "aiSettingsSaveFailed": "保存 AI 供应商配置失败",
+  "aiSettingsKeyBadge": "步骤 1 / 2 · 填入接口协议、地址与 API Key",
+  "aiSettingsProtocolHint": "默认使用 OpenAI Chat Completions 协议（兼容绝大多数服务商）；如服务商支持 OpenAI Responses 接口（支持原生推理与工具链），可按需切换。",
+  "aiSettingsProviderName": "供应商名称",
+  "aiSettingsProviderNameExample": "例如：DeepSeek",
+  "aiSettingsProviderIdExample": "例如：deepseek",
+  "aiSettingsBaseUrl": "服务器地址",
+  "aiSettingsExistingKey": "API Key（留空保留已保存密钥）",
+  "aiSettingsExistingKeyHint": "已保存，输入新值可覆盖",
+  "aiSettingsShowKey": "显示密钥",
+  "aiSettingsHideKey": "隐藏密钥",
+  "aiSettingsNext": "下一步",
+  "aiSettingsModelBadge": "步骤 2 / 2 · 自动获取并配置模型（{value1}）",
+  "@aiSettingsModelBadge": {
+    "placeholders": {
+      "value1": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSettingsFetching": "正在从接口获取模型列表…",
+  "aiSettingsRefetch": "重新获取",
+  "aiSettingsAddManually": "手动自定义添加模型",
+  "aiSettingsSearchModel": "搜索模型 ID 或称呼",
+  "aiSettingsCustomModel": "+ 自定义模型",
+  "aiSettingsSelectedCount": "已选择 {value1} / {value2} 个模型",
+  "@aiSettingsSelectedCount": {
+    "placeholders": {
+      "value1": {
+        "type": "int"
+      },
+      "value2": {
+        "type": "int"
+      }
+    }
+  },
+  "aiSettingsRefresh": "刷新列表",
+  "aiSettingsEmptyModels": "暂未获取到模型，请点击下方手动添加",
+  "aiSettingsNoMatch": "没有匹配的模型",
+  "aiSettingsNeedSelection": "请至少选择一个模型",
+  "aiSettingsFinish": "完成设置（已选 {value1} 个）",
+  "@aiSettingsFinish": {
+    "placeholders": {
+      "value1": {
+        "type": "int"
+      }
+    }
+  },
+  "aiSettingsBackToKey": "返回修改 URL / API Key",
+  "aiSettingsTestAction": "测试/测速",
+  "aiSettingsTuneParameters": "调整参数",
+  "aiSettingsMissingModelId": "模型 ID 不能为空",
+  "aiSettingsBadInputContext": "输入上下文大小必须为正整数",
+  "aiSettingsBadOutputContext": "输出上下文大小必须为正整数",
+  "aiSettingsTuneModel": "调整模型参数",
+  "aiSettingsCustomModelTitle": "自定义模型",
+  "aiSettingsModelName": "模型称呼",
+  "aiSettingsModelNameHint": "展示用名称，留空默认使用模型 ID",
+  "aiSettingsModelId": "模型 ID",
+  "aiSettingsModelIdHint": "例如：deepseek-chat / ep-xxxx",
+  "aiSettingsModelEndpoint": "模型端点（可选）",
+  "aiSettingsEndpointHint": "留空默认跟随供应商 Base URL",
+  "aiSettingsInputContext": "输入上下文大小（Tokens）",
+  "aiSettingsOutputContext": "输出上下文大小（Tokens）",
+  "aiSettingsReasoningEffort": "思考强度",
+  "aiSettingsReasoningNone": "不支持",
+  "aiSettingsReasoningLow": "低",
+  "aiSettingsReasoningMedium": "中",
+  "aiSettingsReasoningHigh": "高",
+  "aiSettingsVisionTitle": "支持识图（Vision）",
+  "aiSettingsVisionHint": "开启后可用于后续课表截图、通知海报等图片识别场景",
+  "aiSettingsVisionLabel": "支持识图",
+  "aiSettingsDisableThinkingTitle": "关闭思考",
+  "aiSettingsDisableThinkingHint": "按供应商扩展字段 chat_template_kwargs 发送 enable_thinking=false，以服务端实际行为为准",
+  "aiSettingsDisableThinkingLabel": "关闭思考",
+  "aiSettingsSaveParameters": "保存参数",
+  "aiSettingsDeleteModel": "删除此模型",
+  "aiScheduleExtractFailed": "课表没提取出来，再试一次。",
+  "scheduleSaveFailedWithReload": "日程没保存上，已重新加载。",
+  "profileLayoutSaveFailed": "布局切换没保存上，再试一次。",
+  "aiModelOptionSaveFailed": "这个设置没保存上，再试一次。",
+  "pluginCopyFailed": "没复制上，再试一次。",
+  "accountDisableAutologinFailed": "教务自动登录还没关掉。再试一次。",
+  "librarySeatNicknameCopyFailed": "昵称没复制上，再试一次。",
+  "timetableRestoreFailed": "课表没恢复好。再试一次。",
+  "gradesRestoreFailed": "成绩没恢复好。再试一次。",
+  "noticeRestoreFailed": "通知没恢复好。再试一次。",
+  "scheduleRestoreFailed": "日程没恢复好。再试一次。",
+  "borrowRestoreFailed": "借用记录没恢复好。再试一次。",
+  "classroomRestoreFailed": "教室数据没恢复好。再试一次。",
+  "executionPlanRestoreFailed": "执行计划没恢复好。再试一次。",
+  "libraryDatabaseBuiltinAccountToast": "这个数据库已内置学校机构账号，会在应用内打开。",
+  "homeworkQuiz": "测验 · {title}",
+  "@homeworkQuiz": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkExperiment": "实验 · {title}",
+  "@homeworkExperiment": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkDiscussion": "讨论 · {title}",
+  "@homeworkDiscussion": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSyncIntervalOnOpen": "每次打开应用",
+  "settingsSyncIntervalOnOpenDesc": "打开应用就检查更新",
+  "settingsSyncIntervalHour1": "每 1 小时",
+  "settingsSyncIntervalHour1Desc": "距离上次同步超过 1 小时就自动更新",
+  "settingsSyncIntervalHour3": "每 3 小时",
+  "settingsSyncIntervalHour3Desc": "推荐：兼顾课表更新和电量",
+  "settingsSyncIntervalHour6": "每 6 小时",
+  "settingsSyncIntervalHour6Desc": "一天大约检查 4 次",
+  "settingsSyncIntervalHour12": "每 12 小时",
+  "settingsSyncIntervalHour12Desc": "每半天检查一次课表变化",
+  "settingsSyncIntervalHour24": "每 24 小时",
+  "settingsSyncIntervalHour24Desc": "一天最多检查一次",
+  "settingsSyncIntervalManual": "仅手动更新",
+  "settingsSyncIntervalManualDesc": "不自动同步，需要时自己点同步",
+  "settingsSyncIntervalUpdatedTemplate": "课表自动更新改成：{label}",
+  "@settingsSyncIntervalUpdatedTemplate": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSyncIntervalSaveFailed": "更新频率没保存上，再试一次。",
+  "settingsSyncIntervalTitle": "自动更新课表",
+  "profileNicknameUpdated": "昵称已更新",
+  "profileNicknameSaveFailed": "昵称没保存上，再试一次。",
+  "profileAvatarEditTitle": "编辑头像",
+  "profileAvatarResetAction": "恢复默认",
+  "profileAvatarPickAction": "从相册选择",
+  "profileAvatarEditBody": "选一张本地图片做湖应通头像，也可以恢复默认图标。",
+  "profileAvatarResetDone": "已恢复默认头像",
+  "profileAvatarResetFailed": "头像还没恢复默认，再试一次。",
+  "profileAvatarPickUnsupported": "当前平台还不能从相册选头像",
+  "profileAvatarUpdated": "头像已更新",
+  "profileAvatarSaveFailed": "头像没保存上，再试一次。",
+  "profileNicknameEditTitle": "修改昵称",
+  "profileNicknameHint": "输入昵称",
+  "profilePluginAutoReloginOn": "会自动重新登录",
+  "profilePluginAutoReloginOff": "不会自动重新登录",
+  "accountStatusLoggedIn": "已登录",
+  "profilePluginAccountSectionTemplate": "{name}账号信息",
+  "@profilePluginAccountSectionTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountStatusLoggedOut": "未登录",
+  "accountActionGoLogin": "去登录",
+  "profileFieldName": "姓名",
+  "accountPluginFieldAccount": "账号",
+  "accountAutoLoginTitle": "自动登录",
+  "accountEnabled": "已开启",
+  "accountDisabled": "未开启",
+  "profilePluginSyncedCoursesTitle": "已同步课程",
+  "profilePluginSyncedCoursesCountTemplate": "{count} 门课程",
+  "@profilePluginSyncedCoursesCountTemplate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileLocalSectionTitle": "湖应通个人资料",
+  "profileAvatarTitle": "头像",
+  "profileAvatarCustomSet": "用了自定义头像",
+  "profileAvatarEmpty": "还没设置头像",
+  "profileNicknameTitle": "昵称",
+  "profileSchoolLoading": "正在读取教务资料…",
+  "profileFieldSchool": "学校",
+  "libraryAboutImageZoomHint": "资料图可以放大全屏看。",
+  "librarySeatCopiedOpeningWeChatTemplate": "已复制「{nickname}」，正在打开微信",
+  "@librarySeatCopiedOpeningWeChatTemplate": {
+    "placeholders": {
+      "nickname": {
+        "type": "String"
+      }
+    }
+  },
+  "librarySeatOpeningWeChat": "正在打开微信",
+  "homeworkWebReload": "重新加载",
+  "accountSchoolAutoLoginDisabled": "已关闭教务自动登录",
+  "accountSchoolSavePasswordTitle": "保存教务密码",
+  "accountSchoolSavePasswordBodyTemplate": "输入学号 {account} 现在的教务密码，保存后用于自动登录。它只会加密保存在这台设备上，不会修改教务系统密码。",
+  "@accountSchoolSavePasswordBodyTemplate": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "accountSchoolPasswordSaved": "教务密码已保存，自动登录已开启",
+  "accountSchoolLogoutTitle": "退出教务账号？",
+  "accountSchoolLogoutDone": "已退出教务账号",
+  "accountPluginSavePasswordTitleTemplate": "保存{name}密码",
+  "@accountPluginSavePasswordTitleTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPluginSavePasswordBodyTemplate": "把{name}账号和密码保存在这台设备上，用于自动登录。密码会加密保存。",
+  "@accountPluginSavePasswordBodyTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPluginPasswordSavedAutoTemplate": "{name}密码已更新，自动登录已开启",
+  "@accountPluginPasswordSavedAutoTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPluginPasswordSavedTemplate": "{name}密码已更新",
+  "@accountPluginPasswordSavedTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPluginAutoLoginDisabledTemplate": "已关闭{name}自动登录",
+  "@accountPluginAutoLoginDisabledTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPluginLogoutTitleTemplate": "退出{name}账号？",
+  "@accountPluginLogoutTitleTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPluginLogoutBodyTemplate": "退出后会清除这台设备上保存的{name}登录状态和密码，不影响其他平台账号。",
+  "@accountPluginLogoutBodyTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPluginLogoutDoneTemplate": "已退出{name}账号",
+  "@accountPluginLogoutDoneTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPluginSectionTemplate": "{name}账号",
+  "@accountPluginSectionTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountActionRelogin": "重新登录",
+  "accountPluginAutoReloginDesc": "会话过期后会自动登录",
+  "accountPluginCredentialsSavedDesc": "登录信息已加密保存在这台设备上",
+  "accountPluginAutoLoginSemanticsTemplate": "{name}自动登录",
+  "@accountPluginAutoLoginSemanticsTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountChangeSavedPasswordAction": "修改已保存的密码",
+  "accountSavePasswordAction": "保存密码",
+  "accountPluginLogoutActionTemplate": "退出{name}账号",
+  "@accountPluginLogoutActionTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountManagementTitle": "账号管理",
+  "accountLocalProfileSectionTitle": "湖应通用户信息",
+  "accountSchoolAutoLoginSemantics": "教务自动登录",
+  "accountSchoolLogoutAction": "退出教务账号",
+  "accountSchoolPasswordHint": "输入教务密码",
+  "homeworkCredentialSaveFallbackBodyTemplate": "把{name}账号和密码加密保存在这台设备上；会话过期后可以自动重新登录。",
+  "@homeworkCredentialSaveFallbackBodyTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryAutofillInlineLabel": "自动填充：",
+  "libraryAutofillInlineBody": "保存后，下次打开图书馆会自动填好账密。",
+  "libraryDefaultPasswordInlineLabel": "默认密码：",
+  "libraryDefaultPasswordInlineBody": "没改过时，账号是学号，默认密码是 @Hatu+学号（比如 @Hatu20240001）。",
+  "classroomQuickPeriodCompactTemplate": "{mode} {start}–{end} 节",
+  "classroomSeatCompactTemplate": "{seats} 座",
+  "classroomSourceRealtimeShort": "实时",
+  "classroomFilterBadge": "筛选",
+  "classroomFilterBadgeActiveTemplate": "筛选 · {count}",
+  "settingsEntryAccount": "账号管理",
+  "colorPaletteDefaultThemeColor": "默认主题色",
+  "colorPaletteEditAction": "编辑",
+  "colorPaletteDeleteAction": "删除",
+  "colorPaletteAddCustomTooltip": "添加自定义颜色",
+  "colorPaletteCustomTitle": "自定义颜色",
+  "colorPaletteConfirmTooltip": "确认",
+  "colorPaletteModeGrid": "网格",
+  "colorPaletteModeSpectrum": "光谱",
+  "colorPaletteModeSliders": "滑块",
+  "colorPaletteHue": "色相",
+  "colorPaletteSaturation": "饱和度",
+  "colorPaletteValue": "明度",
+  "colorPaletteHexHint": "颜色代码",
+  "@classroomQuickPeriodCompactTemplate": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "start": {
+        "type": "int"
+      },
+      "end": {
+        "type": "int"
+      }
+    }
+  },
+  "@classroomSeatCompactTemplate": {
+    "placeholders": {
+      "seats": {
+        "type": "String"
+      }
+    }
+  },
+  "@classroomFilterBadgeActiveTemplate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appearanceDeleteColorTitle": "删除这个颜色？",
+  "appearanceDeleteColorAction": "删除",
+  "appearanceResetColorsTitle": "重置主题色？",
+  "appearanceResetColorsBody": "主题色、自定义色块和配色风格都会恢复默认。",
+  "settingsAppearancePureBlackStandard": "标准",
+  "settingsAppearancePureBlackOn": "纯黑",
+  "settingsAppearanceNavBarSection": "底栏",
+  "settingsAppearanceNavBarFloating": "悬浮",
+  "settingsAppearanceNavBarDocked": "固定",
+  "settingsAppearanceSidebarSection": "侧边栏",
+  "settingsAppearanceSidebarBlur": "背景模糊",
+  "settingsAppearanceSidebarBlurSemantics": "侧边栏背景模糊",
+  "settingsAppearanceSidebarBlurFooter": "打开后，侧边栏会微微透出后面的页面。",
+  "settingsAppearanceTimetableAnimationSection": "课表切周动画",
+  "settingsAppearanceTimetableGrid": "周网格",
+  "settingsAppearanceTimetableGridPickerTitle": "周网格动画",
+  "settingsAppearanceTimetableTimeline": "周时间线",
+  "settingsAppearanceTimetableTimelinePickerTitle": "周时间线动画",
+  "settingsAppearanceTimetableDay": "日视图",
+  "settingsAppearanceTimetableDayPickerTitle": "日视图动画",
+  "settingsAppearanceFontSection": "字体",
+  "settingsAppearanceFontRow": "选择字体",
+  "settingsAppearanceFontSystemDefault": "跟随系统默认",
+  "settingsAppearanceFontSystemDefaultDone": "已换回系统默认字体",
+  "settingsAppearanceFontPickerTitle": "选择字体",
+  "settingsAppearanceFontSearchHint": "搜索已安装字体",
+  "settingsAppearanceFontSystemDefaultSubtitle": "使用系统自带字体",
+  "settingsAppearanceFontEmptyTitle": "没找到其他系统字体",
+  "settingsAppearanceFontEmptyBody": "这台设备没有列出可选择的字体，可以继续用系统默认。",
+  "settingsAppearanceFontInstalledHeader": "已安装字体",
+  "appearanceResetColorsTooltip": "重置主题色",
+  "appearanceGridAnimSharedAxisName": "平滑滑动",
+  "appearanceGridAnimColumnDominoName": "列多米诺波浪",
+  "appearanceGridAnimColumnDominoDesc": "周一到周日一列接一列入场",
+  "appearanceGridAnimSpringDepthName": "立体翻页",
+  "appearanceGridAnimSpringDepthDesc": "翻页时带一点纵深和回弹",
+  "appearanceGridAnimMagneticFlipName": "卡片翻转",
+  "appearanceGridAnimMagneticFlipDesc": "新旧课表像卡片一样翻转衔接",
+  "appearanceGridAnimElasticParallaxName": "分层滑动",
+  "appearanceGridAnimElasticParallaxDesc": "课程卡片和背景前后错开滑动",
+  "appearanceTimelineAnimAxisGrowthName": "沿时间线展开",
+  "appearanceTimelineAnimAxisGrowthDesc": "时间线上的课程依次展开",
+  "appearanceTimelineAnimStaggerSlideName": "依次滑入",
+  "appearanceTimelineAnimStaggerSlideDesc": "课程卡片一张接一张滑进来",
+  "appearanceTimelineAnimBlindFoldName": "百叶翻折",
+  "appearanceTimelineAnimBlindFoldDesc": "卡片像百叶窗一样翻折过去",
+  "appearanceTimelineAnimLiquidRevealName": "柔和显现",
+  "appearanceTimelineAnimLiquidRevealDesc": "卡片轻轻放大，柔和显现出来",
+  "appearanceDayAnimDirectionalPageName": "按方向滑动",
+  "appearanceDayAnimDirectionalPageDesc": "跟着日期前后方向平滑滑动",
+  "appearanceDayAnimLiquidPillName": "胶囊联动",
+  "appearanceDayAnimLiquidPillDesc": "顶部日期和课程列表一起过渡",
+  "appearanceDayAnimTimelineRelayName": "按时间接力",
+  "appearanceDayAnimTimelineRelayDesc": "课程卡片按时间先后接力入场",
+  "appearanceDayAnimTearCalendarName": "撕日历翻页",
+  "appearanceDayAnimTearCalendarDesc": "像撕日历一样翻到下一天",
+  "appearanceDayAnimContainerTransformName": "卡片展开",
+  "appearanceDayAnimContainerTransformDesc": "焦点卡片平滑展开成日程详情",
+  "settingsAppearanceTextScaleCustom": "自定义",
+  "settingsAppearanceTextScaleSample": "湖应通课程表与校园生活",
+  "appearanceDeleteColorBodyTemplate": "会把 {color} 从主题色列表里删掉。",
+  "@appearanceDeleteColorBodyTemplate": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppearanceFontLoadFailedTemplate": "字体 {family} 加载不了，换一种试试。",
+  "@settingsAppearanceFontLoadFailedTemplate": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppearanceFontChangedTemplate": "字体已换成 {family}",
+  "@settingsAppearanceFontChangedTemplate": {
+    "placeholders": {
+      "family": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppearanceFontSearchEmptyTemplate": "没有匹配「{query}」的字体",
+  "@settingsAppearanceFontSearchEmptyTemplate": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppearanceFontCountTemplate": "{count} 款",
+  "@settingsAppearanceFontCountTemplate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiCampusBriefingPrompt": "先看看我今天的课表、待办、作业和未读通知，整理成一份今日简报。",
+  "aiChatNewSessionTitle": "新对话",
+  "aiChatOpenAiSettingsTitle": "去设置 AI 接口",
+  "aiChatOpenAiSettingsSubtitle": "选择服务商，填 API Key，并启用一个默认模型",
+  "aiChatMissingConfigurationError": "还没配置可用的 AI 模型和 API Key，先去设置接口",
+  "aiCampusBriefingTitle": "今日校园简报",
+  "aiChatNetworkError": "网络请求失败，稍后重试",
+  "aiChatGenerateReplyFailed": "没能生成回复：{error}",
+  "@aiChatGenerateReplyFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "aiPersonaDefaultName": "通用助手",
+  "aiPersonaDefaultTagline": "校园事务和日常问答",
+  "aiPersonaDefaultGreeting": "你好，有什么可以帮你？",
+  "aiErrorInvalidEndpoint": "接口地址必须是能打开的 HTTP 或 HTTPS 链接",
+  "aiErrorEmptyModelId": "模型 ID 不能为空",
+  "aiErrorMissingApiKey": "先填写 API Key",
+  "aiErrorRejectedApiKeyDetail": "API Key 无效或没有权限：{detail}",
+  "@aiErrorRejectedApiKeyDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "aiErrorRejectedApiKeyStatus": "API Key 无效或没有权限（HTTP {statusCode}）",
+  "@aiErrorRejectedApiKeyStatus": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "aiErrorQuotaDetail": "请求太频繁或额度不足：{detail}",
+  "@aiErrorQuotaDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "aiErrorQuotaStatus": "请求太频繁或额度不足（HTTP 429）",
+  "aiErrorServerDetail": "服务商接口异常：{detail}",
+  "@aiErrorServerDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "aiErrorServerStatus": "服务商暂时不可用（HTTP {statusCode}）",
+  "@aiErrorServerStatus": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "aiErrorHttpDetail": "请求失败（HTTP {statusCode}）：{detail}",
+  "@aiErrorHttpDetail": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      },
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "aiErrorHttpStatus": "请求失败（HTTP {statusCode}）",
+  "@aiErrorHttpStatus": {
+    "placeholders": {
+      "statusCode": {
+        "type": "int"
+      }
+    }
+  },
+  "aiErrorDns": "找不到这个接口域名，检查网络和地址拼写",
+  "aiErrorTimeout": "请求超时，检查网络或稍后再试",
+  "aiErrorNetwork": "网络连接失败，稍后重试",
+  "aiErrorInvalidResponse": "接口返回的内容格式不对",
+  "aiErrorModelsMissingData": "模型列表接口没有返回 data 数组",
+  "aiTestConnectionSuccess": "连接测试通过",
+  "aiTestConnectionSuccessPreview": "连接测试通过（{preview}）",
+  "@aiTestConnectionSuccessPreview": {
+    "placeholders": {
+      "preview": {
+        "type": "String"
+      }
+    }
+  },
+  "aiTestNetworkFailed": "网络连接失败",
+  "aiTestFailed": "测试失败",
+  "aiErrorEmptyModelText": "模型没有返回有效文本",
+  "aiErrorMissingResponseStream": "模型没有返回响应流",
+  "aiErrorInvalidJsonObject": "接口没有返回有效的 JSON 对象",
+  "aiErrorMissingChoices": "模型没有返回 choices 数据",
+  "aiErrorInvalidChoices": "模型返回的 choices 格式不对",
+  "aiPluginOpenCenterTitle": "去插件中心",
+  "aiPluginOpenCenterSubtitle": "安装、启停或配置校园插件",
+  "aiPluginNodeUnavailableSubtitle": "节点「{targetId}」没安装，或已在插件设置里关闭",
+  "@aiPluginNodeUnavailableSubtitle": {
+    "placeholders": {
+      "targetId": {
+        "type": "String"
+      }
+    }
+  },
+  "aiPluginExtensionUnavailableSubtitle": "扩展动作「{targetId}」没安装，或已在插件设置里关闭",
+  "@aiPluginExtensionUnavailableSubtitle": {
+    "placeholders": {
+      "targetId": {
+        "type": "String"
+      }
+    }
+  },
+  "aiTodayPulseSinglePeriod": "第{period}节",
+  "@aiTodayPulseSinglePeriod": {
+    "placeholders": {
+      "period": {
+        "type": "int"
+      }
+    }
+  },
+  "aiTodayPulsePeriodRange": "第{first}–{last}节",
+  "@aiTodayPulsePeriodRange": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
+  },
+  "profileDefaultSchoolName": "湖南应用技术学院",
+  "homeworkAccountPasswordWrong": "{platformName}账号或密码不对，检查后重试",
+  "@homeworkAccountPasswordWrong": {
+    "placeholders": {
+      "platformName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkCredentialSaveFailed": "凭据没保存成功，检查设备安全存储后重试",
+  "homeworkAccountVerifyUnavailable": "暂时没法验证{platformName}账号，检查网络后重试",
+  "@homeworkAccountVerifyUnavailable": {
+    "placeholders": {
+      "platformName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkDefaultAccountHint": "账号 / 手机号",
+  "homeworkCourseCountLabel": "{courseCount} 门课程",
+  "@homeworkCourseCountLabel": {
+    "placeholders": {
+      "courseCount": {
+        "type": "int"
+      }
+    }
+  },
+  "homeworkChaoxingName": "学习通",
+  "homeworkChaoxingLoginTitle": "登录学习通",
+  "homeworkChaoxingLoginHint": "扫码或输入账号密码登录，成功后自动返回。",
+  "homeworkChaoxingAccountHint": "手机号 / 学号",
+  "homeworkChaoxingPasswordGuide": "保存学习通账号密码到本机安全存储后，可以管理自动登录凭据。",
+  "homeworkItyxbName": "传智",
+  "homeworkItyxbLoginTitle": "登录传智",
+  "homeworkItyxbAccountHint": "传智账号",
+  "homeworkItyxbPasswordGuide": "验证并保存传智账号密码后，会话过期会自动重新登录。",
+  "homeworkItyxbVerifyUnavailable": "暂时没法验证传智账号，检查网络后重试。",
+  "homeworkItyxbCredentialSaveFailed": "传智账号已验证，但设备安全存储不可用，凭据没保存。",
+  "profileDefaultNickname": "湖应通用户",
+  "aiControlRefreshTimetableInitializing": "应用还在初始化或切换账号，暂时不能刷新课表",
+  "aiControlRefreshTimetableNeedLogin": "还没登录教务系统，不能刷新课表",
+  "aiControlRefreshTimetableStarted": "已开始刷新课表",
+  "aiControlNoHomeworkPlugin": "还没启用作业平台插件",
+  "aiControlHomeworkNeedLogin": "已启用的作业平台都没登录，先去作业页登录",
+  "aiControlRefreshHomeworkStarted": "已开始刷新 {count} 个作业平台",
+  "@aiControlRefreshHomeworkStarted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiControlInvalidThemeMode": "不支持这个主题模式：{value}（可选 light / dark / system）",
+  "@aiControlInvalidThemeMode": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "aiThemeModeLightLabel": "浅色模式",
+  "aiThemeModeDarkLabel": "深色模式",
+  "aiThemeModeSystemLabel": "跟随系统",
+  "aiControlThemeModeChanged": "已把应用主题切换为{label}",
+  "@aiControlThemeModeChanged": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "aiControlInvalidBoolean": "这个开关参数不对：{value}（应为 true 或 false）",
+  "@aiControlInvalidBoolean": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "aiControlPureBlackEnabled": "已开启纯黑深色背景（OLED）",
+  "aiControlPureBlackDisabled": "已关闭纯黑深色背景",
+  "aiControlInvalidTimetableView": "不支持这个课表视图：{value}（可选 weekGrid / weekTimeline / day）",
+  "@aiControlInvalidTimetableView": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "aiTimetableViewWeekGridLabel": "周网格视图",
+  "aiTimetableViewWeekTimelineLabel": "周时间线视图",
+  "aiTimetableViewDayLabel": "日视图",
+  "aiControlTimetableViewChanged": "已把课表默认视图切换为{label}",
+  "@aiControlTimetableViewChanged": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "aiControlCourseRemindersEnabled": "已开启上课提醒",
+  "aiControlCourseRemindersDisabled": "已关闭上课提醒",
+  "aiControlUnsupportedAction": "不支持这个控制动作：{action}",
+  "@aiControlUnsupportedAction": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "aiDeepLinkTimetableTitle": "打开课表",
+  "aiDeepLinkScheduleTitle": "打开日程",
+  "aiDeepLinkFeaturesTitle": "打开校园功能",
+  "aiDeepLinkHomeworkTitle": "打开作业待办",
+  "aiDeepLinkProfileTitle": "打开个人中心",
+  "aiDeepLinkGradesTitle": "查看成绩",
+  "aiDeepLinkExecutionPlanTitle": "查看培养方案",
+  "aiDeepLinkNoticesTitle": "查看校园通知",
+  "aiDeepLinkClassroomsTitle": "查空闲教室",
+  "aiDeepLinkAiSettingsTitle": "去设置 AI 接口",
+  "aiDeepLinkPluginsTitle": "去插件中心",
+  "aiDeepLinkSettingsTitle": "打开设置",
+  "aiDeepLinkAccountTitle": "打开账号管理",
+  "aiDeepLinkProfileDetailTitle": "查看个人资料",
+  "aiDeepLinkAppearanceTitle": "打开外观设置",
+  "aiDeepLinkRemindersTitle": "打开提醒设置",
+  "aiDeepLinkSyncTitle": "打开同步设置",
+  "aiDeepLinkAboutTitle": "关于湖应通",
+  "aiDeepLinkTimetableWeekSubtitle": "直达第 {week} 周课表",
+  "@aiDeepLinkTimetableWeekSubtitle": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "aiDeepLinkTimetableSubtitle": "看看本周课程安排",
+  "aiDeepLinkScheduleSubtitle": "查看或编辑本地待办",
+  "aiDeepLinkFeaturesSubtitle": "查看已安装的功能入口",
+  "aiDeepLinkHomeworkSubtitle": "查看各平台作业和截止时间",
+  "aiDeepLinkProfileSubtitle": "查看个人资料和账号设置",
+  "aiDeepLinkGradesSubtitle": "查看各学期成绩和绩点",
+  "aiDeepLinkExecutionPlanSubtitle": "查看培养方案学分要求",
+  "aiDeepLinkNoticesSubtitle": "查看通知公告详情",
+  "aiDeepLinkClassroomsSubtitle": "已预填查询条件；借教室还要在页内确认提交",
+  "aiDeepLinkAiSettingsSubtitle": "配置服务商、API Key 和模型",
+  "aiDeepLinkPluginsSubtitle": "管理教务和作业插件",
+  "exportHomeworkTxtTitle": "湖应通 · 当前待办作业清单",
+  "exportTxtExportedAt": "导出时间：{time}",
+  "@exportTxtExportedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "exportHomeworkTxtTotal": "待办总数：{count} 项",
+  "@exportHomeworkTxtTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportHomeworkTxtEmpty": "当前没有未完成作业。",
+  "exportHomeworkKindExam": "考试",
+  "exportHomeworkKindAssignment": "作业",
+  "exportHomeworkNoDeadline": "未标注截止时间",
+  "exportHomeworkCourseLine": "课程：{course}",
+  "@exportHomeworkCourseLine": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "exportHomeworkDeadlineLine": "截止：{deadline}",
+  "@exportHomeworkDeadlineLine": {
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
+  "exportIcsTeacherLine": "教师：{teacher}",
+  "@exportIcsTeacherLine": {
+    "placeholders": {
+      "teacher": {
+        "type": "String"
+      }
+    }
+  },
+  "exportIcsWeeksLine": "周次：{weeks}",
+  "@exportIcsWeeksLine": {
+    "placeholders": {
+      "weeks": {
+        "type": "String"
+      }
+    }
+  },
+  "exportIcsPeriodsLine": "节次：第{periods}节",
+  "@exportIcsPeriodsLine": {
+    "placeholders": {
+      "periods": {
+        "type": "String"
+      }
+    }
+  },
+  "exportIcsScheduleCategoryLine": "分类：{category}",
+  "@exportIcsScheduleCategoryLine": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "exportIcsScheduleCourseLine": "关联课程：{courseName}",
+  "@exportIcsScheduleCourseLine": {
+    "placeholders": {
+      "courseName": {
+        "type": "String"
+      }
+    }
+  },
+  "exportGradesCsvHeader": "课程名称,课程代码,学期,学分,成绩,修读属性,课程性质,考试性质",
+  "exportHomeworkSavedToast": "已导出 {count} 项作业到 {fileName}",
+  "@exportHomeworkSavedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "exportHomeworkCopiedToast": "已把 {count} 项作业 TXT 复制到剪贴板",
+  "@exportHomeworkCopiedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportTimetableTxtTitle": "湖应通 · 课表导出",
+  "exportTimetableTxtEmpty": "还没有同步课表数据。",
+  "exportTimetableWeekTitle": "第 {week} 周",
+  "@exportTimetableWeekTitle": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "exportWeekdayMonday": "周一",
+  "exportWeekdayTuesday": "周二",
+  "exportWeekdayWednesday": "周三",
+  "exportWeekdayThursday": "周四",
+  "exportWeekdayFriday": "周五",
+  "exportWeekdaySaturday": "周六",
+  "exportWeekdaySunday": "周日",
+  "exportTimetableNoCourse": "无课",
+  "exportTimetableNoPeriod": "未定节次",
+  "exportTimetableSinglePeriod": "第{period}节",
+  "@exportTimetableSinglePeriod": {
+    "placeholders": {
+      "period": {
+        "type": "int"
+      }
+    }
+  },
+  "exportTimetablePeriodRange": "第{first}-{last}节",
+  "@exportTimetablePeriodRange": {
+    "placeholders": {
+      "first": {
+        "type": "int"
+      },
+      "last": {
+        "type": "int"
+      }
+    }
+  },
+  "exportTimetableTxtSavedToast": "课表已导出为 {fileName}",
+  "@exportTimetableTxtSavedToast": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "exportTimetableTxtCopiedToast": "课表 TXT 已复制到剪贴板",
+  "exportTimetableIcsUnavailable": "当前课表缺少完整周历或作息时间，不能导出标准日历 (.ics)",
+  "exportTimetableIcsSavedToast": "课表日历已导出为 {fileName}",
+  "@exportTimetableIcsSavedToast": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "exportTimetableIcsCopiedToast": "课表 .ics 已复制到剪贴板",
+  "exportScheduleIcsEmptyToast": "现在没有可导出的已排期日程",
+  "exportScheduleIcsSavedToast": "已导出 {count} 项日程至 {fileName}",
+  "@exportScheduleIcsSavedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "exportScheduleIcsCopiedToast": "已把 {count} 项日程 .ics 复制到剪贴板",
+  "@exportScheduleIcsCopiedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "exportGradesCsvEmptyToast": "现在没有成绩记录可导出",
+  "exportGradesCsvSavedToast": "已导出 {count} 门课程成绩至 {fileName}",
+  "@exportGradesCsvSavedToast": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "exportGradesCsvCopiedToast": "已把成绩单 CSV 复制到剪贴板",
+  "exportQuickJumpSwitched": "已切换到{label}",
+  "@exportQuickJumpSwitched": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "exportQuickPluginTriggeredToast": "快捷插件「{label}」已触发",
+  "@exportQuickPluginTriggeredToast": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "exportQuickJumpNeedLogin": "先登录教务账号",
+  "exportLinkCopiedToast": "已复制扩展链接：{url}",
+  "@exportLinkCopiedToast": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginChangeContributionMissing": "插件或贡献不存在：{id}",
+  "@pluginChangeContributionMissing": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginChangeHomeworkOwnerExists": "作业平台已有所属插件",
+  "pluginChangeCategoryMismatch": "插件更新不能更改类别",
+  "pluginManagerStateChanged": "插件状态已变化，请重新确认",
+  "pluginManagerMissingHookTargets": "缺少 Hook 目标：{value}",
+  "@pluginManagerMissingHookTargets": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginManagerConfirmDisableRequired": "先确认需要停用的插件",
+  "pluginTypeHomeworkLabel": "作业源",
+  "pluginTypeHomeworkShortLabel": "作业",
+  "pluginTypeAcademicLabel": "校园教务",
+  "pluginTypeAcademicShortLabel": "教务",
+  "pluginTypeFeatureLabel": "功能增强",
+  "pluginTypeFeatureShortLabel": "功能",
+  "pluginMountHomeworkQuickLabel": "作业页快捷入口",
+  "pluginMountTimetableQuickLabel": "课表页快捷入口",
+  "pluginMountScheduleQuickLabel": "日程页快捷入口",
+  "pluginMountScheduleMenuLabel": "日程页菜单",
+  "pluginMountGradesQuickLabel": "成绩页快捷入口",
+  "pluginMountGlobalBubbleLabel": "全应用悬浮球",
+  "pluginMountManualOnlyLabel": "仅插件中心手动执行",
+  "extensionActionExportHomeworkTxtLabel": "导出待办作业文本",
+  "extensionActionExportTimetableTxtLabel": "导出本周课表文本",
+  "extensionActionExportTimetableIcsLabel": "导出课表日历 (.ics)",
+  "extensionActionExportScheduleIcsLabel": "导出日程表 (.ics)",
+  "extensionActionExportGradesCsvLabel": "导出成绩单 (.csv)",
+  "extensionActionQuickJumpLabel": "快捷跳转页",
+  "extensionActionOpenWebPageLabel": "打开内置网页",
+  "pluginPreferenceTypeTextLabel": "文本",
+  "pluginPreferenceTypeNumberLabel": "数字",
+  "pluginPreferenceTypeSelectLabel": "单选",
+  "pluginPreferenceTypeBooleanLabel": "开关",
+  "pluginPackageJsonMustBeObject": "设置候选项必须是 JSON 对象",
+  "pluginPackageLabelRequired": "设置候选项必须包含非空 label 与 value",
+  "pluginPackagePreferencesMustBeObject": "preferences 项必须是 JSON 对象",
+  "pluginPackagePreferencesInvalidFormat": "preferences.key 格式不对：{key}",
+  "@pluginPackagePreferencesInvalidFormat": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackagePreferencesLabelMissing": "preferences.{key} 缺少 label",
+  "@pluginPackagePreferencesLabelMissing": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackagePreferencesTextNumberInvalid": "preferences.{key} 的 type 不对（仅支持 text / number / select / boolean）",
+  "@pluginPackagePreferencesTextNumberInvalid": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackagePreferencesOptionsMustBeArray": "preferences.{key} 的 options 必须是数组",
+  "@pluginPackagePreferencesOptionsMustBeArray": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackagePreferencesSelectOptionsRequired": "preferences.{key} 类型为 select 时 options 不能为空",
+  "@pluginPackagePreferencesSelectOptionsRequired": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackagePreferencesBooleanDefaultValueMustBeBoolean": "preferences.{key} 类型为 boolean 时 defaultValue 必须是布尔值",
+  "@pluginPackagePreferencesBooleanDefaultValueMustBeBoolean": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackagePreferencesNumberDefaultValueMustBeNumber": "preferences.{key} 类型为 number 时 defaultValue 必须是数字",
+  "@pluginPackagePreferencesNumberDefaultValueMustBeNumber": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageExtensionMissing": "功能增强插件缺少 extension 配置块",
+  "pluginPackageExtensionMountInvalid": "扩展挂载点 extension.mount 不对",
+  "pluginPackageExtensionActionInvalid": "扩展动作类型 extension.action 不对",
+  "pluginPackageExtensionIdInvalidFormat": "扩展项 id 格式不对：{id}",
+  "@pluginPackageExtensionIdInvalidFormat": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageExtensionLabelMissing": "扩展项 {id} 缺少按钮文案 extension.label",
+  "@pluginPackageExtensionLabelMissing": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageExtensionFileNamePrefixInvalid": "扩展项 {id} 的 fileNamePrefix 仅允许字母、数字、下划线或短横线",
+  "@pluginPackageExtensionFileNamePrefixInvalid": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageExtensionQuickJumpSupportedJumpTargetsInvalid": "扩展项 {id} 的 quickJump 目标不对（支持：{value}）",
+  "@pluginPackageExtensionQuickJumpSupportedJumpTargetsInvalid": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageExtensionOpenWebPageWebUrlInvalidHttpsUrl": "扩展项 {id} 的 openWebPage.webUrl 必须是有效的 https:// 链接",
+  "@pluginPackageExtensionOpenWebPageWebUrlInvalidHttpsUrl": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageExtensionWebUrlInvalidHttpsUrl": "扩展项 {id} 的 webUrl 必须是有效的 https:// 链接",
+  "@pluginPackageExtensionWebUrlInvalidHttpsUrl": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageExtensionAllowedHostsInvalid": "扩展项 {id} 的 allowedHosts 包含不在白名单里的域名：{host}",
+  "@pluginPackageExtensionAllowedHostsInvalid": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageHookMustBeObject": "Hook 必须是对象",
+  "pluginPackageHookInvalidTarget": "Hook 目标不是开放入口",
+  "pluginPackageHookInvalid": "Hook 外观参数不对",
+  "pluginPackageHookClickActionInvalid": "Hook 点击动作不对",
+  "pluginPackageHookRequired": "Hook 至少需要一个接管通道",
+  "pluginPackageJsonContributesMustBeObject": "插件贡献块 contributes 必须是 JSON 对象",
+  "pluginPackageMessageUnknown": "插件声明了未知贡献域",
+  "pluginPackageFeatureSectionsContributesMustBeArray": "contributes.featureSections 必须是数组",
+  "pluginPackageFeatureSectionsContributesDuplicate": "contributes.featureSections 存在重复分组 id：{id}",
+  "@pluginPackageFeatureSectionsContributesDuplicate": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageIdDuplicate": "功能区节点 id 在插件内重复：{id}",
+  "@pluginPackageIdDuplicate": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageHomeworkProvidersContributesMustBeArray": "contributes.homeworkProviders 必须是数组",
+  "pluginPackageHomeworkProvidersContributesDuplicate": "contributes.homeworkProviders 存在重复作业源 id：{id}",
+  "@pluginPackageHomeworkProvidersContributesDuplicate": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageExtensionsContributesMustBeArray": "contributes.extensions 必须是数组",
+  "pluginPackageExtensionsContributesDuplicate": "contributes.extensions 存在重复扩展 id：{id}",
+  "@pluginPackageExtensionsContributesDuplicate": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageHookHooksMustBeArray": "hooks 必须是数组",
+  "pluginPackageHookDuplicate": "Hook 目标重复",
+  "pluginPackageHookParameterTypeInvalid": "Hook 参数类型不对",
+  "pluginPackageContributesRequired": "插件 contributes 至少需要一个有效贡献",
+  "pluginPackagePluginJsonJSONEmpty": "插件 JSON 内容为空",
+  "pluginPackagePluginJsonJSONTooLarge": "插件 JSON 体积过大（上限 2 MB）",
+  "pluginPackageJsonInvalidFormat": "JSON 语法格式不对，检查括号与引号",
+  "pluginPackagePluginJsonJSONMustBeObject": "插件 JSON 根节点必须是对象",
+  "pluginPackageMessageInvalid": "插件字段类型不对",
+  "pluginPackageSchemaVersionHatuPluginSchemaVersionUnsupported": "不支持的 schemaVersion：{schemaVersion}（仅支持 schemaVersion: {supportedSchemaVersion}）",
+  "@pluginPackageSchemaVersionHatuPluginSchemaVersionUnsupported": {
+    "placeholders": {
+      "schemaVersion": {
+        "type": "String"
+      },
+      "supportedSchemaVersion": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageIdInvalid": "插件 id 仅允许 2~64 位字母、数字、点、短横线或下划线：{id}",
+  "@pluginPackageIdInvalid": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageIdConflict": "插件 id 与系统保留标识冲突：{id}",
+  "@pluginPackageIdConflict": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageNameInvalidLength": "插件名称 name 长度须在 1~48 字符之间",
+  "pluginPackageAuthorInvalidLength": "插件作者 author 长度须在 1~48 字符之间",
+  "pluginPackageVersionInvalidFormat": "插件版本 version 须符合语义化版本格式（如 1.0.0）：{version}",
+  "@pluginPackageVersionInvalidFormat": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageDescriptionInvalidLength": "插件说明 description 长度须在 1~240 字符之间",
+  "pluginPackageCategoryInvalid": "category 必须是 academic、homework 或 feature",
+  "pluginPackageSourceUrlInvalidHttpsUrl": "sourceUrl 必须是有效的 https:// 链接：{sourceUrl}",
+  "@pluginPackageSourceUrlInvalidHttpsUrl": {
+    "placeholders": {
+      "sourceUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageSha256InvalidFormat": "sha256 校验值格式不对（必须为 64 位十六进制字符串）",
+  "pluginPackagePermissionsMustBeStringArray": "permissions 必须是字符串数组",
+  "pluginPackageAllowedHostsMustBeStringArray": "allowedHosts 必须是域名字符串数组",
+  "pluginPackageAllowedHostsInvalid": "allowedHosts 包含不在白名单里的域名：{host}",
+  "@pluginPackageAllowedHostsInvalid": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackagePreferencesMustBeArray": "preferences 必须是数组",
+  "pluginPackagePreferencesDuplicate": "preferences 中存在重复 key：{key}",
+  "@pluginPackagePreferencesDuplicate": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginPackageContributesMissing": "插件缺少 contributes 字段",
+  "pluginPackageCategoryMismatch": "贡献域与 category 不符",
+  "pluginRepoEntryMustBeObject": "仓库索引插件条目必须是 JSON 对象",
+  "pluginRepoCommunityAuthorFallback": "社区作者",
+  "pluginRepoEntryMissingRequiredFields": "仓库索引条目缺少 id / name / version / downloadUrl",
+  "pluginRepoDownloadUrlInvalidHttps": "插件 {id} 下载地址必须是有效的 https:// 链接：{downloadUrl}",
+  "@pluginRepoDownloadUrlInvalidHttps": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "downloadUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginRepoResolvedDownloadUrlInvalidHttps": "插件 {id} 解析后下载地址不是有效的 https:// 链接：{resolvedUrl}",
+  "@pluginRepoResolvedDownloadUrlInvalidHttps": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "resolvedUrl": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginRepoEntrySha256Invalid": "插件 {id} 的 sha256 格式不对",
+  "@pluginRepoEntrySha256Invalid": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginRepoIndexMustBeObject": "仓库索引根节点必须是 JSON 对象",
+  "pluginRepoIndexMissingPlugins": "仓库索引缺少 plugins 数组",
+  "pluginRepoDefaultName": "第三方插件仓库",
+  "pluginRepoPackageUrlInvalidHttps": "插件包链接必须是有效的 https:// 链接",
+  "pluginRepoExpectedSha256Invalid": "期望的 sha256 格式不对（必须为 64 位十六进制）",
+  "pluginRepoPackageSha256Mismatch": "插件包 SHA-256 校验未通过：实际值为 {actualSha}",
+  "@pluginRepoPackageSha256Mismatch": {
+    "placeholders": {
+      "actualSha": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginRepoPackageInvalid": "插件包格式不对",
+  "pluginRepoEmbeddedSha256Mismatch": "插件包内声明的 sha256 与实际文件摘要不一致：{actualSha}",
+  "@pluginRepoEmbeddedSha256Mismatch": {
+    "placeholders": {
+      "actualSha": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginRepoIndexUrlInvalidHttps": "仓库索引链接必须是有效的 https:// 链接",
+  "pluginRepoIndexJsonInvalid": "仓库索引 JSON 解析失败",
+  "pluginRepoIndexInvalid": "仓库索引内容不对",
+  "pluginRepoNetworkFailed": "网络请求失败：{error}",
+  "@pluginRepoNetworkFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginRepoRedirectRejected": "出于安全策略限制，拒绝自动跟随重定向（HTTP {code}）",
+  "@pluginRepoRedirectRejected": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginRepoHttpError": "远程服务器返回 HTTP {code}",
+  "@pluginRepoHttpError": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginRepoEmptyResponse": "远程响应内容为空",
+  "pluginRepoDownloadTooLarge": "下载内容体积超过 2 MB 安全限制",
+  "pluginSelfTestSchemaLabel": "Schema 与元数据校验",
+  "pluginSelfTestSchemaPassDetail": "v{schemaVersion} 规范通过，声明域名 {count} 个",
+  "@pluginSelfTestSchemaPassDetail": {
+    "placeholders": {
+      "schemaVersion": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginSelfTestSchemaRoundTripFailed": "Schema 往返校验失败",
+  "pluginSelfTestTimetableMissingJsParser": "aischedule_js 驱动缺少 jsParser / jsScript 解析脚本",
+  "pluginSelfTestTimetableMissingStaticData": "static 课表驱动缺少 staticData 数据载荷",
+  "pluginSelfTestTimetableProviderLabel": "课表提供者 ({value})",
+  "@pluginSelfTestTimetableProviderLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSelfTestTimetableRealtimeReady": "完整实时合规：具备周历基准与节次作息时间表",
+  "pluginSelfTestTimetableStaticOnly": "仅静态课表可用：{value}",
+  "@pluginSelfTestTimetableStaticOnly": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSelfTestWebNodeInvalidUrl": "内置网页节点 {id} 缺少合法 https:// url",
+  "@pluginSelfTestWebNodeInvalidUrl": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSelfTestExternalNodeMissingUrl": "外跳节点 {id} 缺少 deepLinkUrl 或 fallbackUrl",
+  "@pluginSelfTestExternalNodeMissingUrl": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSelfTestFeatureNodesLabel": "功能区节点 ({value} 项)",
+  "@pluginSelfTestFeatureNodesLabel": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginSelfTestDuplicateFeatureNode": "存在跨分组重复节点 id：{duplicateNode}",
+  "@pluginSelfTestDuplicateFeatureNode": {
+    "placeholders": {
+      "duplicateNode": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSelfTestFeatureNodesPassDetail": "共 {count} 个分组、{value} 个节点，模板配置完整",
+  "@pluginSelfTestFeatureNodesPassDetail": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginSelfTestDuplicateHomeworkProvider": "存在重复作业源 id：{id}",
+  "@pluginSelfTestDuplicateHomeworkProvider": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSelfTestDeclarativeMissingCoursesEndpoint": "声明式作业源 {id} 缺少合法 coursesEndpoint",
+  "@pluginSelfTestDeclarativeMissingCoursesEndpoint": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSelfTestJsMissingScript": "JS 作业源 {id} 缺少 jsScript 脚本",
+  "@pluginSelfTestJsMissingScript": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSelfTestHomeworkProvidersLabel": "作业供应商 ({count} 项)",
+  "@pluginSelfTestHomeworkProvidersLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginSelfTestHomeworkConfigPass": "提取字段映射与认证入口配置通过校验",
+  "pluginSelfTestHttpsProbeLabel": "HTTPS 端点可达性探测",
+  "pluginSelfTestHttpsProbeNoEndpoint": "当前插件未配置远程 HTTPS 端点",
+  "pluginSelfTestHttpsProbeSkipped": "已按配置跳过联网探测",
+  "pluginSelfTestProbeRedirectSameSite": "{target} 返回重定向 HTTP {code}（站内跳转）",
+  "@pluginSelfTestProbeRedirectSameSite": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginSelfTestProbeRedirectOutsideAllowlist": "{target} 重定向至白名单外域名 {host}（HTTP {code}）",
+  "@pluginSelfTestProbeRedirectOutsideAllowlist": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "host": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginSelfTestProbeHttpError": "{target} 响应 HTTP {code}",
+  "@pluginSelfTestProbeHttpError": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginSelfTestProbeServerError": "{target} 服务端返回 HTTP {code}",
+  "@pluginSelfTestProbeServerError": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginSelfTestProbeOffline": "当前环境离线或暂时不能直连 {target}（已按离线环境跳过）",
+  "@pluginSelfTestProbeOffline": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginSelfTestProbeNetworkError": "{target} TLS 或网络请求异常：{error}",
+  "@pluginSelfTestProbeNetworkError": {
+    "placeholders": {
+      "target": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "featureTemplateQueryListLabel": "列表查询",
+  "featureTemplateFilterActionLabel": "筛选与申请",
+  "featureTemplateWebviewLabel": "内置网页",
+  "featureTemplateGuidePageLabel": "指南介绍",
+  "featureTemplateExternalLinkLabel": "外部应用跳转",
+  "pluginFeatureSpecNextPathInvalidHttpsUrl": "{url} 必须是有效的 https:// 链接",
+  "@pluginFeatureSpecNextPathInvalidHttpsUrl": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginFeatureSpecNextPathUnsupportedScheme": "{url} 仅支持 https://、dingtalk://、intent:// 或 weixin:// 协议",
+  "@pluginFeatureSpecNextPathUnsupportedScheme": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginFeatureSpecFeatureNodeJSONMustBeObject": "功能节点必须是 JSON 对象",
+  "pluginFeatureSpecFeatureNodeIdMissing": "功能节点缺少 id",
+  "pluginFeatureSpecFeatureNodeTitleMissing": "功能节点 {id} 缺少 title",
+  "@pluginFeatureSpecFeatureNodeTitleMissing": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginFeatureSpecOpenHookInvalid": "开放节点需要稳定标识和布尔 openHook",
+  "pluginFeatureSpecFeatureNodeTemplateQueryListInvalid": "功能节点 {id} 的 template 不对（支持 queryList / filterAction / webview / guidePage / externalLink）",
+  "@pluginFeatureSpecFeatureNodeTemplateQueryListInvalid": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginFeatureSpecFeatureNodeConfigMustBeObject": "功能节点 {id} 的 config 必须是 JSON 对象",
+  "@pluginFeatureSpecFeatureNodeConfigMustBeObject": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginFeatureSpecNodeUrlInvalidWrapper": "功能节点 {id} 的 {urlError}",
+  "@pluginFeatureSpecNodeUrlInvalidWrapper": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      },
+      "urlError": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginFeatureSpecFeatureSectionJSONMustBeObject": "功能分组必须是 JSON 对象",
+  "pluginFeatureSpecFeatureSectionIdMissing": "功能分组缺少 id",
+  "pluginFeatureSpecFeatureSectionTitleMissing": "功能分组 {id} 缺少 title",
+  "@pluginFeatureSpecFeatureSectionTitleMissing": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginFeatureSpecFeatureSectionNodesMissing": "功能分组 {id} 缺少 nodes 数组",
+  "@pluginFeatureSpecFeatureSectionNodesMissing": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginFeatureSpecFeatureSectionParsedNodeDuplicate": "功能分组 {sectionId} 中存在重复节点 id：{nodeId}",
+  "@pluginFeatureSpecFeatureSectionParsedNodeDuplicate": {
+    "placeholders": {
+      "sectionId": {
+        "type": "String"
+      },
+      "nodeId": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginFeatureSpecFeatureSectionNodesRequired": "功能分组 {id} 的 nodes 不能为空",
+  "@pluginFeatureSpecFeatureSectionNodesRequired": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkDriverChaoxingLabel": "超星学习通",
+  "homeworkDriverItyxbLabel": "传智教育",
+  "homeworkDriverDeclarativeLabel": "声明式 HTTP",
+  "homeworkDriverJsLabel": "JS 脚本沙箱",
+  "homeworkDefaultLoginHint": "登录后点击「登录完成」即可同步作业。",
+  "pluginHomeworkSpecHomeworkProviderMissing": "作业供应商插件缺少配置块",
+  "pluginHomeworkSpecHomeworkProviderDriverChaoxingInvalid": "作业供应商 driver 不对（仅支持 chaoxing / ityxb / declarative / js）",
+  "pluginHomeworkSpecBuiltInDriverIdMismatch": "内置作业驱动的平台标识必须是 {defaultId}",
+  "@pluginHomeworkSpecBuiltInDriverIdMismatch": {
+    "placeholders": {
+      "defaultId": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginHomeworkSpecHomeworkProviderIdMissing": "作业供应商插件缺少 id",
+  "pluginHomeworkSpecHomeworkProviderIdInvalid": "作业供应商 id 不对：{id}",
+  "@pluginHomeworkSpecHomeworkProviderIdInvalid": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginHomeworkSpecHomeworkProviderIdConflict": "作业供应商 id 与系统保留标识冲突：{id}",
+  "@pluginHomeworkSpecHomeworkProviderIdConflict": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginHomeworkSpecReservedIdDriverMismatch": "保留作业供应商 id \"{id}\" 仅允许对应内置驱动使用",
+  "@pluginHomeworkSpecReservedIdDriverMismatch": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginHomeworkSpecHomeworkProviderIsEmptyMissing": "作业供应商 {value} 缺少有效名称（1–48 字）",
+  "@pluginHomeworkSpecHomeworkProviderIsEmptyMissing": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginHomeworkSpecHomeworkProviderLoginUrlInvalidHttpsUrl": "作业供应商插件 loginUrl 必须是有效的 https:// 链接",
+  "pluginHomeworkSpecHomeworkProviderCoursesEndpointInvalidHttpsUrl": "作业供应商插件 coursesEndpoint 必须是有效的 https:// 链接",
+  "pluginHomeworkSpecHomeworkProviderCourseTasksEndpointInvalidHttpsUrl": "作业供应商插件 courseTasksEndpoint 必须是有效的 https:// 链接",
+  "pluginHomeworkSpecHttpMethodUnsupported": "作业供应商插件 httpMethod 仅支持 GET 或 POST",
+  "pluginHomeworkSpecTasksHttpMethodUnsupported": "作业供应商插件 tasksHttpMethod 仅支持 GET 或 POST",
+  "pluginHomeworkSpecHomeworkProviderJsJsScriptRequired": "js 驱动的作业供应商插件必须提供 jsScript",
+  "homeworkDeclarativeLoginTitle": "登录{platformName}",
+  "@homeworkDeclarativeLoginTitle": {
+    "placeholders": {
+      "platformName": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkUnnamedCourse": "未命名课程",
+  "homeworkUnnamedTask": "未命名任务",
+  "homeworkJsLoginTitle": "登录{platformName}",
+  "@homeworkJsLoginTitle": {
+    "placeholders": {
+      "platformName": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecPeriodTimeJSONMustBeObject": "节次时刻项必须是 JSON 对象",
+  "pluginTimetableSpecPeriodTimePeriodInvalidRange": "节次编号 period 必须是 >= 1 的整数",
+  "pluginTimetableSpecPeriodInvalidTimeFormat": "第 {period} 节起止时间格式必须是 HH:mm（当前：{startTime}–{endTime}）",
+  "@pluginTimetableSpecPeriodInvalidTimeFormat": {
+    "placeholders": {
+      "period": {
+        "type": "int"
+      },
+      "startTime": {
+        "type": "String"
+      },
+      "endTime": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecPeriodInvalidTimeRange": "第 {period} 节开始时间 {startTime} 必须早于结束时间 {endTime}",
+  "@pluginTimetableSpecPeriodInvalidTimeRange": {
+    "placeholders": {
+      "period": {
+        "type": "int"
+      },
+      "startTime": {
+        "type": "String"
+      },
+      "endTime": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecCourseJSONMustBeObject": "课程项必须是 JSON 对象",
+  "pluginTimetableSpecJsonMustBeObject": "课表载荷必须是 JSON 对象",
+  "pluginTimetableSpecExplicitWeekDatesMustBeMap": "explicitWeekDates 必须是周次映射对象",
+  "pluginTimetableSpecExplicitWeekDatesInvalid": "explicitWeekDates 存在不符合要求周次或日期数组",
+  "pluginTimetableSpecExplicitWeekDatesDateMustBeString": "explicitWeekDates 日期必须是字符串",
+  "pluginTimetableSpecExplicitWeekDatesInvalidDateFormat": "explicitWeekDates 包含不符合要求日期格式：{value}",
+  "@pluginTimetableSpecExplicitWeekDatesInvalidDateFormat": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecSectionTimesMustBeArray": "sectionTimes 必须是数组",
+  "pluginTimetableSpecCoursesMustBeArray": "courses 必须是数组",
+  "pluginTimetableSpecSemesterIdMissing": "缺少学期标识 semesterId",
+  "pluginTimetableSpecPayloadMaxWeekInvalidRange": "maxWeek 必须在 1..60 之间（当前：{maxWeek}）",
+  "@pluginTimetableSpecPayloadMaxWeekInvalidRange": {
+    "placeholders": {
+      "maxWeek": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginTimetableCoursesEmpty": "课程列表为空",
+  "pluginTimetableSpecSemesterStartMondayMustBeMonday": "semesterStartMonday ({semesterStartMonday}) 必须是周一",
+  "@pluginTimetableSpecSemesterStartMondayMustBeMonday": {
+    "placeholders": {
+      "semesterStartMonday": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecSemesterStartMondayYYYYDDInvalidFormat": "semesterStartMonday 格式不对（应为 YYYY-MM-DD）：{semesterStartMonday}",
+  "@pluginTimetableSpecSemesterStartMondayYYYYDDInvalidFormat": {
+    "placeholders": {
+      "semesterStartMonday": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecExplicitWeekDatesWeekOutOfRange": "explicitWeekDates 包含超出 1..{maxWeek} 的周次：{week}",
+  "@pluginTimetableSpecExplicitWeekDatesWeekOutOfRange": {
+    "placeholders": {
+      "maxWeek": {
+        "type": "int"
+      },
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginTimetableSpecExplicitWeekDatesWeekMustBeMonday": "第 {week} 周 explicitWeekDates 必须是周一至周日连续 7 天",
+  "@pluginTimetableSpecExplicitWeekDatesWeekMustBeMonday": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginTimetableSpecSectionTimesPeriodInvalid": "sectionTimes 存在不符合要求节次或起止时间（period={period}, {startTime}-{endTime}）",
+  "@pluginTimetableSpecSectionTimesPeriodInvalid": {
+    "placeholders": {
+      "period": {
+        "type": "int"
+      },
+      "startTime": {
+        "type": "String"
+      },
+      "endTime": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecSectionTimesPeriodDuplicate": "sectionTimes 第 {period} 节存在重复且冲突的时刻定义",
+  "@pluginTimetableSpecSectionTimesPeriodDuplicate": {
+    "placeholders": {
+      "period": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginTimetableSpecCourseIMissing": "第 {value} 门课程缺少课程名称 name",
+  "@pluginTimetableSpecCourseIMissing": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginTimetableSpecCourseDayOfWeekInvalid": "课程「{name}」dayOfWeek={value} 不符合要求（必须为 1..7）",
+  "@pluginTimetableSpecCourseDayOfWeekInvalid": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "pluginTimetableSpecCoursePeriodsRequired": "课程「{name}」periods 不能为空且必须全部为正整数",
+  "@pluginTimetableSpecCoursePeriodsRequired": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecCourseStartTimeInvalidFormat": "课程「{name}」startTime 格式不对（必须为 HH:mm）：{startTime}",
+  "@pluginTimetableSpecCourseStartTimeInvalidFormat": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "startTime": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecCourseEndTimeInvalidFormat": "课程「{name}」endTime 格式不对（必须为 HH:mm）：{endTime}",
+  "@pluginTimetableSpecCourseEndTimeInvalidFormat": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "endTime": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecCourseInvalidTimeRange": "课程「{name}」开始时间 {startTime} 必须早于结束时间 {endTime}",
+  "@pluginTimetableSpecCourseInvalidTimeRange": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "startTime": {
+        "type": "String"
+      },
+      "endTime": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecSemesterStartMondayMissing": "缺少开学周一日期（semesterStartMonday）或完整周历日期",
+  "pluginTimetableSpecSortedMissingMissing": "第 {value} 节缺少作息起止时间",
+  "@pluginTimetableSpecSortedMissingMissing": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecSectionTimesMissing": "缺少节次作息时刻表（sectionTimes）",
+  "pluginTimetableSpecMaxWeekInvalidRange": "maxWeek 必须在 1..60 之间",
+  "pluginTimetableSpecSemesterStartMondayInvalidFormat": "semesterStartMonday 格式不对：{semesterStartMonday}",
+  "@pluginTimetableSpecSemesterStartMondayInvalidFormat": {
+    "placeholders": {
+      "semesterStartMonday": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecStaticSemesterStartMondayMissing": "未配置开学周一日期（semesterStartMonday）或内置周历源",
+  "pluginTimetableSpecSectionTimeRangeInvalid": "sectionTimes 第 {period} 节起止时刻不符合要求：{startTime}-{endTime}",
+  "@pluginTimetableSpecSectionTimeRangeInvalid": {
+    "placeholders": {
+      "period": {
+        "type": "int"
+      },
+      "startTime": {
+        "type": "String"
+      },
+      "endTime": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecStaticSectionTimesMissing": "未配置节次作息时刻表（sectionTimes）",
+  "pluginTimetableWeekListCompact": "{value}周",
+  "@pluginTimetableWeekListCompact": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableNoticeBellDefaultName": "通知公告",
+  "pluginTimetableSpecNoticeBellMustBeObject": "noticeBell 必须是 JSON 对象",
+  "pluginTimetableSpecNoticeBellDriverQiangzhiNoticeInvalid": "noticeBell.driver 不对（仅支持 qiangzhi_notice / declarative）",
+  "pluginTimetableSpecNoticeBellEndpointApiBaseUrlInvalidHttpsUrl": "noticeBell.endpoint 必须是有效的 https:// 链接（或配合 apiBaseUrl 的绝对路径）",
+  "pluginTimetableSpecJsonContributesTimetableMustBeObject": "课表配置 contributes.timetable 必须是 JSON 对象",
+  "pluginTimetableSpecTimetableDriverQiangzhiAppInvalid": "timetable.driver 不对（支持 qiangzhi_app / zfsoft_new / shuwei / aischedule_js / declarative / static）",
+  "pluginTimetableSpecTimetableSchoolNameMissing": "timetable 缺少 schoolName（院校名称）",
+  "pluginTimetableSpecTimetableWebLoginUrlInvalidHttpsUrl": "timetable.webLoginUrl 必须是有效的 https:// 链接",
+  "pluginTimetableSpecTimetableApiBaseUrlInvalidHttpsUrl": "timetable.apiBaseUrl 必须是有效的 https:// 链接",
+  "pluginTimetableSpecTimetableEndpointInvalidHttpsUrl": "timetable.endpoint 必须是有效的 https:// 链接",
+  "pluginTimetableSpecTimetableAllowedHostsInvalid": "timetable.allowedHosts 包含不在白名单里的域名：{host}",
+  "@pluginTimetableSpecTimetableAllowedHostsInvalid": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecSemesterStartMondayTimetableMustBeMonday": "timetable.semesterStartMonday ({value}) 必须是周一",
+  "@pluginTimetableSpecSemesterStartMondayTimetableMustBeMonday": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecSemesterStartMondayTimetableYYYYInvalidFormat": "timetable.semesterStartMonday 格式不对（必须为 YYYY-MM-DD）：{value}",
+  "@pluginTimetableSpecSemesterStartMondayTimetableYYYYInvalidFormat": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "pluginTimetableSpecTimetableMaxWeekInvalidRange": "timetable.maxWeek 必须在 1..60 之间",
+  "pluginTimetableSpecSectionTimesTimetableMustBeArray": "timetable.sectionTimes 必须是数组",
+  "pluginTimetableSpecTimetableStaticDataErrorsInvalid": "timetable.staticData 校验失败：{value}",
+  "@pluginTimetableSpecTimetableStaticDataErrorsInvalid": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSharedImportTitle": "系统分享内容",
+  "aiSharedImportTextTitle": "文字内容",
+  "aiSharedImportFilesTitle": "文件列表",
+  "aiSharedImportPreparing": "正在解析文件，完成后即可发送",
+  "aiSharedImportSendHint": "确认内容与文件后，点击发送按钮",
+  "aiSharedImportReady": "已就绪",
+  "aiSharedImportImporting": "解析中…",
+  "aiSharedImportFailed": "无法导入",
+  "aiSharedImportCopyFailed": "{count} 个文件接收失败",
+  "@aiSharedImportCopyFailed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiSharedImportTooLarge": "{count} 个文件超过大小限制",
+  "@aiSharedImportTooLarge": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiSharedImportExcess": "超出单次最多 {limit} 个文件的限制，已忽略 {count} 个",
+  "@aiSharedImportExcess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "homeworkHiddenTaskToast": "已隐藏此作业，可在「已隐藏作业」中恢复",
+  "homeworkHiddenCourseToast": "已隐藏该课程作业，可在「已隐藏作业」中恢复",
+  "homeworkHideTaskAction": "隐藏此作业",
+  "homeworkHideCourseAction": "隐藏该课程作业",
+  "homeworkHiddenManageAction": "已隐藏作业",
+  "homeworkHiddenRestoredToast": "已恢复显示",
+  "homeworkHiddenActionFailed": "操作失败，请重试",
+  "homeworkHiddenManageTitle": "已隐藏作业",
+  "homeworkHiddenEmpty": "没有已隐藏的作业",
+  "homeworkHiddenCourseMetaTemplate": "整门课程 · {platform} · {course}",
+  "@homeworkHiddenCourseMetaTemplate": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkHiddenTaskMetaTemplate": "单个作业 · {platform} · {course}",
+  "@homeworkHiddenTaskMetaTemplate": {
+    "placeholders": {
+      "platform": {
+        "type": "String"
+      },
+      "course": {
+        "type": "String"
+      }
+    }
+  },
+  "homeworkHiddenBadge": "已隐藏",
+  "homeworkHiddenRestoreAction": "恢复显示",
+  "accountPluginDataSyncTitle": "{name}作业同步",
+  "@accountPluginDataSyncTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPluginSyncCoursesTemplate": "{count} 门课程",
+  "@accountPluginSyncCoursesTemplate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountPluginSyncFailed": "同步失败，可重试",
+  "accountPluginSyncUpdateFailedTemplate": "{name}作业同步失败，请重试",
+  "@accountPluginSyncUpdateFailedTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "accountPluginSyncUpdatedTemplate": "{name}作业已同步",
+  "@accountPluginSyncUpdatedTemplate": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsAppearanceColorPreview": "当前颜色预览",
+  "settingsSchoolSyncTitle": "教务数据同步",
+  "settingsSyncFrequencySaveFailed": "更新频率保存失败，请重试",
+  "settingsSyncFrequencyTitle": "课表自动更新频率",
+  "settingsSyncFrequencyUpdatedTemplate": "课表自动更新已设为：{label}",
+  "@settingsSyncFrequencyUpdatedTemplate": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsSyncIntervalEveryOpen": "每次打开应用",
+  "settingsSyncIntervalEveryOpenSubtitle": "进入前台时自动检查更新",
+  "settingsSyncIntervalHoursSubtitleTemplate": "距离上次同步超过 {hours} 小时后自动更新",
+  "@settingsSyncIntervalHoursSubtitleTemplate": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSyncIntervalHoursTemplate": "每 {hours} 小时",
+  "@settingsSyncIntervalHoursTemplate": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsSyncIntervalManualSubtitle": "不自动同步，仅在你点击同步按钮时更新",
+  "settingsSyncIntervalThreeHoursSubtitle": "平衡课表时效与电量的推荐间隔",
+  "reminderDisplaySectionTitle": "提醒展示",
+  "settingsAboutThirdPartyNote": "以下为本应用使用的主要第三方组件与许可范围；完整清单随安装包由系统许可登记表提供。",
+  "@settingsAboutThirdPartyNote": {
+    "description": "第三方声明 Sheet 顶部说明块"
+  }
+}

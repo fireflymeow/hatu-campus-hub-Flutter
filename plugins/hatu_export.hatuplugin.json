@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "id": "com.hatu.feature.hatu_export",
+  "name": "湖应课表与成绩导出",
+  "author": "湖应通官方",
+  "version": "1.0.0",
+  "description": "把课表导成日历文件（ICS），把成绩导成表格文件（CSV）。",
+  "category": "feature",
+  "permissions": [
+    "storage:export"
+  ],
+  "preferences": [
+    {
+      "key": "exportPrefix",
+      "label": "课表导出文件名开头",
+      "type": "text",
+      "description": "导出课表日历文件时，文件名用它开头。",
+      "defaultValue": "hatu_timetable"
+    }
+  ],
+  "contributes": {
+    "extensions": [
+      {
+        "id": "hatu.ext.timetable_ics",
+        "mount": "timetableAction",
+        "action": "exportTimetableIcs",
+        "label": "导出课表 ICS",
+        "iconName": "calendar",
+        "fileNamePrefix": "hatu_timetable"
+      },
+      {
+        "id": "hatu.ext.grades_csv",
+        "mount": "gradesAction",
+        "action": "exportGradesCsv",
+        "label": "导出成绩 CSV",
+        "iconName": "export",
+        "fileNamePrefix": "hatu_grades"
+      }
+    ]
+  }
+}

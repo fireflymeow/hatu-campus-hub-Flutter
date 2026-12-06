@@ -1,0 +1,16 @@
+<resources>
+    <string name="share_ai_parse_label">湖应通 AI 解析</string>
+    <string name="reminder_course_channel">课程提醒</string>
+    <string name="reminder_course_channel_description">上课前提醒你；声音、振动和横幅都能在系统设置里改</string>
+    <string name="reminder_schedule_channel">日程提醒</string>
+    <string name="reminder_schedule_channel_description">日程开始前提醒你；声音、振动和横幅都能在系统设置里改</string>
+    <string name="reminder_course_conflict">%1$d 门课同时上课</string>
+    <string name="reminder_course_conflict_short">%1$d 门课同时上</string>
+    <string name="reminder_today">今天</string>
+    <string name="reminder_unknown_room">地点待确认</string>
+    <string name="reminder_stop">停止本次提醒</string>
+    <string name="reminder_hidden_title">即将上课</string>
+    <string name="reminder_hidden_body">课程详情已隐藏</string>
+    <string name="reminder_schedule_hidden_title">日程提醒</string>
+    <string name="reminder_schedule_hidden_body">有一项日程快到期了</string>
+</resources>

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 2,
+  "id": "com.hatu.homework.ityxb",
+  "name": "传智作业",
+  "author": "湖应通官方",
+  "version": "1.0.0",
+  "description": "把传智课程和待办作业带进来；存好账号密码后，登录过期能自动续上，也可以只刷新一门课。",
+  "category": "homework",
+  "permissions": [
+    "network:*.ityxb.com",
+    "network:*.boxuegu.com",
+    "network:*.itcast.cn",
+    "webview:login",
+    "homework:read_write"
+  ],
+  "allowedHosts": [
+    "stu.ityxb.com",
+    "ityxb.com",
+    "boxuegu.com",
+    "itcast.cn"
+  ],
+  "contributes": {
+    "homeworkProviders": [
+      {
+        "id": "ityxb",
+        "name": "传智",
+        "shortName": "传智",
+        "driver": "ityxb",
+        "loginUrl": "https://stu.ityxb.com/Classroom/course/learning",
+        "loginTitle": "登录传智",
+        "loginHint": "扫码或输入账号密码，登录后点「登录完成」。",
+        "trustedHttpHosts": [
+          "ityxb.com",
+          "boxuegu.com",
+          "itcast.cn"
+        ],
+        "sessionCookies": [
+          "ityxb_sss"
+        ],
+        "capabilities": [
+          "courseList",
+          "courseCover",
+          "singleCourseRefresh",
+          "autoRelogin",
+          "saveCredentials",
+          "webviewDetail"
+        ],
+        "defaultViewMode": "todo"
+      }
+    ]
+  }
+}

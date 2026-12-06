@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "id": "com.hatu.example.export_homework_txt",
+  "name": "作业导出 TXT",
+  "author": "湖应通社区示例",
+  "version": "1.0.0",
+  "description": "在作业页加一个「导出 TXT」按钮，把当前待办作业导成文本；不能保存时会复制到剪贴板。",
+  "category": "feature",
+  "permissions": [
+    "homework:read",
+    "storage:export",
+    "clipboard:write"
+  ],
+  "contributes": {
+    "extensions": [
+      {
+        "id": "com.hatu.example.export_homework_txt.action",
+        "mount": "homeworkAction",
+        "action": "exportHomeworkTxt",
+        "label": "导出 TXT",
+        "iconName": "download",
+        "fileNamePrefix": "hatu_homework"
+      }
+    ]
+  }
+}

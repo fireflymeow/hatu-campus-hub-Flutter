@@ -1,0 +1,232 @@
+{
+  "schemaVersion": 2,
+  "id": "edu.hatu.campus.suite",
+  "name": "湖应教务",
+  "author": "湖应通官方",
+  "version": "1.1.0",
+  "description": "湖应的课表、成绩、空闲教室、图书馆和钉钉校园服务都在这；装好后每项都能单独开关。",
+  "category": "academic",
+  "permissions": [
+    "network:*.hatu.edu.cn",
+    "timetable:read_write",
+    "feature:mount",
+    "network:mfindhatu.libsp.cn",
+    "webview:login",
+    "network:zhxg.hatu.edu.cn",
+    "navigation:jump"
+  ],
+  "allowedHosts": [
+    "hatu.edu.cn",
+    "mjwxt.hatu.edu.cn",
+    "mfindhatu.libsp.cn",
+    "zhxg.hatu.edu.cn"
+  ],
+  "preferences": [
+    {
+      "key": "showBorrowBadge",
+      "label": "教室借用待确认提醒",
+      "type": "boolean",
+      "description": "有教室借用申请还没确认时，在功能页顶部显示。",
+      "defaultValue": true
+    }
+  ],
+  "contributes": {
+    "timetable": {
+      "driver": "qiangzhi_app",
+      "schoolName": "湖南应用技术学院",
+      "webLoginUrl": "https://mjwxt.hatu.edu.cn/sjd/",
+      "apiBaseUrl": "https://mjwxt.hatu.edu.cn/bzb_njwhd",
+      "allowedHosts": [
+        "hatu.edu.cn",
+        "mjwxt.hatu.edu.cn"
+      ],
+      "capabilities": [
+        "课表",
+        "个人信息",
+        "成绩与绩点",
+        "培养方案",
+        "站内通知",
+        "空闲教室",
+        "教室借用"
+      ],
+      "maxWeek": 20,
+      "sectionTimes": [
+        {
+          "period": 1,
+          "startTime": "08:00",
+          "endTime": "08:45"
+        },
+        {
+          "period": 2,
+          "startTime": "08:55",
+          "endTime": "09:40"
+        },
+        {
+          "period": 3,
+          "startTime": "10:00",
+          "endTime": "10:45"
+        },
+        {
+          "period": 4,
+          "startTime": "10:55",
+          "endTime": "11:40"
+        },
+        {
+          "period": 5,
+          "startTime": "14:00",
+          "endTime": "14:45"
+        },
+        {
+          "period": 6,
+          "startTime": "14:55",
+          "endTime": "15:40"
+        },
+        {
+          "period": 7,
+          "startTime": "16:00",
+          "endTime": "16:45"
+        },
+        {
+          "period": 8,
+          "startTime": "16:55",
+          "endTime": "17:40"
+        },
+        {
+          "period": 9,
+          "startTime": "19:00",
+          "endTime": "19:45"
+        },
+        {
+          "period": 10,
+          "startTime": "19:55",
+          "endTime": "20:40"
+        },
+        {
+          "period": 11,
+          "startTime": "20:50",
+          "endTime": "21:35"
+        },
+        {
+          "period": 12,
+          "startTime": "21:45",
+          "endTime": "22:30"
+        }
+      ],
+      "noticeBell": {
+        "enabled": true,
+        "driver": "qiangzhi_notice",
+        "title": "站内通知",
+        "endpoint": "/noticeList"
+      }
+    },
+    "featureSections": [
+      {
+        "id": "academic",
+        "title": "教务服务",
+        "order": 10,
+        "nodes": [
+          {
+            "id": "hatu.grades",
+            "title": "成绩查询",
+            "glyph": "chart",
+            "template": "queryList",
+            "driver": "qiangzhi_grades",
+            "requiresAuth": true,
+            "openHook": true
+          },
+          {
+            "id": "hatu.plan",
+            "title": "执行计划",
+            "glyph": "plan",
+            "template": "queryList",
+            "driver": "qiangzhi_execution_plan",
+            "requiresAuth": true,
+            "openHook": true
+          },
+          {
+            "id": "hatu.classrooms",
+            "title": "空闲教室",
+            "glyph": "classroom",
+            "template": "filterAction",
+            "driver": "qiangzhi_classroom_borrow",
+            "requiresAuth": true,
+            "badgeKind": "borrowPending",
+            "openHook": true
+          }
+        ]
+      },
+      {
+        "id": "library",
+        "title": "图书馆",
+        "order": 20,
+        "nodes": [
+          {
+            "id": "hatu.lib.personal",
+            "title": "个人图书馆",
+            "glyph": "library",
+            "template": "webview",
+            "driver": "hatu_library_web",
+            "config": {
+              "url": "https://mfindhatu.libsp.cn/#/Home",
+              "loginUrl": "https://mfindhatu.libsp.cn/#/login"
+            },
+            "openHook": true
+          },
+          {
+            "id": "hatu.lib.seats",
+            "title": "座位预约",
+            "glyph": "seat",
+            "template": "guidePage",
+            "driver": "hatu_library_seats",
+            "openHook": true
+          },
+          {
+            "id": "hatu.lib.about",
+            "title": "图书馆简介",
+            "glyph": "info",
+            "template": "guidePage",
+            "driver": "hatu_library_about",
+            "openHook": true
+          },
+          {
+            "id": "hatu.lib.databases",
+            "title": "电子资源",
+            "glyph": "dashboard",
+            "template": "queryList",
+            "driver": "hatu_library_databases",
+            "openHook": true
+          }
+        ]
+      },
+      {
+        "id": "dingtalk",
+        "title": "钉钉校园服务",
+        "order": 30,
+        "nodes": [
+          {
+            "id": "hatu.dingtalk.night",
+            "title": "晚归打卡",
+            "glyph": "homework",
+            "template": "externalLink",
+            "driver": "dingtalk_night_check_in",
+            "config": {
+              "fallbackUrl": "https://zhxg.hatu.edu.cn/wise/pages/ssgl/wqqd"
+            },
+            "openHook": true
+          },
+          {
+            "id": "hatu.dingtalk.affairs",
+            "title": "学工主页",
+            "glyph": "graduation",
+            "template": "externalLink",
+            "driver": "dingtalk_student_affairs",
+            "config": {
+              "fallbackUrl": "https://zhxg.hatu.edu.cn/wise/pages/index/index"
+            },
+            "openHook": true
+          }
+        ]
+      }
+    ]
+  }
+}

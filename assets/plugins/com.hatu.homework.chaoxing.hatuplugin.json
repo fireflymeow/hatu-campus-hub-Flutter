@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 2,
+  "id": "com.hatu.homework.chaoxing",
+  "name": "学习通作业",
+  "author": "湖应通官方",
+  "version": "1.0.0",
+  "description": "把学习通课程、封面和待办作业带进来；一门课有变化时，可以只刷新那一门。",
+  "category": "homework",
+  "permissions": [
+    "network:*.chaoxing.com",
+    "network:*.xuexi365.com",
+    "network:*.chaoxing.net",
+    "network:*.superlib.net",
+    "network:*.chaoxing.edu.cn",
+    "webview:login",
+    "homework:read_write"
+  ],
+  "allowedHosts": [
+    "passport2.chaoxing.com",
+    "i.chaoxing.com",
+    "chaoxing.com",
+    "xuexi365.com",
+    "chaoxing.net",
+    "superlib.net",
+    "chaoxing.edu.cn"
+  ],
+  "contributes": {
+    "homeworkProviders": [
+      {
+        "id": "chaoxing",
+        "name": "学习通",
+        "shortName": "学习通",
+        "driver": "chaoxing",
+        "loginUrl": "https://passport2.chaoxing.com/login?fid=&refer=https%3A%2F%2Fi.chaoxing.com",
+        "loginTitle": "登录学习通",
+        "loginHint": "扫码或输入账号密码，登录后自动返回。",
+        "trustedHttpHosts": [
+          "chaoxing.com",
+          "xuexi365.com",
+          "chaoxing.net",
+          "superlib.net",
+          "chaoxing.edu.cn"
+        ],
+        "sessionCookies": [
+          "_uid",
+          "UID"
+        ],
+        "capabilities": [
+          "courseList",
+          "courseCover",
+          "singleCourseRefresh",
+          "saveCredentials",
+          "webviewDetail"
+        ],
+        "defaultViewMode": "courses"
+      }
+    ]
+  }
+}

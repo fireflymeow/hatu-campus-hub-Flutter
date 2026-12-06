@@ -1,0 +1,49 @@
+name: 功能建议
+description: 提出新的校园场景、改进点或套组能力建议
+title: '[建议] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请先搜索现有 Issue，避免重复提交；描述清楚真实校园场景与期望行为。
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景
+      description: 你在什么情况下遇到什么问题？请描述真实流程，而不是直接给结论。
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的方案
+      description: 你希望应用如何解决；如果涉及新数据源，请说明接口归属与授权情况。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 考虑过的替代方案
+      description: 现在如何绕过这个问题？是否已有套组或外部工具可用？
+    validations:
+      required: false
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 适用范围
+      options:
+        - 仅湖南应用技术学院
+        - 多所高校通用
+        - 与具体学校无关的客户端能力
+    validations:
+      required: true
+  - type: dropdown
+    id: contribution
+    attributes:
+      label: 是否愿意提交实现
+      options:
+        - 愿意提交 Pull Request
+        - 愿意协助测试
+        - 暂时只能提供建议
+    validations:
+      required: false

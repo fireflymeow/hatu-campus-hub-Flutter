@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <!-- 仅对超星学习通与传智 SSO 跳转链路必需的旧 HTTP 节点放行明文，其余域名保持仅 HTTPS。 -->
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">chaoxing.com</domain>
+        <domain includeSubdomains="true">xuexi365.com</domain>
+        <domain includeSubdomains="true">chaoxing.net</domain>
+        <domain includeSubdomains="true">ityxb.com</domain>
+    </domain-config>
+</network-security-config>

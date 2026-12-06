@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "name": "湖应通官方插件仓库",
+  "description": "湖应通官方及社区示范插件静态索引仓库（零后端静态托管，强制 HTTPS 下载并校验文件 SHA-256）。",
+  "updatedAt": "2026-11-29T05:54:34Z",
+  "plugins": [
+    {
+      "id": "edu.hatu.campus.suite",
+      "schemaVersion": 2,
+      "name": "湖应教务",
+      "author": "湖应通官方",
+      "version": "1.1.0",
+      "category": "academic",
+      "description": "湖应的课表、成绩、空闲教室、图书馆和钉钉校园服务都在这；装好后每项都能单独开关。",
+      "downloadUrl": "https://raw.githubusercontent.com/example/hatu-plugins/main/%E6%B9%96%E5%BA%94%E6%95%99%E5%8A%A1.hatuplugin.json",
+      "sha256": "805514d66fba52cc560520a2284e6ee08b94530d297a4964b10d1ca589648020",
+      "sizeBytes": 6039,
+      "contributesSummary": [
+        "课表和通知",
+        "成绩查询、执行计划与空闲教室",
+        "个人图书馆、座位预约与电子资源",
+        "钉钉晚归打卡与学工主页"
+      ]
+    },
+    {
+      "id": "com.hatu.homework.chaoxing",
+      "schemaVersion": 2,
+      "name": "学习通作业",
+      "author": "湖应通官方",
+      "version": "1.0.0",
+      "category": "homework",
+      "description": "把学习通课程、封面和待办作业带进来；一门课有变化时，可以只刷新那一门。",
+      "downloadUrl": "https://raw.githubusercontent.com/example/hatu-plugins/main/chaoxing_homework_suite.hatuplugin.json",
+      "sha256": "8a6408e2b8dc79df1f12813cf6c113208ff5137991f9339e785f2e2b10fca8c9",
+      "sizeBytes": 1569,
+      "contributesSummary": [
+        "学习通课程和作业",
+        "课程封面和单门课刷新"
+      ]
+    },
+    {
+      "id": "com.hatu.homework.ityxb",
+      "schemaVersion": 2,
+      "name": "传智作业",
+      "author": "湖应通官方",
+      "version": "1.0.0",
+      "category": "homework",
+      "description": "把传智课程和待办作业带进来；存好账号密码后，登录过期能自动续上，也可以只刷新一门课。",
+      "downloadUrl": "https://raw.githubusercontent.com/example/hatu-plugins/main/ityxb_homework_suite.hatuplugin.json",
+      "sha256": "c30489cdd06122d9b950eb236db916fc8a0d5f0fa63400d7492817a581f0ac97",
+      "sizeBytes": 1346,
+      "contributesSummary": [
+        "传智课程和作业",
+        "登录过期能续上"
+      ]
+    },
+    {
+      "id": "com.hatu.feature.homework_tools",
+      "schemaVersion": 2,
+      "name": "作业工具箱",
+      "author": "湖应通官方",
+      "version": "1.0.0",
+      "category": "feature",
+      "description": "为作业容器提供待办 TXT 导出与全局作业快捷悬浮球，并集中管理临期提醒窗口与导出文件名前缀。",
+      "downloadUrl": "https://raw.githubusercontent.com/example/hatu-plugins/main/homework_tools_suite.hatuplugin.json",
+      "sha256": "380cf2ed091b08a31b68eb8aa68ff00a326874959f18de5f5cfd0af746c48b8a",
+      "sizeBytes": 1456,
+      "contributesSummary": [
+        "作业页导出 TXT",
+        "作业悬浮球",
+        "临期提醒与导出前缀设置"
+      ]
+    },
+    {
+      "id": "org.community.aischedule_demo",
+      "schemaVersion": 2,
+      "name": "示例课表和校园服务",
+      "author": "湖应通社区示例",
+      "version": "1.0.0",
+      "category": "academic",
+      "description": "示例插件：从教务网页导入课表，附带一周示例课表、校历作息、教务网页和常用电话。",
+      "downloadUrl": "https://raw.githubusercontent.com/example/hatu-plugins/main/aischedule_demo_suite.hatuplugin.json",
+      "sha256": "6e1978bbe67032baa7e0dc6ebbaf900a5c40b4818964ce976496d7a0dc5804f8",
+      "sizeBytes": 10105,
+      "contributesSummary": [
+        "网页导入课表",
+        "示例周课表",
+        "校历和校园电话"
+      ]
+    },
+    {
+      "id": "com.hatu.feature.hatu_export",
+      "schemaVersion": 2,
+      "name": "湖应课表与成绩导出",
+      "author": "湖应通官方",
+      "version": "1.0.0",
+      "description": "把课表导成日历文件（ICS），把成绩导成表格文件（CSV）。",
+      "category": "feature",
+      "downloadUrl": "https://raw.githubusercontent.com/example/hatu-plugins/main/hatu_export.hatuplugin.json",
+      "contributesSummary": [
+        "课表和成绩导出"
+      ],
+      "sizeBytes": 1104,
+      "sha256": "6e8267f22374f909a769b578c30273890a5375631f232b297986a5b9515a3c53"
+    },
+    {
+      "id": "com.hatu.feature.demo_export",
+      "schemaVersion": 2,
+      "name": "示例课表导出",
+      "author": "湖应通社区示例",
+      "version": "1.0.0",
+      "description": "把示例课表导成日历文件（ICS）。",
+      "category": "feature",
+      "downloadUrl": "https://raw.githubusercontent.com/example/hatu-plugins/main/demo_export.hatuplugin.json",
+      "contributesSummary": [
+        "日历文件（ICS）"
+      ],
+      "sizeBytes": 845,
+      "sha256": "4313bcd728ae4f72112398ecacfd37f5fb95e3157e8f259031fb1494044e9d08"
+    }
+  ]
+}

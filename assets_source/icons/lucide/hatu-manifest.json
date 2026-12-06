@@ -1,0 +1,212 @@
+[
+  {
+    "glyph": "armchair",
+    "file": "armchair.svg",
+    "tag": "0.468.0",
+    "sha256": "94040a227db83a21e42834b8839426754b4e1f36530eb90a440abaa3f3ee13eb",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/armchair.svg"
+  },
+  {
+    "glyph": "bell",
+    "file": "bell.svg",
+    "tag": "0.468.0",
+    "sha256": "394889e9631fe3a9a63be9a479a95b451b708e432d895978d21d9130b5ee5dbe",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/bell.svg"
+  },
+  {
+    "glyph": "bookOpen",
+    "file": "book-open.svg",
+    "tag": "0.468.0",
+    "sha256": "a5eb669f66989fdbc003b1689ebc93769b3b9d680f840573f2a3ac268756f894",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/book-open.svg"
+  },
+  {
+    "glyph": "calendarCheck",
+    "file": "calendar-check.svg",
+    "tag": "0.468.0",
+    "sha256": "88f110a53b8016eb9fb983d0a827f5d5948aa59da5d302aa8d94ba583c73bb9d",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/calendar-check.svg"
+  },
+  {
+    "glyph": "calendarDays",
+    "file": "calendar-days.svg",
+    "tag": "0.468.0",
+    "sha256": "b7be7b5d7ec5d391cb45e30d35782321bdf108b91c939bf4f42885754177c80b",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/calendar-days.svg"
+  },
+  {
+    "glyph": "calendar",
+    "file": "calendar.svg",
+    "tag": "0.468.0",
+    "sha256": "c5c59382ebf9c3c2ce6426bd9f36fdda7ef8f0a96bffb8d8316ab38dc4dcc982",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/calendar.svg"
+  },
+  {
+    "glyph": "chartColumn",
+    "file": "chart-column.svg",
+    "tag": "0.468.0",
+    "sha256": "80664a4c5ca1bca10bcb88c1a99f62593c94d61d72d3a4bbf577eb3f3ea4da57",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/chart-column.svg"
+  },
+  {
+    "glyph": "clipboardCheck",
+    "file": "clipboard-check.svg",
+    "tag": "0.468.0",
+    "sha256": "e2bac86a6b24caa0d7d0dcc2719ec6b7870ec5eef2d21afae498d8cb5eefda96",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/clipboard-check.svg"
+  },
+  {
+    "glyph": "cloud",
+    "file": "cloud.svg",
+    "tag": "0.468.0",
+    "sha256": "28a34022ed00177eb1f218eea5d2b7af30d09b529187fe32219e4dd8ea2b9740",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/cloud.svg"
+  },
+  {
+    "glyph": "doorOpen",
+    "file": "door-open.svg",
+    "tag": "0.468.0",
+    "sha256": "dd7d3d092ce2770a2e291050aaa9d7f93e197cd0a4179cd2dc051c7ebc02b703",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/door-open.svg"
+  },
+  {
+    "glyph": "fileText",
+    "file": "file-text.svg",
+    "tag": "0.468.0",
+    "sha256": "486fab70d8ad3cdc69b5ff9b6c356a58d41fcc4c885359cbf9d6e088a7c47f70",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/file-text.svg"
+  },
+  {
+    "glyph": "graduationCap",
+    "file": "graduation-cap.svg",
+    "tag": "0.468.0",
+    "sha256": "326b4a1c18429509a697cbc0c49fdfcf9316da34bcf581569c2fc73cc772b86f",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/graduation-cap.svg"
+  },
+  {
+    "glyph": "heartPulse",
+    "file": "heart-pulse.svg",
+    "tag": "0.468.0",
+    "sha256": "8afcf858f2866f523f562622e82dc94b58717559639a922e734864e4e2ea6e09",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/heart-pulse.svg"
+  },
+  {
+    "glyph": "inbox",
+    "file": "inbox.svg",
+    "tag": "0.468.0",
+    "sha256": "1838482c53d0846badef9be96fdcf7a167064241bd4891efa995c77ebec5f187",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/inbox.svg"
+  },
+  {
+    "glyph": "libraryBig",
+    "file": "library-big.svg",
+    "tag": "0.468.0",
+    "sha256": "3ac6431dcc422f7f05134023b4ed03fbd2b8f1cc4f6467d63acc57b47d13d92e",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/library-big.svg"
+  },
+  {
+    "glyph": "mapPin",
+    "file": "map-pin.svg",
+    "tag": "0.468.0",
+    "sha256": "16f1042a62f1bda20ebab8bfc1cb79c0be285c980dea6c2c733a17902631405b",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/map-pin.svg"
+  },
+  {
+    "glyph": "mic",
+    "file": "mic.svg",
+    "tag": "0.468.0",
+    "sha256": "2db62a8268f7a16f0bd0f062ccd21ec4a3733d19a9d88f5332798b4ce437b757",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/mic.svg"
+  },
+  {
+    "glyph": "squareCheck",
+    "file": "square-check.svg",
+    "tag": "0.468.0",
+    "sha256": "929cdff3bf27aeaff13260d4acf9d1afe62997e0ca88222032fb568dfc93005c",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/square-check.svg"
+  },
+  {
+    "glyph": "download",
+    "file": "download.svg",
+    "tag": "0.468.0",
+    "sha256": "21ee20839a201a74e612aafe7eaaf56f6ddc095c74aa5fcbb252c51f74a7535c",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/download.svg"
+  },
+  {
+    "glyph": "house",
+    "file": "house.svg",
+    "tag": "0.468.0",
+    "sha256": "1d3bb0587b8ffbe5e59de3436f880785c3eec7911bd06aabd7932195448b120b",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/house.svg"
+  },
+  {
+    "glyph": "listChecks",
+    "file": "list-checks.svg",
+    "tag": "0.468.0",
+    "sha256": "01516400eab1492cf7abe94a0a58d3809f8d3c59f24116a74658f49bbaf740e4",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/list-checks.svg"
+  },
+  {
+    "glyph": "share",
+    "file": "share.svg",
+    "tag": "0.468.0",
+    "sha256": "d9429266aa00a78a77b64ea3be7fcdc7211375bc3e8a8512db2f400a1b01917f",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/share.svg"
+  },
+  {
+    "glyph": "skipForward",
+    "file": "skip-forward.svg",
+    "tag": "0.468.0",
+    "sha256": "b65ffd2761db5fc66ea36cdcdd32d4c818bf06cb98139731498c3802bbcc6127",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/skip-forward.svg"
+  },
+  {
+    "glyph": "arrowRight",
+    "file": "arrow-right.svg",
+    "tag": "0.468.0",
+    "sha256": "288397fdb73bb4f783cf9eabb726ff47357df1d4e3f1201dd748090579f108b9",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/arrow-right.svg"
+  },
+  {
+    "glyph": "history",
+    "file": "history.svg",
+    "tag": "0.468.0",
+    "sha256": "a98ff758157910b9fc9d42d5d5dc80c2f4e037afa5f8ea4dee5f5649f03d438d",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/history.svg"
+  },
+  {
+    "glyph": "grid2x2",
+    "file": "grid-2x2.svg",
+    "tag": "0.468.0",
+    "sha256": "dc1896d3b22e88e0ba45a77bc8e947b7a01d0c9fb5ff77d07d24a5589816bb84",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/grid-2x2.svg"
+  },
+  {
+    "glyph": "circleUserRound",
+    "file": "circle-user-round.svg",
+    "tag": "0.468.0",
+    "sha256": "216f9bee2685083f989e6f3afef433245bf678c11321375e76bfd6b5099bc5d3",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/circle-user-round.svg"
+  },
+  {
+    "glyph": "maximize2",
+    "file": "maximize-2.svg",
+    "tag": "0.468.0",
+    "sha256": "f81488c6b37714d3aa402209ba9696bbc4e318d3b400a8eeba7188f25eb81340",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/maximize-2.svg"
+  },
+  {
+    "glyph": "minimize2",
+    "file": "minimize-2.svg",
+    "tag": "0.468.0",
+    "sha256": "29f4686d2c30f76def7057230d08737228e5f4d9bed3ebc2341d019bb1803837",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/minimize-2.svg"
+  },
+  {
+    "glyph": "bot",
+    "file": "bot.svg",
+    "tag": "0.468.0",
+    "sha256": "e46fe72fc5b33d7a17b0112df85da9ded851860312e8353f4fe23d87a4ce77f5",
+    "url": "https://raw.githubusercontent.com/lucide-icons/lucide/0.468.0/icons/bot.svg"
+  }
+]

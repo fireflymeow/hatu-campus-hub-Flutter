@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "id": "com.hatu.example.quick_floating_ball",
+  "name": "作业快捷悬浮球",
+  "author": "湖应通社区示例",
+  "version": "1.0.0",
+  "description": "示例：加一个能拖动的作业悬浮球，点了回作业页。开发者可把 action 改成 exportHomeworkTxt 来导出作业。",
+  "category": "feature",
+  "permissions": [
+    "navigation:jump"
+  ],
+  "contributes": {
+    "extensions": [
+      {
+        "id": "com.hatu.example.quick_floating_ball.ball",
+        "mount": "floatingBall",
+        "action": "quickJump",
+        "label": "作业",
+        "iconName": "homework",
+        "target": "homework"
+      }
+    ]
+  }
+}

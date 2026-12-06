@@ -1,0 +1,9 @@
+include: lint_options.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - third_party/**
+    - lib/l10n/generated/**
+    - android/**
+    - output/**

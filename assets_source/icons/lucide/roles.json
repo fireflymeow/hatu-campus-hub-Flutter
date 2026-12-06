@@ -1,0 +1,126 @@
+{
+  "$comment": "roles 按 SVG 內的元素順序排列。body 在選中時填充，detail 由描邊變成鏤空，line 由 1.8 加粗到 2.2。",
+  "icons": {
+    "armchair": {
+      "roles": ["line", "body", "line", "line"],
+      "note": "開放的靠背和椅腳維持描邊，只填充座椅與扶手的閉合輪廓。"
+    },
+    "bell": {
+      "roles": ["line", "body"],
+      "note": "鈴舌維持描邊；鈴身的起點和終點相同，可直接填充。"
+    },
+    "book-open": {
+      "roles": ["detail", "body"],
+      "note": "填充雙頁外形，以鏤空中縫維持雙頁辨識。"
+    },
+    "calendar-check": {
+      "roles": ["line", "line", "body", "detail", "detail"],
+      "note": "吊環維持描邊，日期區分隔線與勾號鏤空。"
+    },
+    "calendar-days": {
+      "roles": ["line", "line", "body", "detail", "detail", "detail", "detail", "detail", "detail", "detail"],
+      "note": "日期點保留 SVG 的 0.01 單位線段，與分隔線一起鏤空。"
+    },
+    "calendar": {
+      "roles": ["line", "line", "body", "detail"],
+      "note": "吊環露出外框，內部分隔線鏤空。"
+    },
+    "chart-column": {
+      "roles": ["line", "line", "line", "line"],
+      "note": "座標軸與柱皆為開放筆畫，選中時加粗。"
+    },
+    "clipboard-check": {
+      "roles": ["body", "body", "detail"],
+      "note": "夾具與板身一同填充，板身開口的兩端由夾具銜接，勾號鏤空。"
+    },
+    "cloud": {
+      "roles": ["body"],
+      "note": "填充封閉的雲朵外形。"
+    },
+    "door-open": {
+      "roles": ["line", "line", "line", "detail", "body"],
+      "note": "門板填充，門把鏤空，門框與地線維持開門的方向。"
+    },
+    "file-text": {
+      "roles": ["body", "detail", "detail", "detail", "detail"],
+      "note": "紙張填充，折角與內文鏤空。"
+    },
+    "graduation-cap": {
+      "roles": ["body", "line", "line"],
+      "note": "方帽頂填充，流蘇與開放帽帶維持描邊，保留層次。"
+    },
+    "heart-pulse": {
+      "roles": ["body", "detail"],
+      "note": "心形填充，脈搏線鏤空。"
+    },
+    "inbox": {
+      "roles": ["detail", "body"],
+      "note": "托盤外形填充，盤口凹槽折線鏤空。"
+    },
+    "library-big": {
+      "roles": ["body", "detail", "body"],
+      "note": "兩個書本輪廓填充，直立書本的中縫鏤空。"
+    },
+    "map-pin": {
+      "roles": ["body", "detail"],
+      "note": "圖釘外殼填充，中心保留 Lucide 描邊圓的環狀鏤空。"
+    },
+    "mic": {
+      "roles": ["body", "line", "line"],
+      "note": "麥克風頭填充，下方支架維持開放。"
+    },
+    "square-check": {
+      "roles": ["body", "detail"],
+      "note": "方框填充，勾號鏤空。"
+    },
+    "download": {
+      "roles": ["line", "line", "line"],
+      "note": "箭頭和托盤加粗，保留托盤開口。"
+    },
+    "house": {
+      "roles": ["detail", "body"],
+      "note": "房屋填充，開放的門框描邊鏤空。"
+    },
+    "list-checks": {
+      "roles": ["line", "line", "line", "line", "line"],
+      "note": "勾號與列表線條均加粗。"
+    },
+    "share": {
+      "roles": ["line", "line", "line"],
+      "note": "開放托盤及上箭頭均加粗。"
+    },
+    "skip-forward": {
+      "roles": ["body", "line"],
+      "note": "三角形填充，停止線保留描邊。"
+    },
+    "arrow-right": {
+      "roles": ["line", "line"],
+      "matchTextDirection": true,
+      "note": "箭桿與箭頭均加粗。"
+    },
+    "history": {
+      "roles": ["line", "line", "line"],
+      "note": "開放的環形箭頭與指針均維持開放，選中時加粗。"
+    },
+    "grid-2x2": {
+      "roles": ["detail", "detail", "body"],
+      "note": "功能頁底欄。方框填充，十字分隔線鏤空以保留四格。"
+    },
+    "circle-user-round": {
+      "roles": ["detail", "detail", "body"],
+      "note": "我的頁底欄。圓形外框填充，頭部與肩線鏤空。"
+    },
+    "maximize-2": {
+      "roles": ["line", "line", "line", "line"],
+      "note": "對角向外雙箭頭均為開放筆畫，選中時加粗。"
+    },
+    "minimize-2": {
+      "roles": ["line", "line", "line", "line"],
+      "note": "對角向內雙箭頭均為開放筆畫，選中時加粗。"
+    },
+    "bot": {
+      "roles": ["line", "body", "line", "line", "detail", "detail"],
+      "note": "頭部外框填充，雙眼鏤空，天線與兩側耳飾維持描邊。"
+    }
+  }
+}

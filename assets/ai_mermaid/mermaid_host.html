@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src file:; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Mermaid</title>
+    <style>
+      /* 本页只做离线的 Mermaid 图示渲染：无外部资源、无网络、无 Dart 桥。 */
+      html {
+        color-scheme: light dark;
+        color: #1c1c1e;
+      }
+
+      html.is-dark {
+        color: #f5f5f7;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: transparent;
+      }
+
+      body {
+        font-family: system-ui, -apple-system, 'Segoe UI', Roboto,
+          'Helvetica Neue', Arial, sans-serif;
+        -webkit-text-size-adjust: 100%;
+        overflow: auto;
+        overscroll-behavior: contain;
+      }
+
+      #stage {
+        box-sizing: border-box;
+        min-height: 100vh;
+        padding: 14px 14px 28px;
+      }
+
+      #diagram {
+        display: block;
+      }
+
+      #stage.has-diagram {
+        height: 100vh;
+        padding: 0;
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+        cursor: grab;
+      }
+
+      .has-diagram #diagram {
+        transform-origin: top left;
+      }
+
+      .has-diagram #diagram svg {
+        max-height: 100vh;
+      }
+
+      #diagram svg {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        margin: 0 auto;
+      }
+
+      #status {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 96px;
+        padding: 20px 4px;
+      }
+
+      #status[hidden],
+      #error[hidden] {
+        display: none;
+      }
+
+      .spinner {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        opacity: 0.7;
+        animation: spin 900ms linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      #error {
+        margin: 0 2px 8px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 69, 58, 0.35);
+        background: rgba(255, 69, 58, 0.08);
+      }
+
+      #error-title {
+        margin: 0 0 6px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #d70015;
+      }
+
+      html.is-dark #error-title {
+        color: #ff6961;
+      }
+
+      #error-detail {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.5;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      #error-hint {
+        margin: 10px 0 0;
+        font-size: 13px;
+        line-height: 1.5;
+        opacity: 0.72;
+        white-space: pre-wrap;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .spinner {
+          animation-duration: 2400ms;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="stage" role="img" aria-label="Mermaid 图示">
+      <div id="diagram"></div>
+      <div id="status" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="status-label">正在生成图示…</span>
+      </div>
+      <section id="error" hidden aria-live="polite">
+        <p id="error-title">图示没能画出来</p>
+        <p id="error-detail"></p>
+        <p id="error-hint">
+          可以把上面这段提示发给我，我换一种写法（或换一种图示类型）重新生成。
+        </p>
+      </section>
+    </main>
+    <script src="mermaid.min.js"></script>
+    <script src="mermaid_host.js"></script>
+  </body>
+</html>
