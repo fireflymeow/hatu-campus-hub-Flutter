@@ -45,10 +45,16 @@ Future<_AiTestEnv> _pumpAiSettings(
   final secrets = MemorySecrets();
   final aiStore = AiConfigStore(appStore, storage: secrets);
   if (initialState != null) {
-    await aiStore.writeState(initialState);
-  }
-  for (final entry in initialKeys.entries) {
-    await aiStore.saveApiKey(entry.key, entry.value);
+    if (initialKeys.isEmpty) {
+      await aiStore.writeState(initialState);
+    }
+    for (final entry in initialKeys.entries) {
+      await aiStore.writeStateWithApiKey(
+        initialState,
+        initialState.providerById(entry.key)!,
+        entry.value,
+      );
+    }
   }
 
   final httpAdapter =
@@ -213,7 +219,7 @@ void main() {
     );
 
     await _scrollAndTap(tester, full);
-    expect(find.textContaining('误提交作业'), findsWidgets);
+    expect(find.textContaining('开启后，AI 可直接'), findsOneWidget);
     expect(
       tester.widget<AlertDialog>(find.byType(AlertDialog)).destructive,
       isTrue,
@@ -342,23 +348,28 @@ void main() {
     // 点击「+ 自定义模型」，填写全部自定义参数。
     await tester.tap(find.text('+ 自定义模型'));
     await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('ai-model-provider-id-field')),
+      findsNothing,
+    );
+    final modelId = find.byKey(const ValueKey('ai-model-id-field'));
+    final saveModel = find.byKey(const ValueKey('ai-model-save-button'));
+    await tester.enterText(modelId, 'deepseek-chat');
+    await _scrollAndTap(tester, saveModel);
+    expect(find.text(l10n.aiSettingsDuplicateModelId), findsOneWidget);
+    await Scrollable.ensureVisible(tester.element(modelId), alignment: 0.5);
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('ai-model-display-name-field')),
       '视觉主力模型',
     );
-    await tester.enterText(
-      find.byKey(const ValueKey('ai-model-id-field')),
-      'my-vision-pro',
-    );
+    await tester.enterText(modelId, 'my-vision-pro');
     await tester.enterText(
       find.byKey(const ValueKey('ai-model-endpoint-field')),
-      'https://custom.deepseek.invalid/v1',
+      'https://api.deepseek.com/v1/custom',
     );
     await _scrollAndTap(tester, find.byType(Switch));
-    await _scrollAndTap(
-      tester,
-      find.byKey(const ValueKey('ai-model-save-button')),
-    );
+    await _scrollAndTap(tester, saveModel);
 
     expect(find.text('视觉主力模型'), findsOneWidget);
     expect(find.text('识图'), findsOneWidget);
@@ -377,10 +388,15 @@ void main() {
     final saved = await env.store.readState();
     expect(saved.providers, hasLength(1));
     expect(
-      saved.providers.single.models.map((m) => m.id),
-      contains('my-vision-pro'),
+      saved.providers.single.models
+          .singleWhere((m) => m.id == 'my-vision-pro')
+          .providerId,
+      saved.providers.single.id,
     );
-    expect(await env.store.readApiKey('deepseek'), 'sk-deepseek-demo');
+    expect(
+      await env.store.readApiKey(saved.providers.single),
+      'sk-deepseek-demo',
+    );
 
     // 等待底部 Toast 定时器自然收尾。
     await tester.pump(const Duration(seconds: 4));
@@ -550,5 +566,77 @@ void main() {
     expect(state.embedding.modelId, 'text-embedding-3-small');
     await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
+  });
+
+  testWidgets('供应商换源不继承已保存和已输入的密钥，同源改路径仍可用', (tester) async {
+    final env = await _pumpAiSettings(
+      tester,
+      initialState: const AiSettingsState(
+        providers: [
+          AiProviderConfig(
+            id: 'provider',
+            name: 'Provider',
+            baseUrl: 'https://original.invalid/v1',
+            protocol: AiProtocol.chatCompletions,
+          ),
+        ],
+      ),
+      initialKeys: const {'provider': 'old-key'},
+    );
+    await _scrollAndTap(tester, find.byTooltip(l10n.aiSettingsEditProvider));
+    final baseUrl = find.byKey(const ValueKey('ai-base-url-field'));
+    final apiKey = find.byKey(const ValueKey('ai-api-key-field'));
+    await tester.enterText(baseUrl, 'https://updated.invalid/v1');
+    final nextButton = find.byKey(const ValueKey('ai-wizard-next-button'));
+    await _scrollAndTap(tester, nextButton);
+    expect(find.text(l10n.aiSettingsNeedKey), findsOneWidget);
+    expect(env.adapter.requests, isEmpty);
+
+    await tester.enterText(baseUrl, 'https://original.invalid/v1');
+    await tester.enterText(apiKey, 'replacement-for-original');
+    await tester.enterText(baseUrl, 'https://updated.invalid/v1');
+    await _scrollAndTap(tester, nextButton);
+    expect(find.text(l10n.aiSettingsNeedKey), findsOneWidget);
+    expect(env.adapter.requests, isEmpty);
+
+    await tester.enterText(apiKey, 'new-key');
+    await tester.enterText(baseUrl, 'https://updated.invalid:443/v2');
+    await _scrollAndTap(tester, nextButton);
+    final request = env.adapter.requests.single;
+    expect(request.uri.host, 'updated.invalid');
+    expect(request.uri.path, '/v2/models');
+    expect(request.headers['Authorization'], 'Bearer new-key');
+    final saved = await env.store.readState();
+    expect(await env.store.readApiKey(saved.providers.single), 'old-key');
+  });
+
+  testWidgets('重复添加已配置的预设供应商提示冲突并保留原配置', (tester) async {
+    const provider = AiProviderConfig(
+      id: 'deepseek',
+      name: '已有供应商',
+      baseUrl: 'https://original.invalid/v1',
+    );
+    final env = await _pumpAiSettings(
+      tester,
+      initialState: const AiSettingsState(providers: [provider]),
+      initialKeys: const {'deepseek': 'original-key'},
+    );
+    await _scrollAndTap(
+      tester,
+      find.byTooltip(l10n.aiSettingsAdd).hitTestable().first,
+    );
+    await _scrollAndTap(tester, find.text('DeepSeek'));
+    await tester.enterText(
+      find.byKey(const ValueKey('ai-api-key-field')),
+      'replacement-key',
+    );
+    await _scrollAndTap(
+      tester,
+      find.byKey(const ValueKey('ai-wizard-next-button')),
+    );
+    expect(find.text(l10n.aiSettingsDuplicateProviderId), findsOneWidget);
+    expect(env.adapter.requests, isEmpty);
+    expect((await env.store.readState()).providers, [provider]);
+    expect(await env.store.readApiKey(provider), 'original-key');
   });
 }

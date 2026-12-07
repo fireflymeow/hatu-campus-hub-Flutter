@@ -138,6 +138,10 @@ class ItyxbController extends HomeworkController<ItyxbCourseHomework> {
     return result;
   }
 
+  @override
+  Future<void> persist(String? value, CancelToken token) =>
+      _account(token, () => super.persist(value, token));
+
   Future<(String, String)?> _saved(CancelToken token) async {
     final account = await _account(
       token,
@@ -155,9 +159,10 @@ class ItyxbController extends HomeworkController<ItyxbCourseHomework> {
     final account = await _saved(token);
     if (account == null) throw const HomeworkAuthentication();
     final raw = await repo.login(account.$1, account.$2, token);
-    _recordAccountMeta(user: account.$1, name: repo.lastUserName);
+    final name = repo.lastUserName;
     await remember(raw, token);
     checkActive(token);
+    _recordAccountMeta(user: account.$1, name: name);
     return cookie = raw;
   }
 
@@ -197,6 +202,10 @@ class ItyxbController extends HomeworkController<ItyxbCourseHomework> {
   }
 
   Future<void> saveAccount(String user, String password) async {
+    await saveCredentials(user, password);
+  }
+
+  Future<bool> saveCredentials(String user, String password) async {
     _saving.cancel();
     final token = _saving = CancelToken();
     accountNotice = null;
@@ -209,28 +218,43 @@ class ItyxbController extends HomeworkController<ItyxbCourseHomework> {
           ? AccountNotice.invalidCredentials
           : AccountNotice.verificationUnavailable;
       notifyListeners();
-      return;
+      return false;
     }
-    _recordAccountMeta(user: user, name: repo.lastUserName);
-    final saved = await _account(token, () async {
-      final ok = await vault.writeCredentials(
+    final verifiedName = repo.lastUserName;
+    final (saved, reload) = await _account(token, () async {
+      final saved = await vault.writeCredentials(
         pluginId,
         user,
         password,
+        verifiedSession: verified,
         isCancelled: () => token.isCancelled,
       );
+      final previousUser = saved
+          ? null
+          : (await vault.readCredentials(pluginId))?.$1;
       checkActive(token);
-      return ok;
+      accountNotice = saved ? null : AccountNotice.saveFailed;
+      final normalizedUser = user.trim();
+      if (!saved &&
+          ((previousUser != null && previousUser != normalizedUser) ||
+              (isLoggedIn && username != normalizedUser))) {
+        notifyListeners();
+        return (false, null);
+      }
+      _recordAccountMeta(user: user, name: verifiedName);
+      canRelogin = saved || previousUser != null;
+      // 先结束旧刷新，再让它排队的会话写入获得执行机会。
+      return (
+        saved,
+        runRefresh(
+          begin(endSession: true),
+          replacement: verified,
+          persistReplacement: false,
+        ),
+      );
     });
-    checkActive(token);
-    canRelogin = saved;
-    accountNotice = saved ? null : AccountNotice.saveFailed;
-    await refresh(replacement: verified);
-  }
-
-  Future<bool> saveCredentials(String user, String password) async {
-    await saveAccount(user, password);
-    return canRelogin;
+    await reload;
+    return saved;
   }
 
   Future<void> clearSavedCredentials() async {

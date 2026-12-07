@@ -43,6 +43,7 @@ class ReminderStore {
   static const _guide = 'reminder:guide';
   static const _courseOwner = 'reminder:course-owner';
   static const _scheduleAlarms = 'reminder:schedule-alarms';
+  static const _scheduleNotices = 'reminder:schedule-notices';
   static const _inactive = 'reminder:inactive';
 
   Future<T> runExclusive<T>(Future<T> Function() operation) {
@@ -173,6 +174,48 @@ class ReminderStore {
             ? null
             : jsonEncode({'accountKey': accountKey, 'times': times}),
       );
+
+  Future<
+    ({String? accountKey, Map<String, int> posted, Map<String, int> pending})
+  >
+  scheduleNotices() async {
+    final raw = await _read('', _scheduleNotices);
+    if (raw != null) {
+      try {
+        final json = jsonDecode(raw) as Map<String, dynamic>;
+        return (
+          accountKey: json['accountKey'] as String,
+          posted: Map<String, int>.from(json['posted'] as Map),
+          pending: Map<String, int>.from(json['pending'] as Map),
+        );
+      } on FormatException {
+        // 无法读取的通知索引按空账本处理。
+      } on TypeError {
+        // 无法读取的通知索引按空账本处理。
+      }
+    }
+    return (
+      accountKey: null,
+      posted: <String, int>{},
+      pending: <String, int>{},
+    );
+  }
+
+  Future<void> saveScheduleNotices(
+    String? accountKey,
+    Map<String, int> posted,
+    Map<String, int> pending,
+  ) => _database.replaceEntry(
+    '',
+    _scheduleNotices,
+    accountKey == null || (posted.isEmpty && pending.isEmpty)
+        ? null
+        : jsonEncode({
+            'accountKey': accountKey,
+            'posted': posted,
+            'pending': pending,
+          }),
+  );
 
   Future<ReminderPermissionGuide> permissionGuide(String accountKey) async =>
       switch (await _readAcademic(accountKey, _guide)) {

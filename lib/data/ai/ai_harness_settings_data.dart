@@ -166,18 +166,13 @@ class AiHarnessSettingsData implements AiToolPlugin {
         if (!active()) return failure('cancelled');
         final permission = await ref.read(aiHarnessPermissionProvider.future);
         if (!active()) return failure('cancelled');
-        final permissionLabel = switch (permission) {
-          AiHarnessPermission.requireApproval => l10n.aiHarnessRequireApproval,
-          AiHarnessPermission.autoReview => l10n.aiHarnessAutoReview,
-          AiHarnessPermission.fullAccess => l10n.aiHarnessFullAccess,
-        };
         rows.addAll([
           if (settings.activeProvider case final provider?)
             '${l10n.aiHubOpenAiSettings}：${provider.protocol.shortLabel}'
           else
             l10n.aiHubNoModelTitle,
           if (settings.activeModel == null) l10n.aiHubNoModelChipLabel,
-          '${l10n.aiHarnessPermissionTitle}：$permissionLabel',
+          '${l10n.aiHarnessPermissionTitle}：${permission.label(l10n)}',
         ]);
       }
     } on Object {

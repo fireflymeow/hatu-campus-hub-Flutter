@@ -12,6 +12,7 @@ class FakeReminderPlatform extends NoopReminderPlatform {
   final cancelledScheduleNotices = <String>[];
   Future<bool> Function(CourseReminderNotice)? beforeCoursePost;
   Future<void> Function(ScheduleNoticePayload)? beforeSchedulePost;
+  void Function()? beforeScheduleAlarms;
   bool notificationsAllowed = true,
       channelEnabled = true,
       scheduleChannelEnabled = true;
@@ -84,6 +85,7 @@ class FakeReminderPlatform extends NoopReminderPlatform {
     List<ScheduleAlarm> alarms, {
     Set<String> keepTaskIds = const {},
   }) async {
+    beforeScheduleAlarms?.call();
     scheduleAlarms.removeWhere((id, _) => !keepTaskIds.contains(id));
     scheduleAlarms.addEntries(
       alarms.map((alarm) => MapEntry(alarm.taskId, alarm)),
@@ -117,5 +119,22 @@ class FakeReminderPlatform extends NoopReminderPlatform {
   Future<void> cancelScheduleNotices() async {
     scheduleNotices.clear();
     activeScheduleNotices.clear();
+  }
+
+  @override
+  Future<void> protectScheduleNotices() async {
+    activeScheduleNotices.updateAll(
+      (_, notice) => notice.hideLockScreenDetails
+          ? notice
+          : ScheduleNoticePayload(
+              accountKey: notice.accountKey,
+              taskId: notice.taskId,
+              title: notice.title,
+              subtitle: notice.subtitle,
+              dateText: notice.dateText,
+              dueMillis: notice.dueMillis,
+              hideLockScreenDetails: true,
+            ),
+    );
   }
 }

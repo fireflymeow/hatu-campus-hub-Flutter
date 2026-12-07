@@ -167,6 +167,7 @@ void main() {
   test('未排期、倒计时与检索查询', () {
     final overlay = HomeworkScheduleOverlay(
       pluginId: 'cx',
+      courseId: 'c1',
       taskId: 'hw1',
       plannedDate: day(1),
       titleSnapshot: '高数第三章作业',
@@ -174,6 +175,7 @@ void main() {
     );
     final ignoredOverlay = HomeworkScheduleOverlay(
       pluginId: 'cx',
+      courseId: 'c1',
       taskId: 'hw2',
       disposition: HomeworkOverlayDisposition.ignored,
       titleSnapshot: '高数忽略项',
@@ -352,6 +354,7 @@ void main() {
 
     final overlay = HomeworkScheduleOverlay(
       pluginId: 'chaoxing',
+      courseId: 'c1',
       taskId: 't-1',
       plannedDate: today,
       plannedTime: '19:30',
@@ -363,16 +366,17 @@ void main() {
       updatedAt: 500,
       doneDate: today,
     );
-    expect(overlay.key, 'chaoxing\u0000t-1');
+    expect(overlay.key, 'hw:chaoxing:c1:t-1');
     expect(HomeworkScheduleOverlay.fromJson(overlay.toJson()), overlay);
 
     expect(
-      () => HomeworkScheduleOverlay(pluginId: ' ', taskId: 't'),
+      () => HomeworkScheduleOverlay(pluginId: ' ', courseId: 'c1', taskId: 't'),
       throwsFormatException,
     );
     expect(
       () => HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 't',
         plannedTime: '10:00',
       ),
@@ -381,6 +385,7 @@ void main() {
     expect(
       () => HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 't',
         reminderMinutes: 15,
       ),

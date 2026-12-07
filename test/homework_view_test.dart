@@ -168,10 +168,11 @@ class _Ityxb extends ItyxbController {
   };
 
   @override
-  Future<void> saveAccount(String user, String password) async {
+  Future<bool> saveCredentials(String user, String password) async {
     saved.add((user, password));
     accountNotice = AccountNotice.saveFailed;
     notifyListeners();
+    return false;
   }
 }
 

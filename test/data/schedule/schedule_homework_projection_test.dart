@@ -78,35 +78,41 @@ void main() {
     ];
 
     final overlays = {
-      'cx\u0000ignored': HomeworkScheduleOverlay(
+      'hw:cx:c1:ignored': HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 'ignored',
         disposition: HomeworkOverlayDisposition.ignored,
       ),
-      'cx\u0000doneToday': HomeworkScheduleOverlay(
+      'hw:cx:c1:doneToday': HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 'doneToday',
         disposition: HomeworkOverlayDisposition.manuallyDone,
         doneDate: today,
       ),
-      'cx\u0000doneYesterday': HomeworkScheduleOverlay(
+      'hw:cx:c1:doneYesterday': HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 'doneYesterday',
         disposition: HomeworkOverlayDisposition.manuallyDone,
         doneDate: today.subtract(const Duration(days: 1)),
       ),
-      'cx\u0000plannedOverdue': HomeworkScheduleOverlay(
+      'hw:cx:c1:plannedOverdue': HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 'plannedOverdue',
         plannedDate: today.subtract(const Duration(days: 2)),
       ),
-      'cx\u0000plannedToday': HomeworkScheduleOverlay(
+      'hw:cx:c1:plannedToday': HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 'plannedToday',
         plannedDate: today,
       ),
-      'cx\u0000plannedFuture': HomeworkScheduleOverlay(
+      'hw:cx:c1:plannedFuture': HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 'plannedFuture',
         plannedDate: today.add(const Duration(days: 3)),
       ),
@@ -185,19 +191,22 @@ void main() {
       _todo(taskId: 'c', title: '已完成测试', courseTitle: '大学物理'),
     ];
     final overlays = {
-      'cx\u0000a': HomeworkScheduleOverlay(
+      'hw:cx:c1:a': HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 'a',
         plannedDate: targetDay,
         plannedTime: '14:00',
       ),
-      'cx\u0000b': HomeworkScheduleOverlay(
+      'hw:cx:c1:b': HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 'b',
         disposition: HomeworkOverlayDisposition.ignored,
       ),
-      'cx\u0000c': HomeworkScheduleOverlay(
+      'hw:cx:c1:c': HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 'c',
         disposition: HomeworkOverlayDisposition.manuallyDone,
         doneDate: targetDay,

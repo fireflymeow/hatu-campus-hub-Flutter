@@ -11,7 +11,9 @@ import '../../l10n/l10n.dart';
 import '../app/app_providers.dart';
 import '../homework/homework_plugin.dart';
 import '../homework/homework_providers.dart';
+import '../homework/homework_registry.dart' show homeworkPluginSessionsProvider;
 import '../homework/homework_vault_store.dart';
+import 'bundled_plugin_suites.dart' show bundledPluginSeedPreferenceKey;
 import 'declarative_homework_plugin.dart';
 import 'plugin_package.dart';
 import 'runtime/plugin_js_sandbox.dart';
@@ -515,6 +517,32 @@ class InstalledPluginsNotifier extends AsyncNotifier<InstalledPluginsState> {
   Future<void> applyPlan(PluginChangePlan plan, {HomeworkVaultStore? vault}) =>
       _commit((_) => plan, confirmed: true, vault: vault);
 
+  Future<void> installBundledSuites(List<HatuPluginSuite> suites) async {
+    var installed = false;
+    await _mutate((current) async {
+      if (current != const InstalledPluginsState.empty()) return current;
+      final store = await ref.read(appStoreProvider.future);
+      if (await store.readDevicePreference(bundledPluginSeedPreferenceKey) !=
+              null ||
+          await store.readDevicePreference(installedPluginsPreferenceKey) !=
+              null) {
+        return current;
+      }
+      var next = current;
+      for (final suite in suites) {
+        final plan = next.planInstall(suite);
+        if (!plan.canApply) throw StateError(plan.error ?? suite.id);
+        next = plan._after;
+      }
+      installed = next != current;
+      return next;
+    });
+    if (installed && ref.mounted) {
+      final store = await ref.read(appStoreProvider.future);
+      await store.writeDevicePreference(bundledPluginSeedPreferenceKey, '1');
+    }
+  }
+
   Future<void> _commit(
     PluginChangePlan Function(InstalledPluginsState) makePlan, {
     bool confirmed = false,
@@ -537,12 +565,26 @@ class InstalledPluginsNotifier extends AsyncNotifier<InstalledPluginsState> {
         throw StateError(_l10n.pluginManagerConfirmDisableRequired);
       }
       final id = plan._removedId;
-      if (id == null) return plan._after;
-      final removed = current.findById(id)!;
-      final platform = ref.read(reminderPlatformProvider);
-      final store = await ref.read(appStoreProvider.future);
+      final retired = plan._retiredHomework;
+      if (id == null && retired == null) return plan._after;
+      final suiteId = id ?? retired!.suiteId;
+      final oldSuite = current.findById(suiteId)!;
+      final oldHomework =
+          retired?.spec ?? oldSuite.contributes.homeworkProviders.firstOrNull;
       // 先停用并保留清单，清理失败或进程退出后仍可再次卸载。
-      final disabled = current.planSetSuiteEnabled(id, false)._after;
+      final toggle = current.toggleFor(suiteId);
+      final disabled = id != null || !plan._after.isSuiteEnabled(suiteId)
+          ? current.planSetSuiteEnabled(suiteId, false)._after
+          : current._withToggle(
+              suiteId,
+              toggle.copyWith(
+                disabledHomeworkIds: {
+                  ...toggle.disabledHomeworkIds,
+                  oldHomework!.id,
+                },
+              ),
+            );
+      final store = await ref.read(appStoreProvider.future);
       if (disabled != current) {
         await store.writeDevicePreference(
           installedPluginsPreferenceKey,
@@ -551,16 +593,32 @@ class InstalledPluginsNotifier extends AsyncNotifier<InstalledPluginsState> {
         if (!ref.mounted) throw StateError('Plugin manager disposed');
         state = AsyncData(disabled);
       }
-      if (removed.type == HatuPluginType.academic) {
-        await store.clearAcademicSuiteData(id, platform);
-      }
-      for (final spec in removed.contributes.homeworkProviders) {
+      if (oldHomework != null) {
+        // 先应用停用状态，让旧运行器取消在途任务，再等待保险库串行清理。
+        ref.invalidate(homeworkPluginSessionsProvider);
+        switch (oldHomework.driver) {
+          case HomeworkDriverKind.chaoxing:
+            ref.invalidate(chaoxingControllerProvider);
+          case HomeworkDriverKind.ityxb:
+            ref.invalidate(ityxbControllerProvider);
+          case HomeworkDriverKind.declarative:
+          case HomeworkDriverKind.js:
+            break;
+        }
         final homeworkVault =
             vault ?? ref.read<HomeworkVaultStore>(homeworkVaultStoreProvider);
-        await homeworkVault.clearPlugin(spec.id);
+        await homeworkVault.clearPlugin(oldHomework.id);
       }
-      if (removed.hasTimetable) {
-        await store.deleteDevicePreference(pluginTimetableStorageKey(id));
+      if (id != null) {
+        if (oldSuite.type == HatuPluginType.academic) {
+          await store.clearAcademicSuiteData(
+            id,
+            ref.read(reminderPlatformProvider),
+          );
+        }
+        if (oldSuite.hasTimetable) {
+          await store.deleteDevicePreference(pluginTimetableStorageKey(id));
+        }
       }
       return plan._after;
     });

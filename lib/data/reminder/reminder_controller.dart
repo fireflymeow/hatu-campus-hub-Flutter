@@ -49,18 +49,23 @@ class ReminderController {
   Future<void> scheduleChanged(String expectedAccount) =>
       _run(() => schedules.reconcile(expectedAccount: expectedAccount));
 
-  Future<void> reconcile() => _notify(_reconcile);
+  Future<void> reconcile({bool preserveDueScheduleAlarms = true}) => _notify(
+    () async {
+      try {
+        await courses.reconcile();
+      } finally {
+        await schedules.reconcile(preserveDueAlarms: preserveDueScheduleAlarms);
+      }
+    },
+  );
 
-  Future<void> _reconcile() async {
+  Future<void> updateSettings(ReminderSettings settings) => _notify(() async {
     try {
-      await courses.reconcile();
+      await courses.updateSettings(settings);
     } finally {
-      await schedules.reconcile();
+      if (settings.hideLockScreenDetails) await schedules.reconcile();
     }
-  }
-
-  Future<void> updateSettings(ReminderSettings settings) =>
-      _notify(() => courses.updateSettings(settings));
+  });
 
   Future<void> finishPermissionGuide(String account, {required bool request}) =>
       _notify(() => courses.finishPermissionGuide(account, request: request));

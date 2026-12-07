@@ -10,6 +10,7 @@ class PluginChangePlan {
     Set<String> disabled = const {},
     Set<String> missing = const {},
     this.error,
+    this._retiredHomework,
     String? removedId,
   }) : disabledSuiteIds = Set.unmodifiable(disabled),
        missingTargets = Set.unmodifiable(missing),
@@ -20,6 +21,7 @@ class PluginChangePlan {
   final InstalledPluginsState _before;
   final InstalledPluginsState _after;
   final String? _removedId;
+  final ({String suiteId, HomeworkProviderPluginSpec spec})? _retiredHomework;
   final Set<String> disabledSuiteIds;
   final Set<String> missingTargets;
   final String? error;
@@ -78,6 +80,7 @@ extension PluginStatePlans on InstalledPluginsState {
     InstalledPluginsState next, {
     String? enabling,
     String? removedId,
+    ({String suiteId, HomeworkProviderPluginSpec spec})? retiredHomework,
     Set<String> disabled = const {},
   }) {
     final affected = {...disabled};
@@ -141,6 +144,7 @@ extension PluginStatePlans on InstalledPluginsState {
       next,
       disabled: affected,
       removedId: removedId,
+      retiredHomework: retiredHomework,
     );
   }
 
@@ -244,6 +248,8 @@ extension PluginStatePlans on InstalledPluginsState {
       );
     }
     final changed = old != null && _securityScope(old) != _securityScope(suite);
+    final oldHomework = old?.contributes.homeworkProviders.firstOrNull;
+    final nextHomework = c.homeworkProviders.firstOrNull;
     final newAcademic = old == null && suite.type == HatuPluginType.academic;
     final enabled =
         newAcademic ||
@@ -281,12 +287,27 @@ extension PluginStatePlans on InstalledPluginsState {
         floatingBallPosition: floatingBallPosition,
       ),
       disabled: {if (old != null && isSuiteEnabled(id) && !enabled) id},
+      retiredHomework:
+          oldHomework != null && (oldHomework.id != nextHomework?.id || changed)
+          ? (suiteId: id, spec: oldHomework)
+          : null,
     );
   }
 
   String _securityScope(HatuPluginSuite suite) => jsonEncode({
     'permissions': suite.permissions.toSet().toList()..sort(),
     'hosts': suite.effectiveAllowedHosts.toList()..sort(),
+    'homework': [
+      for (final spec in suite.contributes.homeworkProviders)
+        {
+          'driver': spec.driver.name,
+          'login': spec.loginUrl,
+          'courses': spec.coursesEndpoint,
+          'tasks': spec.courseTasksEndpoint,
+          'trustedHttpHosts': spec.trustedHttpHosts.toList()..sort(),
+          'sessionCookies': spec.sessionCookies.toSet().toList()..sort(),
+        },
+    ],
     'hooks': [for (final hook in suite.contributes.hooks) hook.toJson()],
     'extensions': [
       for (final spec in suite.contributes.extensions) spec.toJson(),

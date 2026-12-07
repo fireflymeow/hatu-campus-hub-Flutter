@@ -22,10 +22,15 @@ class ProjectedHomeworkItem {
   final bool isUrgent72h;
   final bool isManuallyDone;
   final int overdueDays;
+
+  String get key => projectedHomeworkKey(todo);
 }
 
-String _overlayKey(AggregatedHomeworkTodo todo) =>
-    '${todo.task.pluginId}\u0000${todo.task.taskId}';
+String projectedHomeworkKey(AggregatedHomeworkTodo todo) => homeworkScheduleKey(
+  todo.task.pluginId,
+  todo.task.courseId,
+  todo.task.taskId,
+);
 
 /// `UnifiedHomeworkTask.deadline` 使用上海墙钟编码在 UTC 字段中，对比时先将瞬时 `now` 转为同口径墙钟。
 DateTime? _deadlineWallTime(DateTime? deadline) =>
@@ -46,7 +51,7 @@ int _compareProjectedActive(ProjectedHomeworkItem a, ProjectedHomeworkItem b) {
   if (courseCmp != 0) return courseCmp;
   final titleCmp = a.todo.task.title.compareTo(b.todo.task.title);
   if (titleCmp != 0) return titleCmp;
-  return _overlayKey(a.todo).compareTo(_overlayKey(b.todo));
+  return projectedHomeworkKey(a.todo).compareTo(projectedHomeworkKey(b.todo));
 }
 
 ProjectedHomeworkItem _buildItem({
@@ -103,7 +108,7 @@ projectTodayHomeworks({
   final completedToday = <ProjectedHomeworkItem>[];
 
   for (final todo in todos) {
-    final overlay = overlays[_overlayKey(todo)];
+    final overlay = overlays[projectedHomeworkKey(todo)];
     final disposition =
         overlay?.disposition ?? HomeworkOverlayDisposition.normal;
     if (disposition == HomeworkOverlayDisposition.ignored) continue;
@@ -198,7 +203,7 @@ projectDayHomeworks({
   final completed = <ProjectedHomeworkItem>[];
 
   for (final todo in todos) {
-    final overlay = overlays[_overlayKey(todo)];
+    final overlay = overlays[projectedHomeworkKey(todo)];
     final disposition =
         overlay?.disposition ?? HomeworkOverlayDisposition.normal;
     if (disposition == HomeworkOverlayDisposition.ignored) continue;
@@ -310,7 +315,7 @@ List<ProjectedHomeworkItem> searchHomeworks({
 
   final results = <ProjectedHomeworkItem>[];
   for (final todo in todos) {
-    final overlay = overlays[_overlayKey(todo)];
+    final overlay = overlays[projectedHomeworkKey(todo)];
     final disposition =
         overlay?.disposition ?? HomeworkOverlayDisposition.normal;
     if (disposition == HomeworkOverlayDisposition.ignored) continue;

@@ -935,9 +935,9 @@ class _ScheduleCalendarViewState extends State<ScheduleCalendarView> {
     required DateTime moment,
     required String keyPrefix,
   }) {
-    final itemKey = '${item.todo.task.pluginId}:${item.todo.task.taskId}';
+    final itemKey = item.key;
     return ScheduleHomeworkTile(
-      key: ValueKey('$keyPrefix:hw:$itemKey'),
+      key: ValueKey('$keyPrefix:$itemKey'),
       item: item,
       today: widget.today,
       now: moment,

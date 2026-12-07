@@ -511,7 +511,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAboutFeatureAiTitle => 'AI 只读助手';
 
   @override
-  String get settingsAboutFeatureAiBody => '自动执行仅限本地只读查询，课表与日程写入须人工确认';
+  String get settingsAboutFeatureAiBody => '支持校园查询与日程管理，受控操作按助手权限设置审批';
 
   @override
   String get settingsAboutFeatureFooter => '无自建后端：查询直接连接学校与相关平台系统。';
@@ -772,9 +772,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsAppearanceTitle => '显示与效果';
 
   @override
-  String get settingsAppearanceGlass => '调整玻璃效果';
-
-  @override
   String get settingsSyncTitle => '同步与缓存';
 
   @override
@@ -884,9 +881,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get loginAddressGo => '前往';
-
-  @override
-  String get loginAction => '登录';
 
   @override
   String get loginHintPending => '先登录一下。';
@@ -1102,9 +1096,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get timetableSchoolFallback => '湖南应用技术学院';
-
-  @override
-  String get timetableViewSwitch => '视图切换';
 
   @override
   String timetableViewSwitchCurrent(String view) {
@@ -2150,9 +2141,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get libraryDatabaseErrorHttpFailed => '数据库这会儿给不了页面，等会儿再试。';
-
-  @override
-  String get homeworkCxLogin => '登录超星';
 
   @override
   String get homeworkItyxbLogin => '登录传智';
@@ -3603,9 +3591,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiHubOpenAiSettings => 'AI 设置';
 
   @override
-  String get aiHubOpenSettingsShort => '去配置';
-
-  @override
   String get aiHubNoModelChipLabel => '未配置模型';
 
   @override
@@ -3666,66 +3651,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiHubPulseTitle => '今日校园动态';
 
   @override
-  String get aiHubBriefingTitle => 'AI 今日简报';
-
-  @override
-  String get aiHubBriefingPreviewTitle => '今天先看这里';
-
-  @override
-  String get aiHubBriefingNowLabel => '现在';
-
-  @override
-  String get aiHubBriefingSuggestLabel => '建议';
-
-  @override
-  String get aiHubBriefingNextLabel => '接下来';
-
-  @override
   String get aiHubBriefingNoEvents => '今天没有需要特别留意的事项，可以按自己的节奏安排。';
 
   @override
-  String get aiHubBriefingOpenChat => '进入对话';
-
-  @override
-  String get aiHubBriefingConfiguredHint => '配置模型后，我可以结合你的校园数据给出更具体的安排建议。';
-
-  @override
   String get aiHubBriefingPromptHint => '结合课表、作业、日程和通知，帮你安排今天';
-
-  @override
-  String aiHubBriefingSummary(
-    int courseCount,
-    int homeworkCount,
-    int scheduleCount,
-    String focus,
-  ) {
-    return '今天有 $courseCount 节课、$homeworkCount 项待交作业和 $scheduleCount 项日程。$focus';
-  }
-
-  @override
-  String aiHubBriefingFocusHomework(String title) {
-    return '优先留意「$title」。';
-  }
-
-  @override
-  String aiHubBriefingFocusCourse(String title, String subtitle) {
-    return '下一节是「$title」，$subtitle。';
-  }
-
-  @override
-  String aiHubBriefingActionNow(String title) {
-    return '先处理「$title」';
-  }
-
-  @override
-  String aiHubBriefingActionSuggest(String title) {
-    return '去看看「$title」';
-  }
-
-  @override
-  String aiHubBriefingActionNext(String title) {
-    return '准备「$title」';
-  }
 
   @override
   String get aiHubPulseZeroTokenBadge => '本地实时聚合';
@@ -3743,10 +3672,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiHubPulseNoMoreCourseToday => '今日课程已结束';
 
   @override
-  String get aiHarnessAppearanceChange => '修改外观或课表显示设置';
+  String aiHarnessSetPreference(String setting, String value) {
+    return '将「$setting」设为「$value」';
+  }
 
   @override
-  String get aiHarnessReminderChange => '修改课程提醒设置';
+  String get aiHarnessSettingOn => '开启';
+
+  @override
+  String get aiHarnessTimetableView => '课表默认视图';
 
   @override
   String get aiHarnessHistory => '历史对话搜索';
@@ -3878,56 +3812,13 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get aiHubPulseAllClear => '今天很清净';
-
-  @override
   String get aiHubGenerateBriefingButton => 'AI 生成今日行动简报';
-
-  @override
-  String get aiHubGenerateBriefingPrompt =>
-      '请结合我今天的课表、未完成作业、日程和未读通知，生成一份简洁可执行的今日行动简报。';
 
   @override
   String get aiHubSectionCourses => '课程';
 
   @override
   String get aiHubSectionHomework => '作业';
-
-  @override
-  String get aiHubSectionSchedule => '日程';
-
-  @override
-  String get aiHubSectionNotices => '消息';
-
-  @override
-  String aiHubPulseCourseGroupCount(int count) {
-    return '今天 $count 节';
-  }
-
-  @override
-  String get aiHubPulseCourseGroupEmpty => '今日暂无课程';
-
-  @override
-  String get aiHubPulseCourseEndedTag => '已结束';
-
-  @override
-  String aiHubPulseHomeworkGroupCount(int count) {
-    return '$count 项待交';
-  }
-
-  @override
-  String get aiHubPulseHomeworkGroupEmpty => '暂无待交作业';
-
-  @override
-  String get aiHubPulseHomeworkUrgentTag => '临期';
-
-  @override
-  String aiHubPulseScheduleGroupCount(int count) {
-    return '今天 $count 项';
-  }
-
-  @override
-  String get aiHubPulseScheduleOverdueTag => '逾期';
 
   @override
   String aiHubPulseOverdueDaysLabel(int days) {
@@ -3942,9 +3833,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiHubCapScheduleImportTitle => '识图导日程';
-
-  @override
-  String get aiHubCapScheduleImportPrompt => '请帮我把图片或下面这段通知整理成个人日程：';
 
   @override
   String get aiHubCapScheduleImportDesc => '拍照或粘贴通知文字，整理成个人日程';
@@ -4321,9 +4209,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiHubMemoryCategoryLabel => '分类';
 
   @override
-  String get aiHubMemoryCategoryPreference => '个人偏好';
-
-  @override
   String get aiHubMemoryCategoryHabit => '作息习惯';
 
   @override
@@ -4337,9 +4222,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiHubMemoryCategoryLife => '校园生活';
-
-  @override
-  String get aiHubMemoryCategoryGoal => '近期目标';
 
   @override
   String get aiHubMemoryCategoryOther => '其他';
@@ -4713,9 +4595,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiHubMemorySavedToast => '已保存至个人记忆库';
 
   @override
-  String get aiHubMemoryDeletedToast => '已删除该条记忆';
-
-  @override
   String get aiHubMemoryClearedToast => '已清空该助手拥有的记忆';
 
   @override
@@ -5035,9 +4914,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get aiHubPersonaAvatarGallery => '从相册选择';
-
-  @override
   String get aiHubPersonaAvatarPhoto => '自定义照片';
 
   @override
@@ -5063,11 +4939,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiHubPersonaUnknown => '未知助手';
-
-  @override
-  String aiHubMemorySharedFrom(String name) {
-    return '来自「$name」';
-  }
 
   @override
   String get aiHubMemoryCore => '常驻';
@@ -5402,18 +5273,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiSettingsScheduleShared => '当前共用 AI 助手的模型。关闭「共用模型」后可单独选择。';
 
   @override
-  String get aiHarnessRequireApprovalHint => '每次修改设置或变更日程等受控操作前，均弹出审批卡片请你确认。';
+  String get aiHarnessRequireApprovalHint => '每项受控操作执行前都请你确认。';
 
   @override
-  String get aiHarnessAutoReviewHint => '自动审查每项操作，遇到高风险操作或无法判断时请你确认。';
+  String get aiHarnessAutoReviewHint => '自动审查受控操作，遇到高风险操作或无法判断时请你确认。';
 
   @override
-  String get aiHarnessFullAccessHint =>
-      '所有操作均免确认，包括提交作业和发出借阅申请。密码和 Cookie 始终不会交给 AI。';
+  String get aiHarnessFullAccessHint => '直接执行受控操作，包括删除日程和修改课程提醒。';
 
   @override
   String get aiHarnessFullAccessWarning =>
-      'AI 可能误删或改错日程、误提交作业或发出申请，也可能产生其他不可撤销的结果。开启后，这些操作将直接执行。';
+      '开启后，AI 可直接创建、修改或删除日程，也可直接修改应用设置与课程提醒。请确认是否开启。';
 
   @override
   String get aiHarnessFullAccessConfirm => '仍要开启';
@@ -5506,6 +5376,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiSettingsDeleteProvider => '删除供应商';
 
   @override
+  String get aiSettingsDeleteProviderFailed => '删除 AI 供应商失败';
+
+  @override
   String get aiSettingsCancel => '取消';
 
   @override
@@ -5574,6 +5447,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiSettingsNeedProviderId => '服务商 ID 还没填';
+
+  @override
+  String get aiSettingsDuplicateProviderId => '该服务商 ID 已存在，请更换 ID 或编辑现有配置';
+
+  @override
+  String get aiSettingsProviderChanged => '该服务商配置已变更，请重新打开编辑';
 
   @override
   String get aiSettingsNeedKey => '请填写 API Key';
@@ -5685,6 +5564,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiSettingsMissingModelId => '模型 ID 不能为空';
+
+  @override
+  String get aiSettingsDuplicateModelId => '该供应商已存在此模型 ID';
 
   @override
   String get aiSettingsBadInputContext => '输入上下文大小必须为正整数';
@@ -5823,57 +5705,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get settingsSyncIntervalOnOpen => '每次打开应用';
-
-  @override
-  String get settingsSyncIntervalOnOpenDesc => '打开应用就检查更新';
-
-  @override
-  String get settingsSyncIntervalHour1 => '每 1 小时';
-
-  @override
-  String get settingsSyncIntervalHour1Desc => '距离上次同步超过 1 小时就自动更新';
-
-  @override
-  String get settingsSyncIntervalHour3 => '每 3 小时';
-
-  @override
-  String get settingsSyncIntervalHour3Desc => '推荐：兼顾课表更新和电量';
-
-  @override
-  String get settingsSyncIntervalHour6 => '每 6 小时';
-
-  @override
-  String get settingsSyncIntervalHour6Desc => '一天大约检查 4 次';
-
-  @override
-  String get settingsSyncIntervalHour12 => '每 12 小时';
-
-  @override
-  String get settingsSyncIntervalHour12Desc => '每半天检查一次课表变化';
-
-  @override
-  String get settingsSyncIntervalHour24 => '每 24 小时';
-
-  @override
-  String get settingsSyncIntervalHour24Desc => '一天最多检查一次';
-
-  @override
   String get settingsSyncIntervalManual => '仅手动更新';
-
-  @override
-  String get settingsSyncIntervalManualDesc => '不自动同步，需要时自己点同步';
-
-  @override
-  String settingsSyncIntervalUpdatedTemplate(String label) {
-    return '课表自动更新改成：$label';
-  }
-
-  @override
-  String get settingsSyncIntervalSaveFailed => '更新频率没保存上，再试一次。';
-
-  @override
-  String get settingsSyncIntervalTitle => '自动更新课表';
 
   @override
   String get profileNicknameUpdated => '昵称已更新';
@@ -6422,6 +6254,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiErrorInvalidEndpoint => '接口地址必须是能打开的 HTTP 或 HTTPS 链接';
 
   @override
+  String get aiErrorEndpointOriginMismatch => '模型端点必须与供应商地址使用相同的协议、主机和端口';
+
+  @override
   String get aiErrorEmptyModelId => '模型 ID 不能为空';
 
   @override
@@ -6499,6 +6334,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get aiErrorMissingResponseStream => '模型没有返回响应流';
+
+  @override
+  String get aiErrorIncompleteResponse => '模型响应未完整结束，请重试';
 
   @override
   String get aiErrorInvalidJsonObject => '接口没有返回有效的 JSON 对象';

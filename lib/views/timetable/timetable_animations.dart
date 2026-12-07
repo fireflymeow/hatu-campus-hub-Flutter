@@ -147,32 +147,21 @@ abstract final class TimetableMotion {
 
 /// 基于 [SpringSimulation] 的确定性弹簧曲线，在 `t == 1.0` 时严格收束到 `1.0`。
 class SpringCurve extends Curve {
-  SpringCurve({
-    required double stiffness,
-    required double damping,
-    double mass = 1.0,
-    double? settleSeconds,
-  }) : _sim = SpringSimulation(
-         SpringDescription(mass: mass, stiffness: stiffness, damping: damping),
-         0.0,
-         1.0,
-         0.0,
-       ),
-       _settleSeconds =
-           settleSeconds ?? _estimateSettleSeconds(stiffness, damping, mass);
+  SpringCurve({required double stiffness, required double damping})
+    : _sim = SpringSimulation(
+        SpringDescription(mass: 1.0, stiffness: stiffness, damping: damping),
+        0.0,
+        1.0,
+        0.0,
+      ),
+      _settleSeconds = _estimateSettleSeconds(stiffness, damping);
 
   final SpringSimulation _sim;
   final double _settleSeconds;
 
-  double get settleMs => _settleSeconds * 1000.0;
-
-  static double _estimateSettleSeconds(
-    double stiffness,
-    double damping,
-    double mass,
-  ) {
-    final w0 = math.sqrt(stiffness / mass);
-    final zeta = damping / (2 * math.sqrt(stiffness * mass));
+  static double _estimateSettleSeconds(double stiffness, double damping) {
+    final w0 = math.sqrt(stiffness);
+    final zeta = damping / (2 * w0);
     final decay = zeta < 1.0 ? zeta * w0 : w0;
     if (decay <= 0.1) {
       return 0.65;

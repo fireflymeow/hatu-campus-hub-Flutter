@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hatucampushub/app/brand.dart';
-import 'package:hatucampushub/data/app/app_state.dart';
 import 'package:hatucampushub/data/app/sync_status.dart';
 import 'package:hatucampushub/data/core/course.dart';
 import 'package:hatucampushub/data/core/school_clock.dart';
@@ -189,11 +188,6 @@ ReminderTimetableTarget? matchingReminderTargetFor(
   }
   return target;
 }
-
-ReminderTimetableTarget? matchingReminderTarget(
-  AppState state,
-  TimetableWeek? week,
-) => matchingReminderTargetFor(state.reminderTarget, week);
 
 List<Course> unscheduledCoursesOf(WeekTimetable snapshot) => [
   for (final course in snapshot.courses)

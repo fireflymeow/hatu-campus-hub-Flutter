@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n.dart';
 import '../app/app_providers.dart';
 import '../core/school_clock.dart';
+import '../reminder/reminder_identity.dart';
 import '../schedule/schedule_models.dart';
 import '../schedule/schedule_controller.dart';
 import '../schedule/schedule_provider.dart';
@@ -32,7 +33,6 @@ import 'ai_memory_index.dart';
 import 'ai_memory_recall.dart';
 import 'ai_harness_approval.dart';
 import 'ai_models.dart';
-import 'ai_plugin_bridge.dart';
 import 'ai_providers.dart';
 import 'ai_tool_registry.dart';
 
@@ -127,8 +127,8 @@ String get _campusBriefingPrompt =>
 
 final _explicitHarnessAnalysis = RegExp(
   r'^(?:请|帮我|请帮我|能否帮我)?\s*(?:分析|解读|评估)(?:一下)?\s*'
-  r'(?:(?:我的|我)?(?:本学期|这学期)的|我的)?'
-  r'(成绩|绩点|成绩单|账号资料|账号信息|日程|待办|课表|作业|培养方案|校园通知|空闲教室|教室借用记录)[。！!？?\s]*$',
+  r'(?:(?:我的|我)?(?<term>本学期|这学期)的?|我的)?'
+  r'(?<kind>成绩|绩点|成绩单|账号资料|账号信息|日程|待办|课表|作业|培养方案|校园通知|空闲教室|教室借用记录)[。！!？?\s]*$',
 );
 
 final _sensitiveMemory = RegExp(
@@ -190,7 +190,7 @@ Set<AiHarnessCardKind> _harnessAnalysisScopes(String text) {
   }
   final direct = switch (_explicitHarnessAnalysis
       .firstMatch(instruction)
-      ?.group(1)) {
+      ?.namedGroup('kind')) {
     '成绩' || '绩点' || '成绩单' => AiHarnessCardKind.grades,
     '账号资料' || '账号信息' => AiHarnessCardKind.account,
     '日程' || '待办' => AiHarnessCardKind.schedules,
@@ -327,7 +327,6 @@ class AiAssistantState {
   List<AiMemoryItem> get memories => memoryData.memories;
   List<AiMemoryRevision> get memoryRevisions => memoryData.revisions;
   List<AiMemoryOperation> get memoryOperations => memoryData.operations;
-  int? get lastCurationAt => memoryData.lastCurationAt;
 
   AiPersona get selectedPersona {
     for (final persona in personas) {
@@ -691,12 +690,6 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
     );
   }
 
-  void clearPendingAttachments() {
-    final current = state.value;
-    if (current == null || current.pendingAttachments.isEmpty) return;
-    state = AsyncData(current.copyWith(pendingAttachments: const []));
-  }
-
   Future<List<String>> _searchChatHistory(
     String query,
     CancelToken token,
@@ -772,7 +765,7 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
     AiPersona? persona,
     List<AiMemoryItem>? memories,
     DateTime? now,
-    String? pluginHints,
+    String pluginHints = '',
     AiMemoryRecallResult? recall,
     String? contextSummary,
   }) {
@@ -790,8 +783,6 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
     final timeStr =
         '${local.hour.toString().padLeft(2, '0')}:'
         '${local.minute.toString().padLeft(2, '0')}';
-
-    final resolvedPluginHints = pluginHints ?? _readDefaultPluginHints();
 
     final buf = StringBuffer()
       ..writeln('当前身份设定：${activePersona.name}（${activePersona.tagline}）')
@@ -857,10 +848,11 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
         ..writeln(summary);
     }
 
-    if (resolvedPluginHints != null && resolvedPluginHints.trim().isNotEmpty) {
+    final hints = pluginHints.trim();
+    if (hints.isNotEmpty) {
       buf
         ..writeln()
-        ..writeln(resolvedPluginHints.trim());
+        ..writeln(hints);
     }
 
     buf.writeln(
@@ -882,33 +874,6 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
       '6. 隐私与防越权：严禁索要、猜测或输出密码、Cookie、Session Token 或学号等敏感凭据；空闲教室引导只用 open_app_destination 跳转预填，绝不代交借教室审批。',
     );
     return buf.toString();
-  }
-
-  String? _readDefaultPluginHints() {
-    if (!ref.mounted) return null;
-    final sections = <String>[];
-    final bridgeHint = const HatuSuiteBridgeToolPlugin()
-        .buildSystemPromptSection(ref)
-        ?.trim();
-    if (bridgeHint != null && bridgeHint.isNotEmpty) {
-      sections.add(bridgeHint);
-    }
-    for (final plugin in ref.read(aiExternalToolPluginsProvider)) {
-      if (!plugin.isEnabled(ref)) continue;
-      final hint = plugin.buildSystemPromptSection(ref)?.trim();
-      if (hint != null && hint.isNotEmpty) {
-        sections.add(hint);
-      }
-    }
-    return sections.isEmpty ? null : sections.join('\n\n');
-  }
-
-  Future<void> sendSurfaceMessage(
-    AiSurfaceBlock surface,
-    String componentId,
-  ) async {
-    final text = surface.messageForButton(componentId);
-    if (text != null) await sendMessage(text);
   }
 
   /// 发送用户消息并启动支持多轮工具调用的流式对话生成。
@@ -1191,10 +1156,18 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
     );
     final currentUserText = userMessage.text;
     final analysisScopes = _harnessAnalysisScopes(currentUserText).toSet();
+    final currentGradeTermOnly =
+        analysisScopes.contains(AiHarnessCardKind.grades) &&
+        _explicitHarnessAnalysis
+                .firstMatch(currentUserText.trim())
+                ?.namedGroup('term') !=
+            null;
     if (!userMessage.userAuthored &&
         analysisScopes.contains(AiHarnessCardKind.grades)) {
       analysisScopes.remove(AiHarnessCardKind.grades);
     }
+    late Future<bool> Function(String summary, {required bool highRisk})
+    approveSetting;
     final registry = AiToolRegistry(
       ref: ref,
       now: _now,
@@ -1233,6 +1206,14 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
         isStillActive,
       ),
       analysisScopes: analysisScopes,
+      currentGradeTermOnly: currentGradeTermOnly,
+      expectedScheduleAccount: ref
+          .read(appControllerProvider)
+          .value
+          ?.state
+          .account,
+      approveSetting: (summary, {required highRisk}) =>
+          approveSetting(summary, highRisk: highRisk),
       onSaveMemory: (content, category) =>
           addMemory(content: content, category: category, fromDialogue: true),
     );
@@ -1383,12 +1364,16 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
         model: model,
         apiKey: apiKey,
         userInstruction: currentUserText,
-        operation: operation,
+        operation: {operation, ...rows}.join('\n'),
         requiresUserApproval: requiresUserApproval,
         cancelToken: cancelToken,
       );
       if (!isStillActive()) return false;
-      if (decision == AiHarnessReviewDecision.allow) return true;
+      final currentPermission = ref.read(aiHarnessPermissionProvider).value;
+      if (decision == AiHarnessReviewDecision.allow &&
+          currentPermission == permission) {
+        return true;
+      }
       final approval = AiHarnessCard(
         cardId: _nextId('harness-approval'),
         kind: AiHarnessCardKind.approval,
@@ -1411,6 +1396,17 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
       cards[cards.indexOf(approval)] = approval.resolve();
       return allowed && isStillActive();
     }
+
+    var settingDeclined = false;
+    approveSetting = (summary, {required highRisk}) async {
+      final approved = await approveOperation(
+        operation: summary,
+        rows: [summary],
+        requiresUserApproval: highRisk,
+      );
+      settingDeclined = !approved;
+      return approved;
+    };
 
     _flushPendingProgress = flushPendingProgress;
     _recordMarkdownRenderTime = throttle.recordRenderTime;
@@ -1495,30 +1491,11 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
           }
           publishProgress(streaming: true);
 
-          if (toolCall.name == 'control_app_setting') {
-            final args = toolCall.decodeArguments();
-            final action = args['action'];
-            final actionLabel = switch (action) {
-              'set_theme_mode' ||
-              'set_pure_black' ||
-              'set_timetable_view' => l10n.aiHarnessAppearanceChange,
-              'set_course_reminders' => l10n.aiHarnessReminderChange,
-              _ => null,
-            };
-            if (actionLabel != null &&
-                !await approveOperation(
-                  operation: actionLabel,
-                  rows: [actionLabel],
-                  requiresUserApproval: action == 'set_course_reminders',
-                )) {
-              break generation;
-            }
-          }
-
           var outcome = await registry.executeTool(
             toolCall,
             cancelToken: cancelToken,
           );
+          if (settingDeclined) break generation;
           if (!isStillActive()) break;
 
           final prepared = outcome.cards.firstOrNull;
@@ -1554,10 +1531,25 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
                         .where((task) => task.id == prepared.taskId)
                         .firstOrNull
                   : null;
+              if (prepared is AiScheduleMutationProposalCard &&
+                  oldTask == null) {
+                break generation;
+              }
               if (!await approveOperation(
-                operation: prepared is AiScheduleCreateProposalCard
-                    ? '创建 ${prepared.tasks.length} 项日程'
-                    : '变更 1 项日程，动作：${(prepared as AiScheduleMutationProposalCard).action.name}',
+                operation: switch (prepared) {
+                  AiScheduleCreateProposalCard(:final tasks) =>
+                    l10n.aiHubCardScheduleCreateTitle(tasks.length),
+                  AiScheduleMutationProposalCard(:final action) =>
+                    switch (action) {
+                      AiScheduleMutationAction.complete =>
+                        l10n.aiHubCardScheduleMutationComplete,
+                      AiScheduleMutationAction.reschedule =>
+                        l10n.aiHubCardScheduleMutationUpdate,
+                      AiScheduleMutationAction.delete =>
+                        l10n.aiHubCardScheduleMutationDelete,
+                    },
+                  _ => l10n.aiHarnessApprovalTitle,
+                },
                 account: scheduleBefore.owner.storageAccount,
                 requiresUserApproval:
                     prepared is AiScheduleMutationProposalCard &&
@@ -1577,9 +1569,17 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
                     },
                     [
                       prepared.taskTitle,
-                      ?prepared.targetDate,
-                      ?prepared.targetTime,
+                      if (oldTask!.date case final date?) dayText(date),
+                      ?oldTask.time,
                     ].join(' · '),
+                    if (prepared.action == AiScheduleMutationAction.reschedule)
+                      [
+                        prepared.targetDate ??
+                            (oldTask.date == null
+                                ? ''
+                                : dayText(oldTask.date!)),
+                        ?(prepared.targetTime ?? oldTask.time),
+                      ].join(' · '),
                   ],
                 ],
               )) {
@@ -1854,7 +1854,11 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
     if (!scheduleController.loaded) {
       await scheduleController.load();
     }
-    if (!ref.mounted) return false;
+    if (!ref.mounted ||
+        targetCard.scheduleOwnerKey !=
+            scheduleReminderOwnerKey(scheduleController.owner)) {
+      return false;
+    }
 
     final existingIds = {
       for (final task in scheduleController.data.tasks) task.id,
@@ -1939,7 +1943,11 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
     if (!scheduleController.loaded) {
       await scheduleController.load();
     }
-    if (!ref.mounted) return false;
+    if (!ref.mounted ||
+        targetCard.scheduleOwnerKey !=
+            scheduleReminderOwnerKey(scheduleController.owner)) {
+      return false;
+    }
 
     ScheduleTask? task;
     for (final item in scheduleController.data.tasks) {
@@ -1956,9 +1964,7 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
           final targetDay = task.repeat == null
               ? task.date ?? scheduleDay(_now())
               : scheduleDay(_now());
-          if (!task.isDoneOn(targetDay)) {
-            await scheduleController.toggle(task.id, targetDay);
-          }
+          await scheduleController.markDone(task.id, targetDay);
         case AiScheduleMutationAction.reschedule:
           final nextDate =
               targetCard.targetDate != null && targetCard.targetDate!.isNotEmpty

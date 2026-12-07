@@ -7,11 +7,8 @@ import 'execution_plan.dart';
 
 class ExecutionController
     extends FeatureQuery<String, List<ExecutionCourse>, String> {
-  ExecutionController(
-    FeatureReader reader, {
-    String initialQuery = '',
-    int initialReloadVersion = 0,
-  }) : super(reader, initialQuery, initialReloadVersion) {
+  ExecutionController(FeatureReader reader, {String initialQuery = ''})
+    : super(reader, initialQuery) {
     initialize();
   }
   @override

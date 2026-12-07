@@ -4,11 +4,22 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/l10n.dart';
 import '../app/app_providers.dart';
 import 'ai_client.dart';
 import 'ai_models.dart';
 
-enum AiHarnessPermission { requireApproval, autoReview, fullAccess }
+enum AiHarnessPermission {
+  requireApproval,
+  autoReview,
+  fullAccess;
+
+  String label(AppLocalizations l10n) => switch (this) {
+    requireApproval => l10n.aiHarnessRequireApproval,
+    autoReview => l10n.aiHarnessAutoReview,
+    fullAccess => l10n.aiHarnessFullAccess,
+  };
+}
 
 enum AiHarnessReviewDecision { allow, confirm, unavailable }
 
@@ -25,10 +36,10 @@ class AiHarnessPermissionNotifier extends AsyncNotifier<AiHarnessPermission> {
   Future<AiHarnessPermission> build() async {
     final store = await ref.watch(appStoreProvider.future);
     final raw = await store.readDevicePreference(_key);
-    for (final value in AiHarnessPermission.values) {
-      if (value.name == raw) return value;
-    }
-    return AiHarnessPermission.autoReview;
+    return AiHarnessPermission.values
+            .where((permission) => permission.name == raw)
+            .firstOrNull ??
+        AiHarnessPermission.autoReview;
   }
 
   Future<void> setPermission(AiHarnessPermission permission) {
@@ -61,13 +72,12 @@ Future<AiHarnessReviewDecision> reviewAiHarnessCall({
   CancelToken? cancelToken,
 }) async {
   if (cancelToken?.cancelError case final cancellation?) throw cancellation;
-  switch (permission) {
-    case AiHarnessPermission.requireApproval:
-      return AiHarnessReviewDecision.confirm;
-    case AiHarnessPermission.fullAccess:
-      return AiHarnessReviewDecision.allow;
-    case AiHarnessPermission.autoReview:
-      break;
+  if (permission == AiHarnessPermission.fullAccess) {
+    return AiHarnessReviewDecision.allow;
+  }
+  if (permission == AiHarnessPermission.requireApproval ||
+      requiresUserApproval) {
+    return AiHarnessReviewDecision.confirm;
   }
 
   final reviewerToken = CancelToken();
@@ -101,9 +111,7 @@ Future<AiHarnessReviewDecision> reviewAiHarnessCall({
     if (decoded is Map<String, dynamic> && decoded.length == 1) {
       switch (decoded['decision']) {
         case 'allow':
-          return requiresUserApproval
-              ? AiHarnessReviewDecision.confirm
-              : AiHarnessReviewDecision.allow;
+          return AiHarnessReviewDecision.allow;
         case 'confirm':
           return AiHarnessReviewDecision.confirm;
       }

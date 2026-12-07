@@ -82,8 +82,11 @@ internal class ReminderHost(private val app: HatuApplication) {
                         result.success(null)
                     }
                     "postScheduleNotice" -> {
-                        notices.postSchedule(call.arguments as Map<*, *>)
-                        result.success(null)
+                        if (notices.postSchedule(call.arguments as Map<*, *>)) {
+                            result.success(null)
+                        } else {
+                            result.error("permission_denied", null, null)
+                        }
                     }
                     "cancelScheduleNotice" -> {
                         notices.cancelSchedule(call.arguments as String)
@@ -91,6 +94,10 @@ internal class ReminderHost(private val app: HatuApplication) {
                     }
                     "cancelScheduleNotices" -> {
                         notices.cancelSchedules()
+                        result.success(null)
+                    }
+                    "protectScheduleNotices" -> {
+                        notices.protectSchedules()
                         result.success(null)
                     }
                     "diagnostics" -> result.success(notices.diagnostics() +

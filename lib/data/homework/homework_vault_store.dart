@@ -39,23 +39,22 @@ class HomeworkVaultBucket {
 
   static HomeworkVaultBucket? fromJson(Object? raw) {
     if (raw is! Map) return null;
-    final session =
-        raw['session'] is String && (raw['session'] as String).isNotEmpty
-        ? raw['session'] as String
-        : null;
-    final username =
-        raw['username'] is String &&
-            (raw['username'] as String).trim().isNotEmpty
-        ? (raw['username'] as String).trim()
-        : null;
-    final password =
-        raw['password'] is String && (raw['password'] as String).isNotEmpty
-        ? raw['password'] as String
-        : null;
+    final session = raw['session'];
+    final username = raw['username'];
+    final password = raw['password'];
+    if ((raw.containsKey('session') &&
+            (session is! String || session.isEmpty)) ||
+        ((raw.containsKey('username') || raw.containsKey('password')) &&
+            (username is! String ||
+                username.trim().isEmpty ||
+                password is! String ||
+                password.isEmpty))) {
+      return null;
+    }
     final bucket = HomeworkVaultBucket(
-      session: session,
-      username: username != null && password != null ? username : null,
-      password: username != null && password != null ? password : null,
+      session: session as String?,
+      username: (username as String?)?.trim(),
+      password: password as String?,
     );
     return bucket.isEmpty ? null : bucket;
   }
@@ -75,23 +74,28 @@ class HomeworkVaultStore {
   final SecureSecretStore _store;
   final KeySecurityLevelProbe _probe;
 
-  Future<Map<String, HomeworkVaultBucket>> _readAllLocked() async {
+  Future<Map<String, HomeworkVaultBucket>> _readAllLocked({
+    bool readOnly = false,
+  }) async {
     try {
       final envelope = await _store.read();
       if (envelope == null) return <String, HomeworkVaultBucket>{};
       final decoded = jsonDecode(envelope.value);
-      if (decoded is! Map) return <String, HomeworkVaultBucket>{};
+      if (envelope.account != _accountKey || decoded is! Map<String, dynamic>) {
+        throw const FormatException('Invalid homework vault payload');
+      }
       final result = <String, HomeworkVaultBucket>{};
       for (final entry in decoded.entries) {
-        if (entry.key is! String) continue;
         final bucket = HomeworkVaultBucket.fromJson(entry.value);
         if (bucket != null) {
-          result[entry.key as String] = bucket;
+          result[entry.key] = bucket;
+        } else if (!readOnly) {
+          throw const FormatException('Invalid homework vault bucket');
         }
       }
       return result;
     } on FormatException {
-      await _store.discardInvalid();
+      if (!readOnly) rethrow;
       return <String, HomeworkVaultBucket>{};
     }
   }
@@ -112,36 +116,50 @@ class HomeworkVaultStore {
     await _store.write(_accountKey, jsonEncode(payload));
   }
 
-  Future<HomeworkVaultBucket?> readBucket(String pluginId) =>
-      _store.serial(() async => (await _readAllLocked())[pluginId]);
+  Future<bool> _writeWithRollbackLocked(
+    Map<String, HomeworkVaultBucket> previous,
+    Map<String, HomeworkVaultBucket> next, {
+    bool Function()? shouldRollback,
+  }) async {
+    try {
+      await _writeAllLocked(next);
+      if (shouldRollback?.call() != true) return true;
+    } on Object {
+      // 安全存储可能已写入新值，随后才在提交确认阶段抛错。
+      await _writeAllLocked(previous);
+      rethrow;
+    }
+    await _writeAllLocked(previous);
+    return false;
+  }
+
+  Future<HomeworkVaultBucket?> readBucket(String pluginId) => _store.serial(
+    () async => (await _readAllLocked(readOnly: true))[pluginId],
+  );
 
   Future<void> writeSession(
     String pluginId,
     String? session, {
     bool Function()? shouldRollbackOnCancel,
   }) => _store.serial(() async {
-    final buckets = await _readAllLocked();
-    final current = buckets[pluginId] ?? const HomeworkVaultBucket();
+    final previous = await _readAllLocked();
+    final current = previous[pluginId] ?? const HomeworkVaultBucket();
     final next = session == null || session.isEmpty
         ? current.copyWith(clearSession: true)
         : current.copyWith(session: session);
+    final buckets = {...previous};
     if (next.isEmpty) {
       buckets.remove(pluginId);
     } else {
       buckets[pluginId] = next;
     }
-    await _writeAllLocked(buckets);
-    if (session != null &&
-        session.isNotEmpty &&
-        shouldRollbackOnCancel != null &&
-        shouldRollbackOnCancel()) {
-      if (current.isEmpty) {
-        buckets.remove(pluginId);
-      } else {
-        buckets[pluginId] = current;
-      }
-      await _writeAllLocked(buckets);
-    }
+    await _writeWithRollbackLocked(
+      previous,
+      buckets,
+      shouldRollback: session != null && session.isNotEmpty
+          ? shouldRollbackOnCancel
+          : null,
+    );
   });
 
   Future<(String, String)?> readCredentials(String pluginId) =>
@@ -169,7 +187,7 @@ class HomeworkVaultStore {
             }
             return null;
           }
-          final bucket = (await _readAllLocked())[pluginId];
+          final bucket = (await _readAllLocked(readOnly: true))[pluginId];
           if (bucket == null || !bucket.hasCredentials) return null;
           return (bucket.username!, bucket.password!);
         } on Object {
@@ -181,6 +199,7 @@ class HomeworkVaultStore {
     String pluginId,
     String username,
     String password, {
+    String? verifiedSession,
     bool Function()? isCancelled,
   }) => _store.serial(() async {
     final normalizedUser = username.trim();
@@ -191,24 +210,27 @@ class HomeworkVaultStore {
         SecretPurpose.homeworkVault,
         create: true,
       );
-      if (isCancelled?.call() == true || !level.canSavePassword) return false;
-      final buckets = await _readAllLocked();
-      final current = buckets[pluginId] ?? const HomeworkVaultBucket();
-      buckets[pluginId] = current.copyWith(
-        username: normalizedUser,
-        password: password,
-      );
-      await _writeAllLocked(buckets);
-      if (isCancelled?.call() == true) {
-        if (current.isEmpty) {
-          buckets.remove(pluginId);
-        } else {
-          buckets[pluginId] = current;
-        }
-        await _writeAllLocked(buckets);
+      if (isCancelled?.call() == true ||
+          (!level.canSavePassword && verifiedSession == null)) {
         return false;
       }
-      return true;
+      final previous = await _readAllLocked();
+      if (isCancelled?.call() == true) return false;
+      final current = previous[pluginId] ?? const HomeworkVaultBucket();
+      // 设备只能保存会话时，不能把它与另一账号残留的密码组合。
+      if (!level.canSavePassword && current.hasCredentials) return false;
+      final next = level.canSavePassword
+          ? current.copyWith(
+              session: verifiedSession,
+              username: normalizedUser,
+              password: password,
+            )
+          : HomeworkVaultBucket(session: verifiedSession);
+      final committed = await _writeWithRollbackLocked(previous, {
+        ...previous,
+        pluginId: next,
+      }, shouldRollback: isCancelled);
+      return committed && level.canSavePassword;
     } on Object {
       return false;
     }

@@ -211,8 +211,6 @@ class ClassroomQueryController extends ChangeNotifier {
   final _ready = Completer<void>();
   Future<void> get ready => _ready.future;
 
-  int _appliedRevision = 0;
-  int _requestedRevision = 0;
   bool _filtersBusy = false;
   CancelToken? _filterToken;
   CancelToken? _typeToken;
@@ -223,9 +221,16 @@ class ClassroomQueryController extends ChangeNotifier {
   void setPageActive(bool active) {
     if (!_valid || state.pageActive == active) return;
     if (!active) {
+      final interruptedInitial =
+          _queryToken != null && !state.searched && state.error == null;
       _queryToken?.cancel();
       _queryToken = null;
-      _publish(state.copyWith(pageActive: false));
+      _publish(
+        state.copyWith(
+          pageActive: false,
+          initialQueryStarted: !interruptedInitial && state.initialQueryStarted,
+        ),
+      );
       return;
     }
     _publish(state.copyWith(pageActive: true));
@@ -309,37 +314,13 @@ class ClassroomQueryController extends ChangeNotifier {
     _beginQuery(snapshot);
   }
 
-  /// 筛选还没好时先记住，等筛选完成后再查。
-  void applyQueryRevision(int revision) {
-    if (!_valid || revision <= _requestedRevision) return;
-    _requestedRevision = revision;
-    _resumeQuery();
-  }
-
   void _resumeQuery() {
     if (!_valid || !state.pageActive || state.busy || state.buildingBusy) {
       return;
     }
-    final revision = _requestedRevision;
-    if (revision <= _appliedRevision) {
-      if (state.canQuery && !state.initialQueryStarted) {
-        _beginQuery(state.draft, initial: true);
-      }
-      return;
-    }
-    _appliedRevision = revision;
-    final snapshot = state.applied;
-    if (snapshot != null) {
-      query(snapshot);
-      return;
-    }
-    if (state.canQuery) {
+    if (state.canQuery && !state.initialQueryStarted) {
       _beginQuery(state.draft, initial: true);
-      return;
     }
-    _publish(state.copyWith(initialQueryStarted: false));
-    _loadFilters();
-    _loadBuildings();
   }
 
   @override
@@ -599,7 +580,6 @@ class ClassroomQueryController extends ChangeNotifier {
     _state = next.busy == busy ? next : next.copyWith(busy: busy);
     notifyListeners();
     if (_ready.isCompleted || state.busy || state.buildingBusy) return;
-    if (state.pageActive && _requestedRevision > _appliedRevision) return;
     final filtersSettled = state.filtersReady || state.filterError != null;
     final buildingsSettled =
         state.buildingsReady || state.buildingError != null;

@@ -34,7 +34,11 @@ Future<void> startApp(ProviderContainer container) async {
       },
       openReminder: (payload) async {
         final app = await container.read(appControllerProvider.future);
-        await app.openReminderPayload(payload);
+        if (await app.openReminderPayload(payload)) {
+          container
+              .read(currentDestinationProvider.notifier)
+              .select(AppDestination.timetable);
+        }
       },
       openScheduleReminder: (payload) async {
         if (container
@@ -66,7 +70,6 @@ class _ForegroundReminders extends ConsumerStatefulWidget {
 class _ForegroundRemindersState extends ConsumerState<_ForegroundReminders>
     with WidgetsBindingObserver {
   final _foreground = StreamController<bool>.broadcast();
-  final _network = StreamController<bool>.broadcast();
   ForegroundRefreshConnector? _refreshConnector;
   bool _drewFirstFrame = false;
 
@@ -81,9 +84,7 @@ class _ForegroundRemindersState extends ConsumerState<_ForegroundReminders>
       final resumed = binding.lifecycleState == AppLifecycleState.resumed;
       _refreshConnector = ForegroundRefreshConnector(
         foreground: _foreground.stream,
-        validatedNetwork: _network.stream,
         initiallyForeground: resumed,
-        initiallyValidated: true,
         refresh: _refreshOnForeground,
       );
       if (resumed) {
@@ -97,7 +98,6 @@ class _ForegroundRemindersState extends ConsumerState<_ForegroundReminders>
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_refreshConnector?.dispose());
     unawaited(_foreground.close());
-    unawaited(_network.close());
     super.dispose();
   }
 

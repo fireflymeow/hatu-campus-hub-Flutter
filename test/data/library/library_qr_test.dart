@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -90,26 +89,16 @@ void main() {
       expect(target.bytes, isNull);
     }
   });
-  test(
-    'bundled and exported PNG match original Kotlin asset SHA-256',
-    () async {
-      final directory = await Directory.systemTemp.createTemp(
-        'library-qr-test',
-      );
-      addTearDown(() => directory.delete(recursive: true));
-      final file = await saveLibraryQr(directory);
-      final bytes = await file.readAsBytes();
-      expect(bytes, await loadLibraryQr());
-      expect(
-        SHA256Digest()
-            .process(bytes)
-            .map((b) => b.toRadixString(16).padLeft(2, '0'))
-            .join(),
-        'f174f4c97c85a0b9902057a2ab6d9fde9f050718b0e37ae446128f5b60aa1cae',
-      );
-      expect(await directory.list().length, 1);
-    },
-  );
+  test('bundled PNG matches original Kotlin asset SHA-256', () async {
+    final bytes = await loadLibraryQr();
+    expect(
+      SHA256Digest()
+          .process(bytes)
+          .map((b) => b.toRadixString(16).padLeft(2, '0'))
+          .join(),
+      'f174f4c97c85a0b9902057a2ab6d9fde9f050718b0e37ae446128f5b60aa1cae',
+    );
+  });
   test('WeChat targets only the fixed launcher and public nickname', () async {
     String? uri;
     expect(

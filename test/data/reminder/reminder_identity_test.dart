@@ -25,33 +25,42 @@ void main() {
     expect({guestKey, accountAKey, accountBKey}, hasLength(3));
   });
 
-  test('homeworkReminderTaskId 使用无 NUL 字符的可逆编码并保留原始 ID', () {
-    final simple = homeworkReminderTaskId('chaoxing', 'hw-1');
-    expect(simple, 'hw:chaoxing:hw-1');
+  test('homeworkScheduleKey 使用无 NUL 字符的可逆编码并保留原始 ID', () {
+    final simple = homeworkScheduleKey('chaoxing', 'course-1', 'hw-1');
+    expect(simple, 'hw:chaoxing:course-1:hw-1');
     expect(parseHomeworkReminderTaskId(simple), (
       pluginId: 'chaoxing',
+      courseId: 'course-1',
       taskId: 'hw-1',
     ));
 
     const urlTaskId = 'work::https://mooc1.chaoxing.com/work?id=1&a=2#top';
-    final encoded = homeworkReminderTaskId('chaoxing', urlTaskId);
+    final encoded = homeworkScheduleKey('chaoxing', 'course-1', urlTaskId);
     expect(encoded.startsWith('hw:'), isTrue);
     expect(encoded.contains('\u0000'), isFalse);
-    expect(':'.allMatches(encoded), hasLength(2));
+    expect(':'.allMatches(encoded), hasLength(3));
     expect(parseHomeworkReminderTaskId(encoded), (
       pluginId: 'chaoxing',
+      courseId: 'course-1',
       taskId: urlTaskId,
     ));
 
-    final withControlChars = homeworkReminderTaskId('p:1', 'a\u0000b/c');
+    final withControlChars = homeworkScheduleKey('p:1', 'c:2', 'a\u0000b/c');
     expect(withControlChars.contains('\u0000'), isFalse);
     expect(parseHomeworkReminderTaskId(withControlChars), (
       pluginId: 'p:1',
+      courseId: 'c:2',
       taskId: 'a\u0000b/c',
     ));
 
-    expect(() => homeworkReminderTaskId(' ', 'id'), throwsFormatException);
-    expect(() => homeworkReminderTaskId('cx', '  '), throwsFormatException);
+    expect(
+      () => homeworkScheduleKey(' ', 'course', 'id'),
+      throwsFormatException,
+    );
+    expect(
+      () => homeworkScheduleKey('cx', 'course', '  '),
+      throwsFormatException,
+    );
 
     for (final invalid in [
       '',
@@ -59,8 +68,9 @@ void main() {
       'hw:',
       'hw:cx:',
       'hw::id',
-      'hw:cx:id:extra',
-      'hw:cx:%ZZ',
+      'hw:cx:course:id:extra',
+      'hw:cx:course:%ZZ',
+      'hw:cx::id',
     ]) {
       expect(parseHomeworkReminderTaskId(invalid), isNull, reason: invalid);
     }

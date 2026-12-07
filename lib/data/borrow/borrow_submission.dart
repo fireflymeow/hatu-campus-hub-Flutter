@@ -89,12 +89,6 @@ class BorrowSubmission extends ChangeNotifier {
     return _repository.loadSetup(roomId, token: cancelToken ?? CancelToken());
   }
 
-  void editDraft(BorrowDraft draft) {
-    _draft = draft;
-    _confirmation = null;
-    _notify();
-  }
-
   void clearConfirmation() {
     if (_confirmation == null) return;
     _confirmation = null;

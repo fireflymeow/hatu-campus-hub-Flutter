@@ -176,8 +176,9 @@ class AppController implements FeatureReader {
         _check(_sameGeneration(startup));
         if (account.isNotEmpty) {
           final token = await _sessions.load(account);
-          final restored = await _loadAccount(account);
+          final (restored, revision) = await _loadAccount(account);
           _check(_sameGeneration(startup));
+          _timetableRevision = revision;
           final resumed = _session?.account == account ? _session : null;
           _session =
               resumed ??
@@ -215,7 +216,7 @@ class AppController implements FeatureReader {
     if (_sameGeneration(startup)) await refresh(force: renewed);
   }
 
-  Future<AppState> _loadAccount(String account) async {
+  Future<(AppState, int)> _loadAccount(String account) async {
     final snapshot = await _store.timetable.snapshot(account);
     final tables = snapshot.data?.timetables ?? const <int, WeekTimetable>{};
     final pending = await hasPendingBorrow?.call(account) ?? false;
@@ -225,8 +226,7 @@ class AppController implements FeatureReader {
     final weeks =
         snapshot.data?.schoolWeeks ??
         List<int>.unmodifiable(List.generate(maximum, (i) => i + 1));
-    _timetableRevision = snapshot.revision;
-    return AppState(
+    final restored = AppState(
       account: account,
       restoring: false,
       profile: snapshot.data?.profile,
@@ -238,6 +238,7 @@ class AppController implements FeatureReader {
       lastSuccessAt: success,
       borrowSubmissionPending: pending,
     );
+    return (restored, snapshot.revision);
   }
 
   int? _weekForToday(Map<int, WeekTimetable> tables) {
@@ -312,40 +313,28 @@ class AppController implements FeatureReader {
     );
   }
 
-  Future<void> openReminder(
-    int week,
-    Object target, {
-    required bool Function(String account, Map<int, WeekTimetable> tables)
-    matches,
-  }) async {
+  Future<bool> openReminderPayload(Map<Object?, Object?> payload) async {
+    final target = ReminderTimetableTarget.parse(payload);
+    if (target == null) return false;
     final generation = _generation;
     if (state.restoring) {
       unawaited(initialize());
       await _restored.future;
     }
-    if (!_disposed &&
-        generation == _generation &&
-        state.availableWeeks.contains(week) &&
-        matches(state.account, state.timetables)) {
-      _emit(state.copyWith(selectedWeek: week, reminderTarget: target));
+    if (_disposed ||
+        _transitioning ||
+        generation != _generation ||
+        state.semesterId != target.semesterId ||
+        !state.availableWeeks.contains(target.week) ||
+        !target.matches(
+          state.account,
+          state.timetables.values,
+          keyFor: _store.reminders.courseAccountKey,
+        )) {
+      return false;
     }
-  }
-
-  Future<void> openReminderPayload(Map<Object?, Object?> payload) async {
-    final target = ReminderTimetableTarget.parse(payload);
-    if (target == null) return;
-    await openReminder(
-      target.week,
-      target,
-      matches: (account, tables) =>
-          !_transitioning &&
-          state.semesterId == target.semesterId &&
-          target.matches(
-            account,
-            tables.values,
-            keyFor: _store.reminders.courseAccountKey,
-          ),
-    );
+    _emit(state.copyWith(selectedWeek: target.week, reminderTarget: target));
+    return true;
   }
 
   void setWebLoginOpen(bool open) =>
@@ -727,29 +716,19 @@ class AppController implements FeatureReader {
         _check(_sameGeneration(scope));
         final previous = await _store.activeAccount();
         _check(_sameGeneration(scope));
-        if (previous.isNotEmpty && previous != account) {
-          _session = null;
-          _emit(
-            state.copyWith(
-              authenticated: false,
-              requiresLogin: true,
-              sessionSaved: false,
-              credentialsSaved: false,
-            ),
-          );
-          await _clearAccount(previous);
-        }
-        _check(_sameGeneration(scope));
-        final restored = await _loadAccount(account);
-        final saved = await _sessions.load(account) != null;
-        final credentialsSaved = await _credentials.load(account) != null;
+        final switching = previous.isNotEmpty && previous != account;
+        final (restored, revision) = await _loadAccount(account);
+        final saved = !switching && await _sessions.load(account) != null;
+        final credentialsSaved =
+            !switching && await _credentials.load(account) != null;
         _check(_sameGeneration(scope));
         await _store.setActiveAccount(account);
-        _check(_sameGeneration(scope));
+        // 后续换号会等待本次交接，活动账号落库后先让内存跟随。
         final sameAccount = state.account == account;
         _session = next;
         _revision++;
-        _pendingPassword = password;
+        _timetableRevision = revision;
+        if (_sameGeneration(scope)) _pendingPassword = password;
         _emit(
           restored.copyWith(
             authenticated: true,
@@ -762,6 +741,17 @@ class AppController implements FeatureReader {
                 : restored.selectedWeek,
           ),
         );
+        if (switching) {
+          try {
+            await _clearAccount(previous);
+          } on Object catch (error) {
+            if (_sameGeneration(scope)) {
+              _emit(
+                state.copyWith(error: error, issue: AppIssue.storageFailed),
+              );
+            }
+          }
+        }
         await onRestoreAccount?.call(account);
         await reminders?.restoreAccount(account);
       });
@@ -770,6 +760,8 @@ class AppController implements FeatureReader {
       try {
         // Web 登录完成后的首轮同步直接导入课表，后续刷新再记录尝试时间戳。
         await _sync(current, next);
+      } on SchoolAuthenticationException catch (error) {
+        await _expire(current, next, syncError: error);
       } finally {
         if (_active(current, next) && _pendingPassword != null) {
           _emit(state.copyWith(saveCredentialPrompt: true));
@@ -793,9 +785,9 @@ class AppController implements FeatureReader {
       final account = await _store.activeAccount();
       await _clearAccount(account);
       await _store.setActiveAccount('');
+      _emit(const AppState(restoring: false, syncing: true));
       // 活动账号已空或与 owner 失配时，上面的按账号清理碰不到残留闹钟。
       await reminders?.restoreAccount('');
-      if (_sameGeneration(scope)) _emit(const AppState(restoring: false));
     });
   }, logout: true);
 
@@ -805,7 +797,7 @@ class AppController implements FeatureReader {
       _credentials.clear(),
       if (account.isNotEmpty) _store.clearAccount(account),
       if (account.isNotEmpty && onClearAccount != null)
-        onClearAccount!(account),
+        Future.sync(() => onClearAccount!(account)),
       if (account.isNotEmpty && reminders != null)
         reminders!.clearAccount(account),
     ]);
@@ -1005,7 +997,12 @@ class AppController implements FeatureReader {
     _featureTokens.add(token);
     bool active() => !token.isCancelled && _active(scope, session);
     try {
-      final version = await _store.features.version(key);
+      FeatureCacheVersion? version;
+      try {
+        version = await _store.features.version(key);
+      } on Object {
+        // 读不到版本时仍可在线查询，但无法安全更新缓存。
+      }
       _check(active());
       try {
         final response = await _request(token, () {
@@ -1021,7 +1018,8 @@ class AppController implements FeatureReader {
         });
         _check(active());
         validate(response.body);
-        if (version != null &&
+        final expectedVersion = version;
+        if (expectedVersion != null &&
             response.meta.cachedAt == 0 &&
             !response.meta.refreshFailed) {
           try {
@@ -1030,7 +1028,7 @@ class AppController implements FeatureReader {
                 key,
                 response,
                 validate: validate,
-                expectedVersion: version,
+                expectedVersion: expectedVersion,
                 isCurrent: active,
               ),
             );

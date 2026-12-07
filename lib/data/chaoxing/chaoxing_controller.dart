@@ -40,6 +40,8 @@ class ChaoxingController extends HomeworkController<HomeworkCourse> {
 
   AppStore? _metaStore;
   bool _metaLoaded = false;
+  int _identityRevision = 0;
+  Future<void> _metaWrites = Future.value();
   bool _disposed = false;
   String? uid;
   String? displayName;
@@ -62,9 +64,16 @@ class ChaoxingController extends HomeworkController<HomeworkCourse> {
   }
 
   Future<void> _loadPersistedMeta(AppStore store) async {
+    final revision = _identityRevision;
     try {
       final raw = await store.readDevicePreference(metaPreferenceKey);
-      if (_disposed || raw == null || raw.trim().isEmpty) return;
+      if (_disposed ||
+          !identical(_metaStore, store) ||
+          revision != _identityRevision ||
+          raw == null ||
+          raw.trim().isEmpty) {
+        return;
+      }
       final decoded = jsonDecode(raw);
       if (decoded is! Map<String, dynamic>) return;
       final storedUid = decoded['uid'];
@@ -74,7 +83,9 @@ class ChaoxingController extends HomeworkController<HomeworkCourse> {
         uid = storedUid.trim();
         changed = true;
       }
-      if (displayName == null &&
+      if (uid != null &&
+          uid == storedUid &&
+          displayName == null &&
           storedName is String &&
           storedName.trim().isNotEmpty) {
         displayName = storedName.trim();
@@ -86,32 +97,33 @@ class ChaoxingController extends HomeworkController<HomeworkCourse> {
     }
   }
 
-  Future<void> _persistMeta() async {
+  Future<void> _persistMeta() {
     final store = _metaStore;
-    if (store == null) return;
-    try {
-      if ((uid == null || uid!.isEmpty) &&
-          (displayName == null || displayName!.isEmpty)) {
-        await store.deleteDevicePreference(metaPreferenceKey);
-      } else {
-        await store.writeDevicePreference(
-          metaPreferenceKey,
-          jsonEncode({
-            if (uid != null && uid!.isNotEmpty) 'uid': uid,
-            if (displayName != null && displayName!.isNotEmpty)
-              'displayName': displayName,
-          }),
-        );
+    if (store == null) return Future.value();
+    final account = uid;
+    final name = displayName;
+    return _metaWrites = _metaWrites.then((_) async {
+      try {
+        if (account == null) {
+          await store.deleteDevicePreference(metaPreferenceKey);
+        } else {
+          await store.writeDevicePreference(
+            metaPreferenceKey,
+            jsonEncode({'uid': account, 'displayName': ?name}),
+          );
+        }
+      } on Object {
+        // 元信息持久化失败不影响主流程。
       }
-    } on Object {
-      // 元信息持久化失败不影响主流程。
-    }
+    });
   }
 
   void _syncUidFromCookie(String? raw) {
     final parsed = parseCxCookieUid(raw);
     if (parsed != null && parsed != uid) {
+      _identityRevision++;
       uid = parsed;
+      displayName = null;
       unawaited(_persistMeta());
     }
   }
@@ -155,6 +167,7 @@ class ChaoxingController extends HomeworkController<HomeworkCourse> {
 
   Future<void> logout() async {
     begin(endSession: true);
+    _identityRevision++;
     cookie = null;
     courses = [];
     loaded = false;
@@ -170,6 +183,14 @@ class ChaoxingController extends HomeworkController<HomeworkCourse> {
     final clearMeta = _persistMeta();
     if (!_disposed) notifyListeners();
     await Future.wait([clearVault, clearMeta]);
+  }
+
+  @override
+  Future<void> refresh({String? replacement}) {
+    if (replacement != null && validCookie(replacement)) {
+      _syncUidFromCookie(replacement);
+    }
+    return super.refresh(replacement: replacement);
   }
 
   @override
@@ -198,14 +219,14 @@ class ChaoxingController extends HomeworkController<HomeworkCourse> {
 
   @override
   Future<List<HomeworkCourse>> snapshot(String raw, CancelToken token) async {
-    _syncUidFromCookie(raw);
     final result = await repo.snapshot(raw, schoolWallTime(clock()), token);
-    final name = repo.lastUserName?.trim();
+    checkActive(token);
+    final name = result.displayName?.trim();
     if (name != null && name.isNotEmpty && name != displayName) {
       displayName = name;
       unawaited(_persistMeta());
     }
-    return result;
+    return result.courses;
   }
 
   @override

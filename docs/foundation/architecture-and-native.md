@@ -154,11 +154,14 @@
 | `replaceScheduleAlarms` | Dart → Android | `{"accountKey": String?, "alarms": [{"taskId", "atMillis"}], "keepTaskIds": List<String>}` | `null`；统一使用请求码 `431` + 独立 URI `hatucampushub://schedule/reminder/<taskId>` 区分 `PendingIntent`，先持久化 `flutter_reminder_alarms` 再注册 |
 | `postCourseNotice` | Dart → Android | 课程提醒载荷（含 `instanceKey`, `accountKey`, `openPayload`, `startMillis`, `alert`, `promote`, `hideLockScreenDetails`, `progress`, `courses`） | `bool`（通知权限及渠道允许时返回 `true`）；API 36.1+ 先反射探测 `canPostPromotedNotifications` 再启用 `ProgressStyle` 实况通知 |
 | `cancelCourseNotice` / `cancelCourseNotices` | Dart → Android | `String instanceKey` / 无 | `null` |
-| `postScheduleNotice` / `cancelScheduleNotice` / `cancelScheduleNotices` | Dart → Android | `{"accountKey", "taskId", "title", "subtitle", "date", "dueMillis", "hideLockScreenDetails"}` / `String taskId` / 无 | `null`；使用独立渠道 `schedule_reminders`（`SCHEDULES`）、tag `schedule_reminder:<taskId>`；未来 `dueMillis` 启用倒计时，`hideLockScreenDetails == true` 启用锁屏 `VISIBILITY_PRIVATE` + 脱敏公共版本 |
+| `postScheduleNotice` / `cancelScheduleNotice` / `cancelScheduleNotices` | Dart → Android | `{"accountKey", "taskId", "title", "subtitle", "date", "dueMillis", "hideLockScreenDetails"}` / `String taskId` / 无 | 成功返回 `null`；投递因权限或频道关闭而被拒绝时返回 `permission_denied`。使用独立渠道 `schedule_reminders`（`SCHEDULES`）、tag `schedule_reminder:<taskId>`；未来 `dueMillis` 启用倒计时，`hideLockScreenDetails == true` 启用锁屏 `VISIBILITY_PRIVATE` + 脱敏公共版本 |
+| `protectScheduleNotices` | Dart → Android | 无；开启锁屏隐私后处理仍公开的已发日程通知 | `null`；原位更新通知的锁屏脱敏版本且不重复提醒，无法安全更新时撤回 |
 | `diagnostics` | Dart → Android | 无 | `Map`：`notificationsAllowed`, `channelEnabled`, `scheduleChannelEnabled`, `exactAlarmsAllowed`, `promotionSupported`, `promotionAllowed`, `promotable`, `actuallyPromoted` |
 | `requestNotificationPermission` | Dart → Android | 无（API 33+ 弹 `POST_NOTIFICATIONS`，低版本跳通知设置页） | `bool`；权限请求码 `NOTIFICATION_REQUEST = 804`，授权回调后自动向 Dart 派发 `reconcile` |
 | `openPermissionSettings` | Dart → Android | `String permission`（`notifications` / `exactAlarms` / `promotion`，OEM 缺失页面时自动回退应用详情页） | `bool` |
 | `showApp` / `openCourseReminder` / `openScheduleReminder` / `onCourseAlarm` / `onCourseDay` / `onCourseProgress` / `stopCourse` / `dismissCourse` / `onScheduleAlarm` / `reconcile` | Android → Dart | 由 `ReminderHost.deliver`（8 秒 `BROADCAST_TIMEOUT_MILLIS` 保护 `BroadcastReceiver.goAsync()`）或 `MainActivity.openReminder` 路由跳转派发 | 无返回值（失败或缺失均记录日志并结束 `PendingResult`） |
+
+系统恢复广播派发 `reconcile` 时附带 `systemRecovery: true`，重新安排未来闹钟。通知权限回调使用普通对账，保留等待系统回调的有效到期闹钟。
 
 #### 3) `hatucampushub/library_qr_gallery`（`LibraryQrGalleryHost.kt` ↔ `lib/data/library/library_qr_export.dart`）
 
@@ -237,7 +240,7 @@
 - **模型请求与本地卡片**。助手使用用户配置的服务商和该服务商 API Key。默认只把可共享的工具结果交给模型，敏感数据与本地卡片可见内容由工具层按场景分隔。成绩等明细的分析共享由显式分析请求和作用域判定控制。教务密码、会话和各作业平台凭据继续按原有本地边界保护。
 - **隐私脱敏与日程写操作确认**：
   - 系统提示词（`buildSystemPrompt`）与本地工具执行层双重禁止索要、猜测或输出密码、Cookie、Session Token 或学号等敏感凭据。
-  - 凡新建（`propose_create_schedules` → `AiScheduleCreateProposalCard`）或完成/改期/删除日程（`propose_update_schedule` → `AiScheduleMutationProposalCard`），工具层只生成交互提案卡片，必须由用户在 UI 点击确认（`commitScheduleProposal` / `applyScheduleMutation`）后才写入 `scheduleControllerProvider`，严禁静默代写；空闲教室仅支持 `query_empty_classrooms` 只读查询或 `open_app_destination` 预填 `AiClassroomPrefill` 跳转，严禁 AI 代交借教室审批。
+  - 日程创建、完成、改期、删除和应用设置变更由助手权限控制。请求批准模式逐项等待用户确认。YOLO 模式自动审查，删除日程、修改课程提醒等高风险操作仍由用户确认，审查无法判断时也等待用户确认。完全权限模式直接执行受控操作。日程写入前还需复核账号与目标任务。空闲教室支持只读查询及预填跳转。
 - **钉钉拉起（`DingTalkLauncher`）**：
   - `DingTalkService` 定义 `nightCheckIn`（晚归打卡）与 `studentAffairs`（学工主页），通过 `AndroidIntent.parseAndLaunch` 发射 `intent://dingtalkclient/page/link?url=<encoded>#Intent;scheme=dingtalk;package=com.alibaba.android.rimet;end`（绕开 `android_intent_plus` 在直接传 `dingtalk://` 时解析失败或清空包名的问题）。
   - 内置 **800ms 防重入节流**（`_clock`），并在宿主页面 `onResume` 时重置防重入计时与代际。
@@ -346,7 +349,7 @@
 
 ### 6.3 平台作业 `HomeworkScheduleOverlay` 状态机与投影
 
-- **独立覆盖层模型（`lib/data/schedule/schedule_models.dart`）**：以 `'${pluginId}\u0000${taskId}'` 为键保存在 `ScheduleData.homeworkOverlays`，只保存用户在日程侧赋予外部作业的个人排期、提醒与处置状态，**绝不写回或篡改上游作业平台原始状态**。
+- **独立覆盖层模型（`lib/data/schedule/schedule_models.dart`）**：使用 `homeworkScheduleKey(pluginId, courseId, taskId)` 标识 `ScheduleData.homeworkOverlays` 中的作业，保存用户在日程侧设置的排期、提醒与处置状态。闹钟和通知跳转使用同一标识。
 - **三态状态机 `HomeworkOverlayDisposition`**：
   - `normal`（默认）：可设置 `plannedDate`（校准为 `calendarDay`）、`plannedTime`（`HH:MM`，强约束存在 `plannedDate`）及 `reminderMinutes`（强约束存在 `plannedDate` 或 `deadlineMillis`）；
   - `manuallyDone`：仅在日程域标记完成并记录 `doneDate`（按该日投影入已完成）；

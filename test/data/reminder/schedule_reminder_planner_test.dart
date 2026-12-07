@@ -113,6 +113,7 @@ void main() {
   test('homeworkOverlayReminderPlansFromPlannedOrRealUtcDeadline', () {
     final planned = HomeworkScheduleOverlay(
       pluginId: 'chaoxing',
+      courseId: 'c1',
       taskId: 'hw1',
       plannedDate: _day(1),
       plannedTime: '20:00',
@@ -126,6 +127,7 @@ void main() {
 
     final allDayPlanned = HomeworkScheduleOverlay(
       pluginId: 'chaoxing',
+      courseId: 'c1',
       taskId: 'hw-allday',
       plannedDate: _day(1),
       reminderMinutes: 15,
@@ -141,6 +143,7 @@ void main() {
     ).millisecondsSinceEpoch;
     final byDeadline = HomeworkScheduleOverlay(
       pluginId: 'ityxb',
+      courseId: 'c1',
       taskId: 'hw2',
       deadlineMillis: shanghai2359,
       reminderMinutes: 60,

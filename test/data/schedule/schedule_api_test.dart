@@ -24,28 +24,26 @@ void main() {
     String modelId = 'fixture',
     String apiKey = 'fixture-key',
   }) async {
-    await aiStore.writeState(
-      AiSettingsState(
-        providers: [
-          AiProviderConfig(
-            id: 'test-provider',
-            name: 'Test',
-            baseUrl: baseUrl,
-            protocol: AiProtocol.chatCompletions,
-            models: [
-              AiModelConfig(
-                id: modelId,
-                displayName: modelId,
-                providerId: 'test-provider',
-              ),
-            ],
-          ),
-        ],
-        activeProviderId: 'test-provider',
-        activeModelId: modelId,
-      ),
+    final state = AiSettingsState(
+      providers: [
+        AiProviderConfig(
+          id: 'test-provider',
+          name: 'Test',
+          baseUrl: baseUrl,
+          protocol: AiProtocol.chatCompletions,
+          models: [
+            AiModelConfig(
+              id: modelId,
+              displayName: modelId,
+              providerId: 'test-provider',
+            ),
+          ],
+        ),
+      ],
+      activeProviderId: 'test-provider',
+      activeModelId: modelId,
     );
-    await aiStore.saveApiKey('test-provider', apiKey);
+    await aiStore.writeStateWithApiKey(state, state.providers.single, apiKey);
   }
 
   setUp(() {
@@ -79,8 +77,11 @@ void main() {
       shareScheduleModel: false,
       scheduleSelection: ('schedule-provider', 'schedule-model'),
     );
-    await aiStore.saveApiKey('schedule-provider', 'schedule-key');
-    await aiStore.writeState(configured);
+    await aiStore.writeStateWithApiKey(
+      configured,
+      configured.providerById('schedule-provider')!,
+      'schedule-key',
+    );
     final adapter = FixtureAdapter(
       (_) => body(
         jsonEncode({

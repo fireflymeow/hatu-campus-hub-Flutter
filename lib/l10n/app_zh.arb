@@ -566,7 +566,7 @@
   "settingsAboutFeatureCanvasTitle": "全自绘界面",
   "settingsAboutFeatureCanvasBody": "控件、图标与动效自绘，深浅双色同一套语言",
   "settingsAboutFeatureAiTitle": "AI 只读助手",
-  "settingsAboutFeatureAiBody": "自动执行仅限本地只读查询，课表与日程写入须人工确认",
+  "settingsAboutFeatureAiBody": "支持校园查询与日程管理，受控操作按助手权限设置审批",
   "settingsAboutFeatureFooter": "无自建后端：查询直接连接学校与相关平台系统。",
   "settingsAboutPrivacyLocalTitle": "只保存在本机",
   "settingsAboutPrivacyLocalBody": "资料、课表和查询缓存保存在本机应用私有空间",
@@ -709,10 +709,6 @@
   "@settingsAppearanceTitle": {
     "description": "strings_core.xml · settings_appearance_title · settings：我的 → 设置及其二级页"
   },
-  "settingsAppearanceGlass": "调整玻璃效果",
-  "@settingsAppearanceGlass": {
-    "description": "strings_core.xml · settings_appearance_glass · settings：我的 → 设置及其二级页"
-  },
   "settingsSyncTitle": "同步与缓存",
   "@settingsSyncTitle": {
     "description": "strings_core.xml · settings_sync_title · settings：我的 → 设置及其二级页"
@@ -844,10 +840,6 @@
     "description": "strings_core.xml · login_address · login：网页登录教务"
   },
   "loginAddressGo": "前往",
-  "loginAction": "登录",
-  "@loginAction": {
-    "description": "strings_core.xml · login_action · login：网页登录教务"
-  },
   "loginHintPending": "先登录一下。",
   "@loginHintPending": {
     "description": "strings_core.xml · login_hint_pending · login：网页登录教务"
@@ -1068,7 +1060,6 @@
   "libraryCnkiExpressName": "全球学术快报",
   "libraryCnkiExpressDescription": "知网手机客户端：安装后注册，再用位置关联绑定学校",
   "timetableSchoolFallback": "湖南应用技术学院",
-  "timetableViewSwitch": "视图切换",
   "timetableViewSwitchCurrent": "视图切换，当前为{view}",
   "@timetableViewSwitchCurrent": {
     "placeholders": {
@@ -1772,7 +1763,6 @@
   "libraryDatabaseErrorCertificate": "数据库连接证书验证失败，已停止加载。",
   "libraryDatabaseErrorLoadFailed": "页面没加载出来。先看看网络，再试一次。",
   "libraryDatabaseErrorHttpFailed": "数据库这会儿给不了页面，等会儿再试。",
-  "homeworkCxLogin": "登录超星",
   "homeworkItyxbLogin": "登录传智",
   "homeworkCxLoginHint": "扫码或输入账号密码，登录后自动返回。",
   "homeworkItyxbLoginHint": "扫码或输入账号密码，登录后自动返回。",
@@ -2835,7 +2825,6 @@
   "aiHubPersonaMemoryTooltip": "人设与记忆",
   "aiHubNewChatTooltip": "新建对话",
   "aiHubOpenAiSettings": "AI 设置",
-  "aiHubOpenSettingsShort": "去配置",
   "aiHubNoModelChipLabel": "未配置模型",
   "aiHubNoModelTitle": "AI 还没上岗",
   "aiHubNoModelDescription": "设置好 AI 后，学校里的事问它。图片或通知丢给它，它能整理成日程，也能帮你安排要做的事。",
@@ -2881,82 +2870,22 @@
   },
   "aiHubGreetingDefaultUser": "同学",
   "aiHubPulseTitle": "今日校园动态",
-  "aiHubBriefingTitle": "AI 今日简报",
-  "aiHubBriefingPreviewTitle": "今天先看这里",
-  "aiHubBriefingNowLabel": "现在",
-  "aiHubBriefingSuggestLabel": "建议",
-  "aiHubBriefingNextLabel": "接下来",
   "aiHubBriefingNoEvents": "今天没有需要特别留意的事项，可以按自己的节奏安排。",
-  "aiHubBriefingOpenChat": "进入对话",
-  "aiHubBriefingConfiguredHint": "配置模型后，我可以结合你的校园数据给出更具体的安排建议。",
   "aiHubBriefingPromptHint": "结合课表、作业、日程和通知，帮你安排今天",
-  "aiHubBriefingSummary": "今天有 {courseCount} 节课、{homeworkCount} 项待交作业和 {scheduleCount} 项日程。{focus}",
-  "@aiHubBriefingSummary": {
-    "placeholders": {
-      "courseCount": {
-        "type": "int"
-      },
-      "homeworkCount": {
-        "type": "int"
-      },
-      "scheduleCount": {
-        "type": "int"
-      },
-      "focus": {
-        "type": "String"
-      }
-    }
-  },
-  "aiHubBriefingFocusHomework": "优先留意「{title}」。",
-  "@aiHubBriefingFocusHomework": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "aiHubBriefingFocusCourse": "下一节是「{title}」，{subtitle}。",
-  "@aiHubBriefingFocusCourse": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "subtitle": {
-        "type": "String"
-      }
-    }
-  },
-  "aiHubBriefingActionNow": "先处理「{title}」",
-  "@aiHubBriefingActionNow": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "aiHubBriefingActionSuggest": "去看看「{title}」",
-  "@aiHubBriefingActionSuggest": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "aiHubBriefingActionNext": "准备「{title}」",
-  "@aiHubBriefingActionNext": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "aiHubPulseZeroTokenBadge": "本地实时聚合",
   "aiHubPulseNextCourseLabel": "下节课",
   "aiHubPulseCurrentCourseLabel": "正在上课",
   "aiHubPulseNoTimetable": "暂未同步课表",
   "aiHubPulseNoMoreCourseToday": "今日课程已结束",
-  "aiHarnessAppearanceChange": "修改外观或课表显示设置",
-  "aiHarnessReminderChange": "修改课程提醒设置",
+  "aiHarnessSetPreference": "将「{setting}」设为「{value}」",
+  "@aiHarnessSetPreference": {
+    "placeholders": {
+      "setting": {"type": "String"},
+      "value": {"type": "String"}
+    }
+  },
+  "aiHarnessSettingOn": "开启",
+  "aiHarnessTimetableView": "课表默认视图",
   "aiHarnessHistory": "历史对话搜索",
   "aiHarnessSettings": "应用设置",
   "aiHarnessSyncOnOpen": "打开应用时自动同步",
@@ -3041,42 +2970,9 @@
       }
     }
   },
-  "aiHubPulseAllClear": "今天很清净",
   "aiHubGenerateBriefingButton": "AI 生成今日行动简报",
-  "aiHubGenerateBriefingPrompt": "请结合我今天的课表、未完成作业、日程和未读通知，生成一份简洁可执行的今日行动简报。",
   "aiHubSectionCourses": "课程",
   "aiHubSectionHomework": "作业",
-  "aiHubSectionSchedule": "日程",
-  "aiHubSectionNotices": "消息",
-  "aiHubPulseCourseGroupCount": "今天 {count} 节",
-  "@aiHubPulseCourseGroupCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "aiHubPulseCourseGroupEmpty": "今日暂无课程",
-  "aiHubPulseCourseEndedTag": "已结束",
-  "aiHubPulseHomeworkGroupCount": "{count} 项待交",
-  "@aiHubPulseHomeworkGroupCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "aiHubPulseHomeworkGroupEmpty": "暂无待交作业",
-  "aiHubPulseHomeworkUrgentTag": "临期",
-  "aiHubPulseScheduleGroupCount": "今天 {count} 项",
-  "@aiHubPulseScheduleGroupCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "aiHubPulseScheduleOverdueTag": "逾期",
   "aiHubPulseOverdueDaysLabel": "逾期 {days} 天",
   "@aiHubPulseOverdueDaysLabel": {
     "placeholders": {
@@ -3088,7 +2984,6 @@
   "aiHubPulseTimeUnset": "未设置时间",
   "aiHubSectionCapabilities": "AI 专项能力",
   "aiHubCapScheduleImportTitle": "识图导日程",
-  "aiHubCapScheduleImportPrompt": "请帮我把图片或下面这段通知整理成个人日程：",
   "aiHubCapScheduleImportDesc": "拍照或粘贴通知文字，整理成个人日程",
   "aiHubCapHomeworkPlanTitle": "赶 Due 规划",
   "aiHubCapHomeworkPlanPrompt": "请查看我近期的未完成作业和这周课表，帮我制定赶 Due 完成计划。",
@@ -3286,13 +3181,11 @@
   "aiHubMemoryContentLabel": "记忆内容",
   "aiHubMemoryContentHint": "例如：我是软件工程专业，习惯晚上去图书馆三楼自习",
   "aiHubMemoryCategoryLabel": "分类",
-  "aiHubMemoryCategoryPreference": "个人偏好",
   "aiHubMemoryCategoryHabit": "作息习惯",
   "aiHubMemoryCategoryProfile": "用户画像",
   "aiHubMemoryCategoryTask": "任务约定",
   "aiHubMemoryCategoryAcademic": "学业背景",
   "aiHubMemoryCategoryLife": "校园生活",
-  "aiHubMemoryCategoryGoal": "近期目标",
   "aiHubMemoryCategoryOther": "其他",
   "aiHubMemorySearchHint": "搜索记忆内容",
   "aiHubMemoryFilterAll": "全部",
@@ -3540,7 +3433,6 @@
   },
   "aiHubMemoryEmpty": "暂无记忆条目。在对话中对 AI 说「帮我记住…」，或点击右上角手动添加。",
   "aiHubMemorySavedToast": "已保存至个人记忆库",
-  "aiHubMemoryDeletedToast": "已删除该条记忆",
   "aiHubMemoryClearedToast": "已清空该助手拥有的记忆",
   "aiHubSessionsSheetTitle": "对话历史",
   "aiHubSessionsClearAll": "清空当前助手的历史",
@@ -3679,7 +3571,6 @@
       }
     }
   },
-  "aiHubPersonaAvatarGallery": "从相册选择",
   "aiHubPersonaAvatarPhoto": "自定义照片",
   "aiHubPersonaAvatarEntry": "上传或粘贴",
   "aiHubPersonaAvatarUploadPhoto": "上传照片",
@@ -3689,14 +3580,6 @@
   "aiHubPersonaAvatarNextRole": "下一个角色",
   "aiHubPersonaAvatarError": "无法使用所选图片，请换一张试试。",
   "aiHubPersonaUnknown": "未知助手",
-  "aiHubMemorySharedFrom": "来自「{name}」",
-  "@aiHubMemorySharedFrom": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "aiHubMemoryCore": "常驻",
   "aiHubMemoryEnabled": "启用记忆",
   "aiHubMemoryDisabled": "已停用",
@@ -3945,10 +3828,10 @@
   "aiSettingsRetry": "重试",
   "aiSettingsNoModels": "先去 AI 设置里，把服务商和模型加上。",
   "aiSettingsScheduleShared": "当前共用 AI 助手的模型。关闭「共用模型」后可单独选择。",
-  "aiHarnessRequireApprovalHint": "每次修改设置或变更日程等受控操作前，均弹出审批卡片请你确认。",
-  "aiHarnessAutoReviewHint": "自动审查每项操作，遇到高风险操作或无法判断时请你确认。",
-  "aiHarnessFullAccessHint": "所有操作均免确认，包括提交作业和发出借阅申请。密码和 Cookie 始终不会交给 AI。",
-  "aiHarnessFullAccessWarning": "AI 可能误删或改错日程、误提交作业或发出申请，也可能产生其他不可撤销的结果。开启后，这些操作将直接执行。",
+  "aiHarnessRequireApprovalHint": "每项受控操作执行前都请你确认。",
+  "aiHarnessAutoReviewHint": "自动审查受控操作，遇到高风险操作或无法判断时请你确认。",
+  "aiHarnessFullAccessHint": "直接执行受控操作，包括删除日程和修改课程提醒。",
+  "aiHarnessFullAccessWarning": "开启后，AI 可直接创建、修改或删除日程，也可直接修改应用设置与课程提醒。请确认是否开启。",
   "aiHarnessFullAccessConfirm": "仍要开启",
   "aiSettingsGetKey": "去哪里申请 API Key",
   "aiSettingsOpenKeyFailed": "无法打开服务商网站",
@@ -4023,6 +3906,7 @@
     }
   },
   "aiSettingsDeleteProvider": "删除供应商",
+  "aiSettingsDeleteProviderFailed": "删除 AI 供应商失败",
   "aiSettingsCancel": "取消",
   "aiSettingsDelete": "删除",
   "aiSettingsConfirmDeleteProvider": "确认删除「{value1}」及其在本机保存的 API Key 与模型列表吗？",
@@ -4084,6 +3968,8 @@
   "aiSettingsFailedBadge": "✗ 测试失败",
   "aiSettingsNeedProviderName": "请填写供应商名称",
   "aiSettingsNeedProviderId": "服务商 ID 还没填",
+  "aiSettingsDuplicateProviderId": "该服务商 ID 已存在，请更换 ID 或编辑现有配置",
+  "aiSettingsProviderChanged": "该服务商配置已变更，请重新打开编辑",
   "aiSettingsNeedKey": "请填写 API Key",
   "aiSettingsEmptyFetch": "接口未返回模型列表，可手动自定义添加模型或使用推荐模型",
   "aiSettingsNetworkFailure": "获取模型列表失败：网络连接异常",
@@ -4152,6 +4038,7 @@
   "aiSettingsTestAction": "测试/测速",
   "aiSettingsTuneParameters": "调整参数",
   "aiSettingsMissingModelId": "模型 ID 不能为空",
+  "aiSettingsDuplicateModelId": "该供应商已存在此模型 ID",
   "aiSettingsBadInputContext": "输入上下文大小必须为正整数",
   "aiSettingsBadOutputContext": "输出上下文大小必须为正整数",
   "aiSettingsTuneModel": "调整模型参数",
@@ -4216,30 +4103,7 @@
       }
     }
   },
-  "settingsSyncIntervalOnOpen": "每次打开应用",
-  "settingsSyncIntervalOnOpenDesc": "打开应用就检查更新",
-  "settingsSyncIntervalHour1": "每 1 小时",
-  "settingsSyncIntervalHour1Desc": "距离上次同步超过 1 小时就自动更新",
-  "settingsSyncIntervalHour3": "每 3 小时",
-  "settingsSyncIntervalHour3Desc": "推荐：兼顾课表更新和电量",
-  "settingsSyncIntervalHour6": "每 6 小时",
-  "settingsSyncIntervalHour6Desc": "一天大约检查 4 次",
-  "settingsSyncIntervalHour12": "每 12 小时",
-  "settingsSyncIntervalHour12Desc": "每半天检查一次课表变化",
-  "settingsSyncIntervalHour24": "每 24 小时",
-  "settingsSyncIntervalHour24Desc": "一天最多检查一次",
   "settingsSyncIntervalManual": "仅手动更新",
-  "settingsSyncIntervalManualDesc": "不自动同步，需要时自己点同步",
-  "settingsSyncIntervalUpdatedTemplate": "课表自动更新改成：{label}",
-  "@settingsSyncIntervalUpdatedTemplate": {
-    "placeholders": {
-      "label": {
-        "type": "String"
-      }
-    }
-  },
-  "settingsSyncIntervalSaveFailed": "更新频率没保存上，再试一次。",
-  "settingsSyncIntervalTitle": "自动更新课表",
   "profileNicknameUpdated": "昵称已更新",
   "profileNicknameSaveFailed": "昵称没保存上，再试一次。",
   "profileAvatarEditTitle": "编辑头像",
@@ -4586,6 +4450,7 @@
   "aiPersonaDefaultTagline": "校园事务和日常问答",
   "aiPersonaDefaultGreeting": "你好，有什么可以帮你？",
   "aiErrorInvalidEndpoint": "接口地址必须是能打开的 HTTP 或 HTTPS 链接",
+  "aiErrorEndpointOriginMismatch": "模型端点必须与供应商地址使用相同的协议、主机和端口",
   "aiErrorEmptyModelId": "模型 ID 不能为空",
   "aiErrorMissingApiKey": "先填写 API Key",
   "aiErrorRejectedApiKeyDetail": "API Key 无效或没有权限：{detail}",
@@ -4666,6 +4531,7 @@
   "aiTestFailed": "测试失败",
   "aiErrorEmptyModelText": "模型没有返回有效文本",
   "aiErrorMissingResponseStream": "模型没有返回响应流",
+  "aiErrorIncompleteResponse": "模型响应未完整结束，请重试",
   "aiErrorInvalidJsonObject": "接口没有返回有效的 JSON 对象",
   "aiErrorMissingChoices": "模型没有返回 choices 数据",
   "aiErrorInvalidChoices": "模型返回的 choices 格式不对",

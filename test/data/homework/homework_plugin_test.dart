@@ -24,6 +24,7 @@ import 'package:hatucampushub/data/plugins/declarative_homework_plugin.dart';
 import 'package:hatucampushub/data/plugins/plugin_manager.dart';
 import 'package:hatucampushub/data/plugins/plugin_package.dart';
 import 'package:hatucampushub/data/security/password_protection.dart';
+import 'package:hatucampushub/data/security/secure_secret_store.dart';
 
 import '../../helpers/official_plugin_suites.dart';
 import 'homework_fakes.dart';
@@ -280,6 +281,18 @@ class _MockYuketangPlugin implements HomeworkPlugin {
   HomeworkCoverProvider? get coverProvider => null;
 }
 
+class _UnconfirmedSecrets extends MemorySecrets {
+  bool failNextWrite = false;
+
+  @override
+  Future<void> write(SecretPurpose purpose, String value) async {
+    await super.write(purpose, value);
+    if (!failNextWrite) return;
+    failNextWrite = false;
+    throw StateError('写入未确认');
+  }
+}
+
 void main() {
   group('HomeworkVaultStore', () {
     test('单信封按插件桶隔离会话与凭据，支持独立读写与清理', () async {
@@ -317,6 +330,76 @@ void main() {
 
       await vault.clearPlugin('zhihuishu');
       expect(secrets.values.containsKey(SecretPurpose.homeworkVault), isFalse);
+    });
+
+    test('底层写入后确认失败时恢复旧凭据或撤销首次存入', () async {
+      final secrets = _UnconfirmedSecrets();
+      final vault = HomeworkVaultStore(storage: secrets, probe: Hardware());
+
+      secrets.failNextWrite = true;
+      expect(await vault.writeCredentials('yuketang', 'u1', 'p1'), isFalse);
+      expect(secrets.values, isEmpty);
+
+      expect(await vault.writeCredentials('yuketang', 'u1', 'p1'), isTrue);
+      await vault.writeSession('yuketang', 'ykt=abc');
+      await vault.writeSession('zhihuishu', 'zhs=xyz');
+      final original = secrets.values[SecretPurpose.homeworkVault];
+
+      secrets.failNextWrite = true;
+      expect(await vault.writeCredentials('yuketang', 'u2', 'p2'), isFalse);
+      expect(secrets.values[SecretPurpose.homeworkVault], original);
+      expect(await vault.readCredentials('yuketang'), ('u1', 'p1'));
+      expect((await vault.readBucket('yuketang'))?.session, 'ykt=abc');
+      expect((await vault.readBucket('zhihuishu'))?.session, 'zhs=xyz');
+    });
+
+    test('会话写入后确认失败或被取消时保留原会话和其他平台数据', () async {
+      final secrets = _UnconfirmedSecrets();
+      final vault = HomeworkVaultStore(storage: secrets, probe: Hardware());
+      await vault.writeSession('yuketang', 'ykt=abc');
+      await vault.writeSession('zhihuishu', 'zhs=xyz');
+      final original = secrets.values[SecretPurpose.homeworkVault];
+
+      secrets.failNextWrite = true;
+      await expectLater(
+        vault.writeSession('yuketang', 'ykt=changed'),
+        throwsStateError,
+      );
+      expect(secrets.values[SecretPurpose.homeworkVault], original);
+
+      await vault.writeSession(
+        'yuketang',
+        'ykt=cancelled',
+        shouldRollbackOnCancel: () => true,
+      );
+      expect(secrets.values[SecretPurpose.homeworkVault], original);
+    });
+
+    test('损坏的共享信封可只读降级，读写失败都不会清空密文', () async {
+      final secrets = MemorySecrets();
+      const purpose = SecretPurpose.homeworkVault;
+      final vault = HomeworkVaultStore(storage: secrets, probe: Hardware());
+      final raw = SecureSecretStore(purpose, secrets);
+
+      for (final payload in [
+        '{',
+        '[]',
+        '{"zhihuishu":{"session":"zhs=xyz"},"yuketang":{"password":5}}',
+      ]) {
+        await raw.write('plugins', payload);
+        final original = secrets.values[purpose];
+
+        expect(await vault.readBucket('yuketang'), isNull);
+        expect(await vault.readCredentials('yuketang'), isNull);
+        expect(await vault.writeCredentials('yuketang', 'u1', 'p1'), isFalse);
+        await expectLater(
+          vault.writeSession('yuketang', 'ykt=abc'),
+          throwsFormatException,
+        );
+        await expectLater(vault.clearPlugin('yuketang'), throwsFormatException);
+        expect(secrets.values[purpose], original);
+      }
+      expect((await vault.readBucket('zhihuishu'))?.session, 'zhs=xyz');
     });
 
     test('DeclarativeHomeworkPlugin 统一按东八区墙钟解析截止时间', () async {

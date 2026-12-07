@@ -18,39 +18,33 @@ void main() {
   });
 
   testWidgets(
-    'only foreground and newly validated connections trigger checks',
+    'refresh checks start in foreground and stop on background or dispose',
     (tester) async {
       final foreground = StreamController<bool>.broadcast();
-      final network = StreamController<bool>.broadcast();
       var checks = 0;
       final connector = ForegroundRefreshConnector(
         foreground: foreground.stream,
-        validatedNetwork: network.stream,
         refresh: () async => checks++,
       );
-      network.add(true);
       await tester.pump();
       expect(checks, 0);
       foreground.add(true);
       await tester.pump();
       expect(checks, 1);
-      network.add(true);
-      network.add(false);
-      network.add(true);
+      foreground.add(true);
       await tester.pump();
-      expect(checks, 2);
+      expect(checks, 1);
       await tester.pump(const Duration(minutes: 1));
-      expect(checks, 3);
+      expect(checks, 2);
       foreground.add(false);
       await tester.pump();
       await tester.pump(const Duration(minutes: 2));
-      expect(checks, 3);
+      expect(checks, 2);
       unawaited(connector.dispose());
       foreground.add(true);
       await tester.pump(const Duration(minutes: 1));
-      expect(checks, 3);
+      expect(checks, 2);
       unawaited(foreground.close());
-      unawaited(network.close());
     },
   );
 }

@@ -3,15 +3,11 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:hatucampushub/data/chaoxing/chaoxing_controller.dart';
-import 'package:hatucampushub/data/chaoxing/chaoxing_web_session.dart';
 import 'package:hatucampushub/data/homework/homework_platform_runner.dart';
 import 'package:hatucampushub/data/homework/homework_plugin.dart';
 import 'package:hatucampushub/data/homework/homework_transport.dart';
 import 'package:hatucampushub/data/homework/plugins/chaoxing_plugin.dart';
 import 'package:hatucampushub/data/homework/plugins/ityxb_plugin.dart';
-import 'package:hatucampushub/data/ityxb/ityxb_controller.dart';
-import 'package:hatucampushub/data/ityxb/ityxb_web_session.dart';
 import 'package:hatucampushub/l10n/l10n.dart';
 import 'package:hatucampushub/l10n/security_localizations.dart';
 import 'package:prism_ui/prism_ui.dart';
@@ -98,105 +94,6 @@ Future<String> _waitForPluginLogin(
     }),
   );
   return completer.future;
-}
-
-Future<void> openChaoxingLogin(
-  BuildContext context,
-  ChaoxingController controller,
-  HomeworkWebPort port,
-) async {
-  final accept = controller.loginCallback();
-  final token = CancelToken();
-  final session = ChaoxingWebSession(port);
-  final l10n = context.l10n;
-  Future<void>? preparation;
-  final String? cookie;
-  try {
-    cookie = await BaseNavigator.push<String>(
-      context,
-      HomeworkWebView(
-        title: l10n.homeworkCxLogin,
-        uri: Uri.parse(cxLoginUrl),
-        userAgent: homeworkDesktopUa,
-        loginHint: l10n.homeworkCxLoginHint,
-        prepare: () => preparation = session.prepareLogin(),
-        waitForLogin: (address) => session.waitForLogin(address, token),
-        allowedHttpHostSuffixes: chaoxingTrustedHttpHostSuffixes,
-      ),
-    );
-  } finally {
-    token.cancel();
-    try {
-      // 关闭后等旧清理退出，再允许同一入口打开新的登录页。
-      await preparation;
-    } on Exception {
-      // 网页宿主已显示清理失败。
-    }
-  }
-  if (cookie case final accepted? when context.mounted) {
-    await runHomeworkRequest(() => accept(accepted));
-  }
-}
-
-Future<void> openItyxbLogin(
-  BuildContext context,
-  ItyxbController controller,
-  HomeworkWebPort port,
-) async {
-  final accept = controller.loginCallback();
-  final token = CancelToken();
-  final session = ItyxbWebSession(port);
-  final l10n = context.l10n;
-  Future<void>? preparation;
-  final String? cookie;
-  try {
-    cookie = await BaseNavigator.push<String>(
-      context,
-      HomeworkWebView(
-        title: l10n.homeworkItyxbLogin,
-        uri: ItyxbWebSession.loginUri,
-        userAgent: homeworkDesktopUa,
-        loginHint: l10n.homeworkItyxbLoginHint,
-        prepare: () => preparation = session.prepareLogin(),
-        waitForLogin: (address) => session.waitForLogin(
-          address,
-          token,
-          validateSession: controller.repo.validateSession,
-        ),
-        allowedHttpHostSuffixes: ityxbTrustedHttpHostSuffixes,
-        capture: () async {
-          final cookie = await session.capture();
-          return cookie != null && controller.validCookie(cookie)
-              ? cookie
-              : null;
-        },
-      ),
-    );
-  } finally {
-    token.cancel();
-    try {
-      await preparation;
-    } on Exception {
-      // 网页宿主已显示清理失败。
-    }
-  }
-  if (cookie case final accepted? when context.mounted) {
-    final refreshing = runHomeworkRequest(() => accept(accepted));
-    // 弹窗等待期间刷新可能失败，先挂载错误处理，避免成为未处理的异步异常；
-    // 原 Future 仍保留错误，弹窗结束后照旧按复验得到的 Cookie 抛出。
-    unawaited(refreshing.catchError((Object _) {}));
-    final credentials =
-        await showFloatingDialog<({String user, String password})>(
-          context: context,
-          child: _PlatformCredentialSaveDialog(manifest: ityxbPluginManifest),
-        );
-    if (credentials != null && context.mounted) {
-      await runHomeworkRequest(
-        () => controller.saveAccount(credentials.user, credentials.password),
-      );
-    }
-    await refreshing;
-  }
 }
 
 Future<void> runHomeworkRequest(Future<void> Function() action) async {

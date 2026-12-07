@@ -36,6 +36,7 @@ import 'package:hatucampushub/data/homework/homework_providers.dart';
 import 'package:hatucampushub/data/ityxb/ityxb_controller.dart';
 import 'package:hatucampushub/data/notice/notice_provider.dart';
 import 'package:hatucampushub/data/reminder/reminder_controller.dart';
+import 'package:hatucampushub/data/reminder/reminder_identity.dart';
 import 'package:hatucampushub/data/reminder/reminder_providers.dart';
 import 'package:hatucampushub/data/schedule/schedule_controller.dart';
 import 'package:hatucampushub/data/schedule/schedule_models.dart';
@@ -1785,6 +1786,9 @@ void main() {
               cards: [
                 AiScheduleCreateProposalCard(
                   cardId: scheduleCardId,
+                  scheduleOwnerKey: scheduleReminderOwnerKey(
+                    AccountScheduleOwner('stu_ui_01'),
+                  ),
                   tasks: const [
                     AiScheduleProposalItem(
                       id: 'prop_item_1',

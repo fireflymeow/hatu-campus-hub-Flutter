@@ -10,6 +10,7 @@ import 'package:hatucampushub/data/chaoxing/chaoxing_controller.dart';
 import 'package:hatucampushub/data/chaoxing/chaoxing_web_session.dart';
 import 'package:hatucampushub/data/homework/homework_time.dart';
 import 'package:hatucampushub/data/homework/homework_transport.dart';
+import 'package:hatucampushub/data/homework/homework_vault_store.dart';
 import 'package:hatucampushub/data/security/password_protection.dart';
 
 import '../homework/homework_fakes.dart';
@@ -321,8 +322,10 @@ void main() {
     expect(reads, 2);
   });
   test('存储中的无效 Cookie 转需登录，落盘失败不阻断加载', () async {
-    final secrets = _FailingWrites()
-      ..values[SecretPurpose.homeworkVault] = 'broken';
+    final seeded = MemorySecrets();
+    await HomeworkVaultStore(storage: seeded)
+        .writeSession('chaoxing', 'invalid-cookie');
+    final secrets = _FailingWrites()..values.addAll(seeded.values);
     final c = ChaoxingController(
       storage: secrets,
       repository: ChaoxingRepository(
@@ -350,6 +353,30 @@ void main() {
     await callback('_uid=1; UID=x');
     expect(c.cookie, '_uid=1; UID=x');
     expect(c.loaded, isTrue);
+  });
+  test('超星换号清除旧姓名，迟到的旧账号结果不能带回旧姓名', () async {
+    final repo = _NamedSnapshots();
+    final controller = ChaoxingController(
+      storage: MemorySecrets(),
+      repository: repo,
+    );
+    addTearDown(controller.dispose);
+    await controller.refresh(replacement: '_uid=1; UID=a');
+    expect(controller.displayName, '甲');
+
+    final previous = expectLater(
+      controller.refresh(),
+      throwsA(isA<DioException>()),
+    );
+    await repo.oldStarted.future;
+    await controller.refresh(replacement: '_uid=2; UID=b');
+    expect(controller.uid, '2');
+    expect(controller.displayName, isNull);
+
+    repo.oldName.complete('迟到的甲');
+    await previous;
+    expect(controller.uid, '2');
+    expect(controller.displayName, isNull);
   });
   test('会话 Cookie 必须有非空的 _uid 与 UID', () async {
     final c = ChaoxingController(storage: MemorySecrets());
@@ -435,4 +462,30 @@ class _FailingWrites extends MemorySecrets {
   @override
   Future<void> write(SecretPurpose purpose, String value) =>
       Future.error(StateError('write failed'));
+}
+
+class _NamedSnapshots extends ChaoxingRepository {
+  final oldStarted = Completer<void>();
+  final oldName = Completer<String>();
+  bool _first = true;
+
+  @override
+  Future<({List<HomeworkCourse> courses, String? displayName})> snapshot(
+    String cookie,
+    DateTime today,
+    CancelToken token,
+  ) async {
+    if (parseCxCookieUid(cookie) != '1') {
+      return (courses: const <HomeworkCourse>[], displayName: null);
+    }
+    if (_first) {
+      _first = false;
+      return (courses: const <HomeworkCourse>[], displayName: '甲');
+    }
+    oldStarted.complete();
+    return (
+      courses: const <HomeworkCourse>[],
+      displayName: await oldName.future,
+    );
+  }
 }

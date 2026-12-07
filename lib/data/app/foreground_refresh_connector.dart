@@ -3,13 +3,10 @@ import 'dart:async';
 class ForegroundRefreshConnector {
   ForegroundRefreshConnector({
     required Stream<bool> foreground,
-    required Stream<bool> validatedNetwork,
     required Future<void> Function() refresh,
     bool initiallyForeground = false,
-    bool initiallyValidated = false,
     Duration interval = const Duration(minutes: 1),
-  }) : _foreground = initiallyForeground,
-       _validated = initiallyValidated {
+  }) : _foreground = initiallyForeground {
     void trigger() {
       if (_foreground) unawaited(refresh());
     }
@@ -28,23 +25,16 @@ class ForegroundRefreshConnector {
         _timer?.cancel();
       }
     });
-    _networkEvents = validatedNetwork.listen((value) {
-      final recovered = value && !_validated;
-      _validated = value;
-      if (recovered) trigger();
-    });
     if (_foreground) start();
   }
 
   late final StreamSubscription<bool> _foregroundEvents;
-  late final StreamSubscription<bool> _networkEvents;
   bool _foreground;
-  bool _validated;
   Timer? _timer;
 
   Future<void> dispose() async {
     _foreground = false;
     _timer?.cancel();
-    await Future.wait([_foregroundEvents.cancel(), _networkEvents.cancel()]);
+    await _foregroundEvents.cancel();
   }
 }

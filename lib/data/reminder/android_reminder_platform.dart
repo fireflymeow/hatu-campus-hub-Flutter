@@ -67,7 +67,10 @@ class AndroidReminderPlatform implements ReminderPlatform {
             args['atMillis'] as int,
           );
         case 'reconcile':
-          await (await reminders()).reconcile();
+          final args = call.arguments as Map<Object?, Object?>?;
+          await (await reminders()).reconcile(
+            preserveDueScheduleAlarms: args?['systemRecovery'] != true,
+          );
         default:
           throw MissingPluginException(call.method);
       }
@@ -193,6 +196,10 @@ class AndroidReminderPlatform implements ReminderPlatform {
   @override
   Future<void> cancelScheduleNotices() =>
       _invoke<void>('cancelScheduleNotices');
+
+  @override
+  Future<void> protectScheduleNotices() =>
+      _invoke<void>('protectScheduleNotices');
 
   @override
   Future<ReminderDiagnostics> diagnostics() async {

@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatucampushub/data/app/app_state.dart';
-import 'package:hatucampushub/data/app/feature_read_metadata.dart';
 import 'package:hatucampushub/data/app/sync_status.dart';
-import 'package:hatucampushub/data/core/response_meta.dart';
 
 void main() {
   test('loadingAndActualErrorTakePrecedenceOverWarnings', () {
@@ -49,26 +47,6 @@ void main() {
     expect(
       syncStatus(loading: false, error: null, warnings: []),
       SyncStatus.normal,
-    );
-  });
-
-  test('borrowMetadataKeepsSourceAndShanghaiTime', () {
-    final instant = DateTime.parse('2026-10-14T06:51:00Z');
-    final online = FeatureReadMetadata(const ResponseMeta(), readAt: instant);
-    final cached = FeatureReadMetadata(
-      ResponseMeta(cachedAt: instant.millisecondsSinceEpoch),
-      readAt: instant.add(const Duration(days: 1)),
-    );
-    expect(online.cached, isFalse);
-    expect(cached.cached, isTrue);
-    expect(
-      online.label(onlineLabel: '最近读取', cacheLabel: '离线缓存'),
-      '最近读取 · 2026/10/14 14:51',
-    );
-    expect(cached.timestamp, '2026/10/14 14:51');
-    expect(
-      cached.label(onlineLabel: '最近读取', cacheLabel: '离线缓存'),
-      '离线缓存 · 2026/10/14 14:51',
     );
   });
 }

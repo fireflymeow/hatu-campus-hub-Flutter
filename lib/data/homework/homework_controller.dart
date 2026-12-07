@@ -102,7 +102,11 @@ abstract class HomeworkController<C> extends ChangeNotifier {
     await runRefresh(token, replacement: replacement);
   }
 
-  Future<void> runRefresh(CancelToken token, {String? replacement}) async {
+  Future<void> runRefresh(
+    CancelToken token, {
+    String? replacement,
+    bool persistReplacement = true,
+  }) async {
     checkActive(token);
     loading = true;
     error = null;
@@ -117,7 +121,9 @@ abstract class HomeworkController<C> extends ChangeNotifier {
     _hadStoredCookie = hadBefore;
     notifyListeners();
     try {
-      if (replacement != null) await remember(replacement, token);
+      if (replacement != null && persistReplacement) {
+        await remember(replacement, token);
+      }
       final raw = await resolveCookie(token);
       checkActive(token);
       if (raw == null) throw const HomeworkAuthentication();

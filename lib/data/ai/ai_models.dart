@@ -91,6 +91,12 @@ class AiModelConfig {
     return trimmed;
   }
 
+  bool hasSameTestSettings(AiModelConfig other) =>
+      id == other.id &&
+      normalizedCustomEndpoint == other.normalizedCustomEndpoint &&
+      disableThinking == other.disableThinking &&
+      reasoningEffort == other.reasoningEffort;
+
   AiModelConfig copyWith({
     String? id,
     String? displayName,
@@ -141,17 +147,15 @@ class AiModelConfig {
 
   factory AiModelConfig.fromJson(
     Map<String, dynamic> json, {
-    String? fallbackProviderId,
+    String? providerId,
   }) {
     final id = (json['id'] as String? ?? '').trim();
     final displayName = (json['displayName'] as String? ?? id).trim();
-    final providerId =
-        (json['providerId'] as String? ?? fallbackProviderId ?? '').trim();
     final endpoint = (json['customEndpoint'] as String?)?.trim();
     return AiModelConfig(
       id: id,
       displayName: displayName.isEmpty ? id : displayName,
-      providerId: providerId,
+      providerId: providerId ?? (json['providerId'] as String? ?? '').trim(),
       customEndpoint: endpoint == null || endpoint.isEmpty ? null : endpoint,
       inputContextLength: _parsePositiveInt(json['inputContextLength'], 128000),
       outputContextLength: _parsePositiveInt(json['outputContextLength'], 8192),
@@ -255,21 +259,16 @@ class AiProviderConfig {
     final baseUrl = (json['baseUrl'] as String? ?? '').trim();
     final rawModels = json['models'];
     final models = <AiModelConfig>[];
+    final seenModelIds = <String>{};
     if (rawModels is List) {
       for (final item in rawModels) {
-        if (item is Map<String, dynamic>) {
-          final parsed = AiModelConfig.fromJson(item, fallbackProviderId: id);
-          if (parsed.id.isNotEmpty) {
-            models.add(parsed);
-          }
-        } else if (item is Map) {
-          final parsed = AiModelConfig.fromJson(
-            Map<String, dynamic>.from(item),
-            fallbackProviderId: id,
-          );
-          if (parsed.id.isNotEmpty) {
-            models.add(parsed);
-          }
+        if (item is! Map) continue;
+        final parsed = AiModelConfig.fromJson(
+          Map<String, dynamic>.from(item),
+          providerId: id,
+        );
+        if (parsed.id.isNotEmpty && seenModelIds.add(parsed.id)) {
+          models.add(parsed);
         }
       }
     }
@@ -378,10 +377,10 @@ class AiSettingsState {
   final (String, String)? scheduleSelection;
   final AiEmbeddingSettings embedding;
 
-  AiProviderConfig? get activeProvider => _provider(activeProviderId);
+  AiProviderConfig? get activeProvider => providerById(activeProviderId);
   AiModelConfig? get activeModel => _model(activeProvider, activeModelId);
 
-  AiProviderConfig? get embeddingProvider => _provider(embedding.providerId);
+  AiProviderConfig? get embeddingProvider => providerById(embedding.providerId);
 
   AiModelConfig? get embeddingModel {
     final provider = embeddingProvider;
@@ -395,14 +394,14 @@ class AiSettingsState {
   }
 
   AiProviderConfig? get scheduleProvider =>
-      shareScheduleModel ? activeProvider : _provider(scheduleSelection?.$1);
+      shareScheduleModel ? activeProvider : providerById(scheduleSelection?.$1);
 
   AiModelConfig? get scheduleModel => _model(
     scheduleProvider,
     shareScheduleModel ? activeModelId : scheduleSelection?.$2,
   );
 
-  AiProviderConfig? _provider(String? id) {
+  AiProviderConfig? providerById(String? id) {
     if (id == null || id.isEmpty) return null;
     for (final provider in providers) {
       if (provider.id == id) return provider;

@@ -360,7 +360,6 @@ class AiMemoryCurator {
         }
 
         mutable.lastCurationAt = nowMs;
-        mutable.lastCurationReason = '自动整理';
         return AiMemoryCurationReport(
           ranAt: nowMs,
           mergedGroups: mergedGroups,

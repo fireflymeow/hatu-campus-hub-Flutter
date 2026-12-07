@@ -36,6 +36,7 @@ void main() {
   );
   final sampleOverlay = HomeworkScheduleOverlay(
     pluginId: 'chaoxing',
+    courseId: 'c1',
     taskId: 'hw1',
     plannedDate: date,
     plannedTime: '21:00',
@@ -190,12 +191,14 @@ void main() {
       );
       final accountOverlayNewer = HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 'hw1',
         plannedDate: date,
         updatedAt: 300,
       );
       final accountOverlayOlder = HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 'hw2',
         plannedDate: date,
         updatedAt: 100,
@@ -222,18 +225,21 @@ void main() {
       );
       final guestOverlayOlder = HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 'hw1',
         plannedDate: date.add(const Duration(days: 1)),
         updatedAt: 150,
       );
       final guestOverlayNewer = HomeworkScheduleOverlay(
         pluginId: 'cx',
+        courseId: 'c1',
         taskId: 'hw2',
         plannedDate: date.add(const Duration(days: 2)),
         updatedAt: 250,
       );
       final guestOverlayExtra = HomeworkScheduleOverlay(
         pluginId: 'ityxb',
+        courseId: 'c1',
         taskId: 'hw3',
         plannedDate: date,
         updatedAt: 50,
@@ -257,12 +263,15 @@ void main() {
       expect(merged.revision, 2);
       expect(merged.data.tasks.map((t) => t.id), ['t1', 't1-guest', 'g2']);
       expect(merged.data.customCategories, ['科研', '社团']);
-      expect(merged.data.homeworkOverlays['cx\u0000hw1']?.plannedDate, date);
+      expect(merged.data.homeworkOverlays['hw:cx:c1:hw1']?.plannedDate, date);
       expect(
-        merged.data.homeworkOverlays['cx\u0000hw2']?.plannedDate,
+        merged.data.homeworkOverlays['hw:cx:c1:hw2']?.plannedDate,
         date.add(const Duration(days: 2)),
       );
-      expect(merged.data.homeworkOverlays['ityxb\u0000hw3']?.plannedDate, date);
+      expect(
+        merged.data.homeworkOverlays['hw:ityxb:c1:hw3']?.plannedDate,
+        date,
+      );
       expect(await store.reminderRevision(ownerA), 2);
       expect(await store.guestContentCount(), 0);
       expect(await store.reminderRevision(guestOwner), isNull);

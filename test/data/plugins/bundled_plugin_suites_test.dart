@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -38,6 +39,7 @@ final _bundledSuites = [
 
 class _MemoryAppStore implements AppStore {
   final values = <String, String>{};
+  var installedWrites = 0;
   final academicCleanupAttempts = <String>[];
 
   @override
@@ -53,6 +55,7 @@ class _MemoryAppStore implements AppStore {
 
   @override
   Future<void> writeDevicePreference(String key, String value) async {
+    if (key == installedPluginsPreferenceKey) installedWrites++;
     values[key] = value;
   }
 
@@ -128,6 +131,7 @@ void main() {
       reason: '播种完成后必须落标记',
     );
     expect(store.values[installedPluginsPreferenceKey], isNotNull);
+    expect(store.installedWrites, 1);
     expect(
       jsonDecode(store.values[installedPluginsPreferenceKey]!)
           as Map<String, dynamic>,
@@ -229,18 +233,22 @@ void main() {
     expect(state.suites.map((suite) => suite.id), bundledPluginSuiteIds);
   });
 
-  test('单个套组解析失败时跳过该套组，其余照常安装且不抛异常', () async {
+  test('第二个套组解析失败时整套暂缓安装，下次启动可完整重试', () async {
     final broken = bundledPluginSuiteAssets[1];
     await seedBundledPluginSuites(
       container,
       loadAsset: (key) async =>
           key == broken ? '{ not json' : _bundledAssetLoader(key),
     );
-    final state = await read();
-    expect(state.suites.map((suite) => suite.id), [
-      'edu.hatu.campus.suite',
-      'com.hatu.homework.ityxb',
-    ]);
+    expect((await read()).suites, isEmpty);
+    expect(store.values, isEmpty);
+
+    await seedBundledPluginSuites(container, loadAsset: _bundledAssetLoader);
+    expect(
+      (await read()).suites.map((suite) => suite.id),
+      bundledPluginSuiteIds,
+    );
+    expect(store.installedWrites, 1);
   });
 
   test('资产读取异常时降级为未安装、不写标记、不抛出', () async {
@@ -265,5 +273,33 @@ void main() {
       (await read()).suites.map((suite) => suite.id),
       bundledPluginSuiteIds,
     );
+  });
+
+  test('准备播种期间完成手动安装，播种让出用户已有选择', () async {
+    final firstAsset = Completer<void>();
+    final continueLoading = Completer<void>();
+    final seed = seedBundledPluginSuites(
+      container,
+      loadAsset: (key) async {
+        if (!firstAsset.isCompleted) {
+          firstAsset.complete();
+          await continueLoading.future;
+        }
+        return _bundledAssetLoader(key);
+      },
+    );
+    await firstAsset.future;
+    try {
+      final selected = _bundledSuites.first.copyWith(version: '2.0.1');
+      await container.read(installedPluginsProvider.notifier).install(selected);
+      expect((await read()).suites, [selected]);
+    } finally {
+      continueLoading.complete();
+      await seed;
+    }
+
+    expect((await read()).suites.single.version, '2.0.1');
+    expect(store.installedWrites, 1);
+    expect(store.values[bundledPluginSeedPreferenceKey], isNull);
   });
 }

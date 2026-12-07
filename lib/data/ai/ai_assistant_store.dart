@@ -99,7 +99,6 @@ class AiAssistantStore {
         revisions: mutable.revisions,
         operations: mutable.operations,
         lastCurationAt: mutable.lastCurationAt,
-        lastCurationReason: mutable.lastCurationReason,
       ),
     );
     return result;
@@ -123,7 +122,6 @@ class AiAssistantStore {
             revisions: mutable.revisions,
             operations: mutable.operations,
             lastCurationAt: mutable.lastCurationAt,
-            lastCurationReason: mutable.lastCurationReason,
           ),
         );
         return result;

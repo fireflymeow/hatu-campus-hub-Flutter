@@ -128,8 +128,8 @@ internal class ReminderNotifications(private val context: Context) {
         return true
     }
 
-    fun postSchedule(notice: Map<*, *>) {
-        if (!canPost(SCHEDULES)) return
+    fun postSchedule(notice: Map<*, *>): Boolean {
+        if (!canPost(SCHEDULES)) return false
         val accountKey = notice["accountKey"] as String
         val taskId = notice["taskId"] as String
         val title = notice["title"] as String
@@ -152,13 +152,7 @@ internal class ReminderNotifications(private val context: Context) {
             .setAutoCancel(true)
             .setVisibility(if (hide) NotificationCompat.VISIBILITY_PRIVATE else NotificationCompat.VISIBILITY_PUBLIC)
         if (hide) {
-            noticeBuilder.setPublicVersion(
-                builder(SCHEDULES)
-                    .setContentTitle(context.getString(R.string.reminder_schedule_hidden_title))
-                    .setContentText(context.getString(R.string.reminder_schedule_hidden_body))
-                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                    .build(),
-            )
+            noticeBuilder.setPublicVersion(hiddenScheduleVersion())
         }
         if (dueMillis != null && dueMillis > System.currentTimeMillis()) {
             noticeBuilder
@@ -168,7 +162,36 @@ internal class ReminderNotifications(private val context: Context) {
                 .setChronometerCountDown(true)
         }
         manager.notify(SCHEDULE_TAG + taskId, ID, noticeBuilder.build())
+        return true
     }
+
+    fun protectSchedules() {
+        val canUpdate = canPost(SCHEDULES)
+        for (active in manager.activeNotifications) {
+            if (active.tag?.startsWith(SCHEDULE_TAG) != true ||
+                active.notification.visibility != Notification.VISIBILITY_PUBLIC) continue
+            if (canUpdate) {
+                try {
+                    val redacted = Notification.Builder.recoverBuilder(context, active.notification)
+                        .setVisibility(Notification.VISIBILITY_PRIVATE)
+                        .setPublicVersion(hiddenScheduleVersion())
+                        .setOnlyAlertOnce(true)
+                        .build()
+                    manager.notify(active.tag, active.id, redacted)
+                    continue
+                } catch (_: Exception) {
+                    // 重建失败时撤回仍可能在锁屏展示详情的通知。
+                }
+            }
+            manager.cancel(active.tag, active.id)
+        }
+    }
+
+    private fun hiddenScheduleVersion() = builder(SCHEDULES)
+        .setContentTitle(context.getString(R.string.reminder_schedule_hidden_title))
+        .setContentText(context.getString(R.string.reminder_schedule_hidden_body))
+        .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+        .build()
 
     fun cancelCourse(instance: String) = manager.cancel(COURSE_TAG + instance, ID)
     fun cancelCourses() = cancelTagged(COURSE_TAG)

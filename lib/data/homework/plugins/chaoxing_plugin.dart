@@ -245,14 +245,16 @@ class ChaoxingPlatformSession extends HomeworkPlatformSession {
   }
 
   @override
-  Future<bool> saveCredentials(String username, String password) =>
-      controller.saveCredentials(username, password);
+  Future<bool> saveCredentials(String username, String password) => _disposed
+      ? Future.value(false)
+      : controller.saveCredentials(username, password);
 
   @override
-  Future<void> clearSavedCredentials() => controller.clearSavedCredentials();
+  Future<void> clearSavedCredentials() =>
+      _disposed ? Future.value() : controller.clearSavedCredentials();
 
   @override
-  Future<void> logout() => controller.logout();
+  Future<void> logout() => _disposed ? Future.value() : controller.logout();
 
   @override
   void dispose() {

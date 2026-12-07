@@ -18,6 +18,7 @@ import 'package:hatucampushub/data/plugins/extension_executor.dart';
 import 'package:hatucampushub/data/plugins/plugin_manager.dart';
 import 'package:hatucampushub/data/plugins/plugin_package.dart';
 import 'package:hatucampushub/data/plugins/runtime/plugin_timetable_store.dart';
+import 'package:hatucampushub/data/reminder/reminder_identity.dart';
 import 'package:hatucampushub/data/reminder/schedule_focus_target.dart';
 import 'package:hatucampushub/data/schedule/schedule_controller.dart';
 import 'package:hatucampushub/data/schedule/schedule_homework_projection.dart';
@@ -566,6 +567,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView>
         : HomeworkOverlayDisposition.manuallyDone;
     final nextOverlay = HomeworkScheduleOverlay(
       pluginId: item.todo.task.pluginId,
+      courseId: item.todo.task.courseId,
       taskId: item.todo.task.taskId,
       plannedDate: overlay?.plannedDate,
       plannedTime: overlay?.plannedTime,
@@ -601,6 +603,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView>
     final existing = item.overlay;
     final nextOverlay = HomeworkScheduleOverlay(
       pluginId: item.todo.task.pluginId,
+      courseId: item.todo.task.courseId,
       taskId: item.todo.task.taskId,
       plannedDate: plan.plannedDate,
       plannedTime: plan.plannedTime,
@@ -630,6 +633,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView>
         _deadlineMillisFor(item.todo.task) ?? existing.deadlineMillis;
     final nextOverlay = HomeworkScheduleOverlay(
       pluginId: item.todo.task.pluginId,
+      courseId: item.todo.task.courseId,
       taskId: item.todo.task.taskId,
       plannedDate: null,
       plannedTime: null,
@@ -655,6 +659,7 @@ class _ScheduleViewState extends ConsumerState<ScheduleView>
     final existing = item.overlay;
     final nextOverlay = HomeworkScheduleOverlay(
       pluginId: item.todo.task.pluginId,
+      courseId: item.todo.task.courseId,
       taskId: item.todo.task.taskId,
       plannedDate: existing?.plannedDate,
       plannedTime: existing?.plannedTime,
@@ -760,24 +765,16 @@ class _ScheduleViewState extends ConsumerState<ScheduleView>
       String? nextTaskId;
       String? nextHwKey;
 
-      if (target.itemId.startsWith('hw:')) {
-        final parts = target.itemId.split(':');
-        if (parts.length == 3) {
-          final pluginId = Uri.decodeComponent(parts[1]);
-          final taskId = Uri.decodeComponent(parts[2]);
-          nextHwKey = '$pluginId:$taskId';
-          final overlay =
-              controller.data.homeworkOverlays['$pluginId\u0000$taskId'];
-          final todo = todos.cast<AggregatedHomeworkTodo?>().firstWhere(
-            (item) =>
-                item?.task.pluginId == pluginId && item?.task.taskId == taskId,
-            orElse: () => null,
-          );
-          final deadlineDay = todo?.task.deadline == null
-              ? null
-              : calendarDay(wallTime(todo!.task.deadline!));
-          resolvedDate ??= overlay?.plannedDate ?? deadlineDay;
-        }
+      if (parseHomeworkReminderTaskId(target.itemId) != null) {
+        nextHwKey = target.itemId;
+        final overlay = controller.data.homeworkOverlays[target.itemId];
+        final todo = todos
+            .where((item) => projectedHomeworkKey(item) == target.itemId)
+            .firstOrNull;
+        final deadlineDay = todo?.task.deadline == null
+            ? null
+            : calendarDay(wallTime(todo!.task.deadline!));
+        resolvedDate ??= overlay?.plannedDate ?? deadlineDay;
       } else {
         final task = controller.data.tasks.cast<ScheduleTask?>().firstWhere(
           (item) => item?.id == target.itemId,
@@ -986,10 +983,9 @@ class _ScheduleViewState extends ConsumerState<ScheduleView>
                   itemBuilder: (context, index) {
                     if (index < hwMatches.length) {
                       final item = hwMatches[index];
-                      final itemKey =
-                          '${item.todo.task.pluginId}:${item.todo.task.taskId}';
+                      final itemKey = item.key;
                       return ScheduleHomeworkTile(
-                        key: ValueKey('search:hw:$itemKey'),
+                        key: ValueKey('search:$itemKey'),
                         item: item,
                         today: today,
                         now: nowMoment,

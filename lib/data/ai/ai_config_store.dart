@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../app/app_store.dart';
 import '../security/password_protection.dart';
 import '../security/secure_secret_store.dart';
+import 'ai_client.dart';
 import 'ai_models.dart';
 
 /// 持久化 AI 供应商/模型配置与安全密钥池。
@@ -39,85 +40,141 @@ class AiConfigStore {
   Future<void> writeState(AiSettingsState state) =>
       store.writeDevicePreference(_prefKey, jsonEncode(state.toJson()));
 
-  Future<Map<String, String>> readAllApiKeys() =>
-      _providerKeys.serial(_readAllApiKeysUnlocked);
+  Future<String?> readApiKey(AiProviderConfig provider) =>
+      _providerKeys.serial(() => _readApiKeyUnlocked(provider));
 
-  Future<String?> readApiKey(String providerId) =>
-      _providerKeys.serial(() async {
-        final id = providerId.trim();
-        if (id.isEmpty) return null;
-        final keys = await _readAllApiKeysUnlocked();
-        final value = keys[id]?.trim();
-        return value == null || value.isEmpty ? null : value;
-      });
+  Future<String?> _readApiKeyUnlocked(AiProviderConfig provider) async {
+    final id = provider.id.trim();
+    if (id.isEmpty) return null;
+    try {
+      final keys = await _readAllApiKeysUnlocked(requireComplete: false);
+      return _keyForOrigin(keys[id], provider.baseUrl);
+    } on Object {
+      return null;
+    }
+  }
 
-  Future<void> saveApiKey(String providerId, String apiKey) =>
-      _providerKeys.serial(() async {
-        final id = providerId.trim();
-        final trimmedKey = apiKey.trim();
-        if (id.isEmpty || trimmedKey.isEmpty) return;
-        final keys = await _readAllApiKeysUnlocked();
-        keys[id] = trimmedKey;
-        await _writeAllApiKeysUnlocked(keys);
-      });
+  Future<void> writeStateWithApiKey(
+    AiSettingsState state,
+    AiProviderConfig provider,
+    String apiKey,
+  ) => _providerKeys.serial(() async {
+    final trimmedKey = apiKey.trim();
+    if (trimmedKey.isEmpty) {
+      final currentProvider = (await readState()).providerById(provider.id);
+      if (currentProvider != null &&
+          _origin(currentProvider.baseUrl) != _origin(provider.baseUrl)) {
+        throw const AiClientException(AiClientErrorKind.missingKey);
+      }
+      await writeState(state);
+      return;
+    }
 
-  Future<void> deleteApiKey(String providerId) =>
-      _providerKeys.serial(() async {
-        final id = providerId.trim();
-        if (id.isEmpty) return;
-        final keys = await _readAllApiKeysUnlocked();
-        if (keys.remove(id) == null) return;
-        await _writeAllApiKeysUnlocked(keys);
-      });
+    final keys = await _readAllApiKeysUnlocked();
+    final updated = {...keys, provider.id: _makeKey(provider, trimmedKey)};
+    await _writeStateAndKeysUnlocked(state, keys, updated);
+  });
+
+  Future<void> writeStateWithoutApiKey(
+    AiSettingsState state,
+    String providerId,
+  ) => _providerKeys.serial(() async {
+    final keys = await _readAllApiKeysUnlocked();
+    final updated = {...keys};
+    if (updated.remove(providerId.trim()) == null) {
+      await writeState(state);
+      return;
+    }
+    await _writeStateAndKeysUnlocked(state, keys, updated);
+  });
+
+  Future<void> _writeStateAndKeysUnlocked(
+    AiSettingsState state,
+    Map<String, Map<String, String>> previous,
+    Map<String, Map<String, String>> updated,
+  ) async {
+    try {
+      await _writeAllApiKeysUnlocked(updated);
+      await writeState(state);
+    } on Object {
+      // 原生层确认落盘前，插件可能已经改动了密文。
+      await _writeAllApiKeysUnlocked(previous);
+      rethrow;
+    }
+  }
 
   /// 读取当前已激活的供应商、模型及有效 API Key；任一缺失返回 null。
   Future<({AiProviderConfig provider, AiModelConfig model, String apiKey})?>
-  readActiveCredentials({bool forSchedule = false}) async {
-    final state = await readState();
-    final provider = forSchedule
-        ? state.scheduleProvider
-        : state.activeProvider;
-    final model = forSchedule ? state.scheduleModel : state.activeModel;
-    if (provider == null || model == null) return null;
-    final key = await readApiKey(provider.id);
-    if (key == null || key.isEmpty) return null;
-    return (provider: provider, model: model, apiKey: key);
-  }
+  readActiveCredentials({bool forSchedule = false}) =>
+      _providerKeys.serial(() async {
+        final state = await readState();
+        final provider = forSchedule
+            ? state.scheduleProvider
+            : state.activeProvider;
+        final model = forSchedule ? state.scheduleModel : state.activeModel;
+        if (provider == null || model == null) return null;
+        final key = await _readApiKeyUnlocked(provider);
+        if (key == null || key.isEmpty) return null;
+        return (provider: provider, model: model, apiKey: key);
+      });
 
   /// 读取语义记忆召回所需的 embedding 路由与密钥；未启用或缺少任一项返回 null。
   Future<({AiProviderConfig provider, AiModelConfig model, String apiKey})?>
-  readEmbeddingCredentials() async {
+  readEmbeddingCredentials() => _providerKeys.serial(() async {
     final state = await readState();
     if (!state.embedding.isConfigured) return null;
     final provider = state.embeddingProvider;
     final model = state.embeddingModel;
     if (provider == null || model == null) return null;
-    final key = await readApiKey(provider.id);
+    final key = await _readApiKeyUnlocked(provider);
     if (key == null || key.isEmpty) return null;
     return (provider: provider, model: model, apiKey: key);
-  }
+  });
 
-  Future<Map<String, String>> _readAllApiKeysUnlocked() async {
+  String? _origin(String baseUrl) {
     try {
-      final envelope = await _providerKeys.read();
-      if (envelope == null) return <String, String>{};
-      final decoded = jsonDecode(envelope.value);
-      if (decoded is! Map) return <String, String>{};
-      final result = <String, String>{};
-      for (final entry in decoded.entries) {
-        final k = '${entry.key}'.trim();
-        final v = '${entry.value}'.trim();
-        if (k.isNotEmpty && v.isNotEmpty) {
-          result[k] = v;
-        }
-      }
-      return result;
-    } on Object {
-      return <String, String>{};
+      return validateAiEndpointUri(baseUrl).origin;
+    } on AiClientException {
+      return null;
     }
   }
 
-  Future<void> _writeAllApiKeysUnlocked(Map<String, String> keys) async {
+  String? _keyForOrigin(Map<String, String>? key, String baseUrl) =>
+      key != null && key['origin'] == _origin(baseUrl) ? key['key'] : null;
+
+  Map<String, String> _makeKey(AiProviderConfig provider, String apiKey) => {
+    'origin': validateAiEndpointUri(provider.baseUrl).origin,
+    'key': apiKey,
+  };
+
+  Future<Map<String, Map<String, String>>> _readAllApiKeysUnlocked({
+    bool requireComplete = true,
+  }) async {
+    final envelope = await _providerKeys.read();
+    if (envelope == null) return {};
+    if (envelope.account != _keysEnvelopeAccount) {
+      throw const FormatException('Invalid AI provider keys account');
+    }
+    final decoded = jsonDecode(envelope.value);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Invalid AI provider keys collection');
+    }
+    final keys = <String, Map<String, String>>{};
+    for (final entry in decoded.entries) {
+      if (entry.value
+          case {'origin': final String origin, 'key': final String key}
+          when origin.isNotEmpty && key.isNotEmpty) {
+        keys[entry.key] = {'origin': origin, 'key': key};
+      } else if (requireComplete) {
+        throw const FormatException('Invalid AI provider key entry');
+      }
+    }
+    return keys;
+  }
+
+  Future<void> _writeAllApiKeysUnlocked(
+    Map<String, Map<String, String>> keys,
+  ) async {
     if (keys.isEmpty) {
       await _providerKeys.clear();
       return;
