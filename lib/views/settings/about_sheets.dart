@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hatucampushub/data/about/github_sponsors.dart';
 import 'package:hatucampushub/l10n/l10n.dart';
 import 'package:hatucampushub/ui/icons/icons.dart';
 import 'package:hatucampushub/ui/page/page_scaffold.dart';
@@ -231,21 +233,299 @@ class _AboutUnofficialSheet extends StatelessWidget {
   }
 }
 
-class _AboutSponsorSheet extends StatelessWidget {
+class _AboutSponsorSheet extends ConsumerWidget {
   const _AboutSponsorSheet();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final sponsors = ref.watch(githubSponsorsProvider);
     return PageScaffold(
       title: l10n.settingsAboutSponsorSheetTitle,
       subtitle: l10n.settingsAboutSponsorSheetCaption,
       body: _SheetBody(
         children: [
           const Center(child: AboutSponsorQr(size: 240)),
+          _AboutSponsorsCard(
+            state: sponsors,
+            onRefresh: () => ref.invalidate(githubSponsorsProvider),
+          ),
           _AboutSheetNote(text: l10n.settingsAboutSponsorSheetNote),
           _SheetCloseButton(label: l10n.uiClose),
         ],
+      ),
+    );
+  }
+}
+
+class _AboutSponsorsCard extends StatelessWidget {
+  const _AboutSponsorsCard({required this.state, required this.onRefresh});
+
+  final AsyncValue<AppSponsorsSnapshot> state;
+  final VoidCallback onRefresh;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colorScheme = context.colorScheme;
+    final snapshot = state.value;
+    return Card(
+      key: const ValueKey('about-sponsors-card'),
+      inert: true,
+      radius: AppCorner.listGroup,
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          Row(
+            spacing: 12,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 2,
+                  children: [
+                    Text(
+                      l10n.settingsAboutSponsorsTitle,
+                      style: AppTextStyle.body.of(context, emphasized: true),
+                    ),
+                    if (snapshot != null && snapshot.updatedAt.isNotEmpty)
+                      Text(
+                        l10n.settingsAboutSponsorsUpdatedAt(snapshot.updatedAt),
+                        style: AppTextStyle.caption1
+                            .of(context)
+                            .copyWith(color: colorScheme.onSurfaceVariant),
+                      ),
+                  ],
+                ),
+              ),
+              TonalButton(
+                key: const ValueKey('about-sponsors-refresh'),
+                size: TonalButtonSize.compact,
+                glyph: AppGlyphs.refresh,
+                label: l10n.settingsAboutSponsorsRefresh,
+                onPressed: onRefresh,
+              ),
+            ],
+          ),
+          if (state.isLoading && snapshot == null)
+            _AboutSponsorsStatus(
+              key: const ValueKey('about-sponsors-loading'),
+              glyph: null,
+              title: l10n.settingsAboutSponsorsLoading,
+            )
+          else if (state.hasError && snapshot == null)
+            _AboutSponsorsStatus(
+              key: const ValueKey('about-sponsors-error'),
+              glyph: AppGlyphs.warning,
+              title: l10n.settingsAboutSponsorsError,
+            )
+          else if (snapshot != null && snapshot.sponsors.isEmpty)
+            _AboutSponsorsEmpty(
+              key: const ValueKey('about-sponsors-empty'),
+              title: l10n.settingsAboutSponsorsEmptyTitle,
+              body: l10n.settingsAboutSponsorsEmptyBody,
+            )
+          else if (snapshot != null)
+            Column(
+              spacing: 8,
+              children: [
+                for (final sponsor in snapshot.sponsors)
+                  _AboutSponsorTile(
+                    key: ValueKey('about-sponsor-entry-${sponsor.name}'),
+                    sponsor: sponsor,
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AboutSponsorsStatus extends StatelessWidget {
+  const _AboutSponsorsStatus({
+    super.key,
+    required this.glyph,
+    required this.title,
+  });
+
+  final Glyph? glyph;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final glyph = this.glyph;
+    return Row(
+      spacing: 10,
+      children: [
+        if (glyph == null)
+          const ActivityIndicator()
+        else
+          GlyphIcon(glyph, size: 18, color: colorScheme.warning),
+        Expanded(
+          child: Text(
+            title,
+            style: AppTextStyle.footnote
+                .of(context)
+                .copyWith(color: colorScheme.onSurfaceVariant),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AboutSponsorsEmpty extends StatelessWidget {
+  const _AboutSponsorsEmpty({
+    super.key,
+    required this.title,
+    required this.body,
+  });
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
+      children: [
+        DecoratedBox(
+          decoration: ShapeDecoration(
+            color: colorScheme.primary.withValues(alpha: 0.10),
+            shape: AppShape.full,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(9),
+            child: GlyphIcon(
+              HatuGlyphs.heartPulse,
+              size: 18,
+              color: colorScheme.primary,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 3,
+            children: [
+              Text(
+                title,
+                style: AppTextStyle.subheadline.of(context, emphasized: true),
+              ),
+              Text(
+                body,
+                style: AppTextStyle.footnote
+                    .of(context)
+                    .copyWith(color: colorScheme.onSurfaceVariant),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AboutSponsorTile extends StatelessWidget {
+  const _AboutSponsorTile({super.key, required this.sponsor});
+
+  final AppSponsor sponsor;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    final initial = String.fromCharCode(sponsor.name.runes.first);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: colorScheme.onSurface.withValues(alpha: 0.05),
+        shape: AppShape.md,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 10,
+          children: [
+            SizedBox.square(
+              dimension: 34,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: colorScheme.primary.withValues(alpha: 0.10),
+                  shape: AppShape.full,
+                ),
+                child: Center(
+                  child: Text(
+                    initial,
+                    style: AppTextStyle.subheadline
+                        .of(context, emphasized: true)
+                        .copyWith(color: colorScheme.primary),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 3,
+                children: [
+                  Row(
+                    spacing: 8,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          sponsor.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyle.subheadline.of(
+                            context,
+                            emphasized: true,
+                          ),
+                        ),
+                      ),
+                      if (sponsor.tier.isNotEmpty)
+                        DecoratedBox(
+                          decoration: ShapeDecoration(
+                            color: colorScheme.primary.withValues(alpha: 0.10),
+                            shape: AppShape.full,
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            child: Text(
+                              sponsor.tier,
+                              style: AppTextStyle.caption2
+                                  .of(context, emphasized: true)
+                                  .copyWith(color: colorScheme.primary),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  if (sponsor.note.isNotEmpty)
+                    Text(
+                      sponsor.note,
+                      style: AppTextStyle.footnote.of(context),
+                    ),
+                  if (sponsor.date.isNotEmpty)
+                    Text(
+                      sponsor.date,
+                      style: AppTextStyle.caption1
+                          .of(context)
+                          .copyWith(color: colorScheme.onSurfaceVariant),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

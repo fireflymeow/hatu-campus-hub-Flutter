@@ -11,6 +11,7 @@ import 'package:hatucampushub/ui/page/page_scaffold.dart';
 import 'package:hatucampushub/ui/page/web_view_open_in_browser.dart';
 import 'package:hatucampushub/views/settings/about_licenses_view.dart';
 import 'package:hatucampushub/views/settings/about_sheets.dart';
+import 'package:hatucampushub/views/settings/about_update_tile.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -79,6 +80,15 @@ class AboutView extends ConsumerWidget {
             onOpenPrivacy: () => unawaited(showAboutPrivacySheet(context)),
           ),
           generateSection(
+            title: l10n.settingsAboutSupportTitle,
+            items: [
+              AboutUpdateTile(
+                currentVersion: info?.version,
+                urlLauncher: urlLauncher,
+              ),
+            ],
+          ),
+          generateSection(
             title: l10n.settingsAboutRepoSectionTitle,
             items: [
               DecorationListItem(
@@ -111,6 +121,14 @@ class AboutView extends ConsumerWidget {
             items: [
               _AboutSponsorCard(
                 onExpand: () => unawaited(showAboutSponsorSheet(context)),
+              ),
+              DecorationListItem(
+                key: const ValueKey('about-sponsors-entry'),
+                leading: const GlyphIcon(HatuGlyphs.heartPulse),
+                title: Text(l10n.settingsAboutSponsorsTitle),
+                subtitle: Text(l10n.settingsAboutSponsorsEntryBody),
+                trailing: const GlyphIcon(AppGlyphs.chevronForward),
+                onPressed: () => unawaited(showAboutSponsorSheet(context)),
               ),
             ],
             footer: l10n.settingsAboutSponsorFooter,

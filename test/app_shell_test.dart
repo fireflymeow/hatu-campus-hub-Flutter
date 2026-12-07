@@ -12,6 +12,7 @@ import 'package:hatucampushub/data/app/app_controller.dart';
 import 'package:hatucampushub/data/app/app_providers.dart';
 import 'package:hatucampushub/data/app/app_state.dart';
 import 'package:hatucampushub/data/app/app_store.dart';
+import 'package:hatucampushub/data/about/github_sponsors.dart';
 import 'package:hatucampushub/data/app/automatic_refresh_policy.dart';
 import 'package:hatucampushub/data/chaoxing/chaoxing_controller.dart';
 import 'package:hatucampushub/data/core/native_bridge.dart';
@@ -85,6 +86,12 @@ Future<void> _pumpApp(
         chaoxingControllerProvider.overrideWith((_) => chaoxing),
         ityxbControllerProvider.overrideWith((_) => ityxb),
         reminderPermissionGuideProvider.overrideWith((_) async => false),
+        githubSponsorsFetcherProvider.overrideWithValue(
+          () async => const AppSponsorsSnapshot(
+            updatedAt: '2026-12-07',
+            sponsors: <AppSponsor>[],
+          ),
+        ),
       ],
       child: const HatuApp(),
     ),

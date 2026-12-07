@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatucampushub/app/ui_localizations.dart';
+import 'package:hatucampushub/data/about/app_update.dart';
 import 'package:hatucampushub/data/about/github_contributors.dart';
+import 'package:hatucampushub/data/about/github_sponsors.dart';
+import 'package:hatucampushub/data/core/semantic_version.dart';
 import 'package:hatucampushub/l10n/l10n.dart';
 import 'package:hatucampushub/ui/page/web_view_open_in_browser.dart';
 import 'package:hatucampushub/views/settings/about_licenses_view.dart';
@@ -13,6 +18,11 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:prism_ui/prism_ui.dart';
 
 final _l10n = lookupAppLocalizations(const Locale('zh'));
+
+const _emptySponsors = AppSponsorsSnapshot(
+  updatedAt: '2026-12-07',
+  sponsors: <AppSponsor>[],
+);
 
 const _sampleContributors = <GithubContributor>[
   GithubContributor(
@@ -37,10 +47,40 @@ const _sampleContributors = <GithubContributor>[
   ),
 ];
 
+AppUpdateCheckResult _updateResult(
+  String currentVersion, {
+  String latestVersion = '0.1.0',
+  bool updateAvailable = false,
+  AppUpdateDownloadKind kind = AppUpdateDownloadKind.releasePage,
+  String abi = 'arm64-v8a',
+}) {
+  const releaseUrl =
+      'https://github.com/fireflymeow/hatu-campus-hub-Flutter/releases/tag/v0.1.0';
+  const apkUrl =
+      'https://github.com/fireflymeow/hatu-campus-hub-Flutter/releases/download/v0.1.0/app-arm64-v8a-release.apk';
+  final download = kind == AppUpdateDownloadKind.apk
+      ? AppUpdateDownload.apk(url: apkUrl, abi: abi)
+      : AppUpdateDownload.releasePage(releaseUrl);
+  return AppUpdateCheckResult(
+    currentVersion: SemanticVersion.parse(currentVersion),
+    release: GithubRelease(
+      tagName: 'v$latestVersion',
+      version: SemanticVersion.parse(latestVersion),
+      htmlUrl: releaseUrl,
+      isDraft: false,
+      assets: const [],
+    ),
+    download: download,
+    updateAvailable: updateAvailable,
+  );
+}
+
 Future<void> _pumpAbout(
   WidgetTester tester, {
   WebViewExternalLauncher? urlLauncher,
   GithubContributorsFetcher? contributorsFetcher,
+  GithubSponsorsFetcher? sponsorsFetcher,
+  AppUpdateChecker? updateChecker,
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = const Size(390, 844);
@@ -53,6 +93,13 @@ Future<void> _pumpAbout(
       overrides: [
         githubContributorsFetcherProvider.overrideWithValue(
           contributorsFetcher ?? () async => _sampleContributors,
+        ),
+        githubSponsorsFetcherProvider.overrideWithValue(
+          sponsorsFetcher ?? () async => _emptySponsors,
+        ),
+        appUpdateCheckerProvider.overrideWithValue(
+          updateChecker ??
+              (currentVersion) async => _updateResult(currentVersion),
         ),
       ],
       child: PrismApp(
@@ -111,6 +158,149 @@ void main() {
     expect(find.text(_l10n.settingsAboutGplPill), findsOneWidget);
     expect(find.text(_l10n.settingsAboutBentoFeaturesSummary), findsOneWidget);
     expect(find.text(_l10n.settingsAboutBentoPrivacySummary), findsOneWidget);
+  });
+
+  testWidgets('检查更新默认不触发请求，手动检查后展示已是最新版', (tester) async {
+    var calls = 0;
+    await _pumpAbout(
+      tester,
+      updateChecker: (currentVersion) async {
+        calls += 1;
+        return _updateResult(currentVersion);
+      },
+    );
+
+    expect(calls, 0);
+    await _tap(tester, find.byKey(const ValueKey('about-update-tile')));
+
+    expect(calls, 1);
+    expect(
+      find.text(_l10n.settingsAboutUpdateLatestBody('0.1.0')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('检查更新时展示加载态，完成后按 ABI 展示新版本并打开 APK', (tester) async {
+    const apkUrl =
+        'https://github.com/fireflymeow/hatu-campus-hub-Flutter/releases/download/v0.1.0/app-arm64-v8a-release.apk';
+    final openedUrls = <String>[];
+    final pending = Completer<AppUpdateCheckResult>();
+    await _pumpAbout(
+      tester,
+      urlLauncher: (url) async => openedUrls.add(url),
+      updateChecker: (currentVersion) => pending.future,
+    );
+
+    final tile = find.byKey(const ValueKey('about-update-tile'));
+    await tester.scrollUntilVisible(
+      tile,
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(tile);
+    await tester.pump();
+
+    expect(find.text(_l10n.settingsAboutUpdateCheckingBody), findsOneWidget);
+
+    pending.complete(
+      _updateResult(
+        '0.1.0',
+        latestVersion: '0.1.0-preview.2',
+        updateAvailable: true,
+        kind: AppUpdateDownloadKind.apk,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        _l10n.settingsAboutUpdateAvailableBody('0.1.0-preview.2', 'arm64-v8a'),
+      ),
+      findsOneWidget,
+    );
+
+    await _tap(tester, tile);
+
+    expect(
+      find.text(_l10n.settingsAboutUpdateDownloadSheetTitle('0.1.0-preview.2')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(_l10n.settingsAboutUpdateDownloadSheetBody('arm64-v8a')),
+      findsOneWidget,
+    );
+    expect(
+      find.text(_l10n.settingsAboutUpdateDownloadMirrorTitle),
+      findsOneWidget,
+    );
+    expect(
+      find.text(_l10n.settingsAboutUpdateDownloadOfficialTitle),
+      findsOneWidget,
+    );
+
+    const mirrorUrl = 'https://ghfast.top/$apkUrl';
+    await tester.tap(
+      find.byKey(const ValueKey('about-update-download-mirror')),
+    );
+    await tester.pumpAndSettle();
+    expect(openedUrls, [mirrorUrl]);
+
+    await _tap(tester, tile);
+    await tester.tap(
+      find.byKey(const ValueKey('about-update-download-official')),
+    );
+    await tester.pumpAndSettle();
+    expect(openedUrls, [mirrorUrl, apkUrl]);
+  });
+
+  testWidgets('未匹配 ABI 的发现新版本行展示发布页兜底并打开 Release 页面', (tester) async {
+    const releaseUrl =
+        'https://github.com/fireflymeow/hatu-campus-hub-Flutter/releases/tag/v0.1.0';
+    final openedUrls = <String>[];
+    await _pumpAbout(
+      tester,
+      urlLauncher: (url) async => openedUrls.add(url),
+      updateChecker: (currentVersion) async => _updateResult(
+        currentVersion,
+        latestVersion: '0.2.0',
+        updateAvailable: true,
+      ),
+    );
+
+    final tile = find.byKey(const ValueKey('about-update-tile'));
+    await _tap(tester, tile);
+
+    expect(
+      find.text(_l10n.settingsAboutUpdateAvailablePageBody('0.2.0')),
+      findsOneWidget,
+    );
+
+    await _tap(tester, tile);
+    expect(openedUrls, [releaseUrl]);
+  });
+
+  testWidgets('检查更新失败后展示可重试状态并能在重试后恢复', (tester) async {
+    var attempts = 0;
+    await _pumpAbout(
+      tester,
+      updateChecker: (currentVersion) async {
+        attempts += 1;
+        if (attempts == 1) throw StateError('offline');
+        return _updateResult(currentVersion);
+      },
+    );
+
+    final tile = find.byKey(const ValueKey('about-update-tile'));
+    await _tap(tester, tile);
+    expect(find.text(_l10n.settingsAboutUpdateErrorBody), findsOneWidget);
+
+    await _tap(tester, tile);
+    expect(attempts, 2);
+    expect(
+      find.text(_l10n.settingsAboutUpdateLatestBody('0.1.0')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('点击版本胶囊与快捷按钮均走剪贴板并给出成功提示', (tester) async {
@@ -320,8 +510,62 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(_l10n.settingsAboutSponsorSheetTitle), findsOneWidget);
+    expect(find.byKey(const ValueKey('about-sponsors-card')), findsOneWidget);
+    expect(find.byKey(const ValueKey('about-sponsors-empty')), findsOneWidget);
+    expect(find.text(_l10n.settingsAboutSponsorsEmptyTitle), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('about-sponsors-refresh')),
+      findsOneWidget,
+    );
     expect(find.text(_l10n.settingsAboutSponsorSheetNote), findsOneWidget);
-    expect(find.text(_l10n.uiClose), findsOneWidget);
+    final closeButton = find.text(_l10n.uiClose);
+    await tester.scrollUntilVisible(
+      closeButton,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    expect(closeButton, findsOneWidget);
+  });
+
+  testWidgets('捐赠者名单在赞助 Sheet 中展示昵称、寄语、日期并支持刷新', (tester) async {
+    var calls = 0;
+    const snapshot = AppSponsorsSnapshot(
+      updatedAt: '2026-12-07',
+      sponsors: [
+        AppSponsor(
+          name: 'remote-friend',
+          tier: 'supporter',
+          note: 'keep going',
+          date: '2026-12-02',
+        ),
+      ],
+    );
+    await _pumpAbout(
+      tester,
+      sponsorsFetcher: () async {
+        calls += 1;
+        return snapshot;
+      },
+    );
+
+    await _tap(tester, find.byKey(const ValueKey('about-sponsors-entry')));
+
+    expect(find.byKey(const ValueKey('about-sponsors-card')), findsOneWidget);
+    expect(
+      find.text(_l10n.settingsAboutSponsorsUpdatedAt('2026-12-07')),
+      findsOneWidget,
+    );
+    expect(find.text('remote-friend'), findsOneWidget);
+    expect(find.text('supporter'), findsOneWidget);
+    expect(find.text('keep going'), findsOneWidget);
+    expect(find.text('2026-12-02'), findsOneWidget);
+    expect(calls, 1);
+
+    await tester.tap(find.byKey(const ValueKey('about-sponsors-refresh')));
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+    expect(find.text('remote-friend'), findsOneWidget);
   });
 
   test('许可条目按包名合并、同文去重并按包名排序', () {

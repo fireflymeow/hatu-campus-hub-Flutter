@@ -66,6 +66,14 @@ body:
         - 不确定 / 与套组无关
     validations:
       required: true
+  - type: input
+    id: plugin_suite
+    attributes:
+      label: 相关套组 ID 与版本
+      description: 在「设置 → 插件」中复制，格式例如 `suite.example@1.0.0`；与套组无关可填「无」。
+      placeholder: 套组 ID@版本
+    validations:
+      required: false
   - type: textarea
     id: evidence
     attributes:

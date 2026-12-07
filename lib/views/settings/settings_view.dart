@@ -10,6 +10,7 @@ import 'package:hatucampushub/views/settings/about_view.dart';
 import 'package:hatucampushub/views/settings/account_view.dart';
 import 'package:hatucampushub/views/settings/ai_settings_view.dart';
 import 'package:hatucampushub/views/settings/appearance_view.dart';
+import 'package:hatucampushub/views/settings/diagnostic_report_tile.dart';
 import 'package:hatucampushub/views/settings/plugins_view.dart';
 import 'package:hatucampushub/views/settings/reminder_settings_view.dart';
 import 'package:hatucampushub/views/settings/settings_list.dart';
@@ -61,6 +62,7 @@ class SettingsView extends StatelessWidget {
               ),
             ],
           ),
+          generateSection(items: [const DiagnosticReportTile()]),
           generateSection(
             items: [
               _entry(

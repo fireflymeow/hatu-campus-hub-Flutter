@@ -1,0 +1,7 @@
+# Android Release 签名配置示例。
+# 复制为 android/key.properties 并填入本机密钥信息；key.properties 与 *.jks 严禁入库。
+# storeFile 以 android/ 目录为基准解析。
+storeFile=hatu-release.jks
+storePassword=<替换为密钥库密码>
+keyAlias=hatu-release
+keyPassword=<替换为密钥密码>

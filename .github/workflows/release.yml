@@ -38,6 +38,37 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/flutter/bin/flutter" config --no-analytics
 
+      - name: Prepare Android release signing
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            echo "::warning::ANDROID_KEYSTORE_BASE64 未配置，Release 构建将回退使用 debug 签名；请勿将该产物作为正式签名版本分发。"
+            echo "RELEASE_SIGNING_MODE=debug" >> "$GITHUB_ENV"
+            exit 0
+          fi
+
+          if [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ] || [ -z "${ANDROID_KEY_ALIAS:-}" ] || [ -z "${ANDROID_KEY_PASSWORD:-}" ]; then
+            echo "::error::已配置 ANDROID_KEYSTORE_BASE64，但签名 Secrets 不完整；请补齐 ANDROID_KEYSTORE_PASSWORD、ANDROID_KEY_ALIAS 与 ANDROID_KEY_PASSWORD。"
+            exit 1
+          fi
+
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/hatu-release.jks
+          test -s android/hatu-release.jks
+          {
+            printf '%s\n' 'storeFile=hatu-release.jks'
+            printf 'storePassword=%s\n' "$ANDROID_KEYSTORE_PASSWORD"
+            printf 'keyAlias=%s\n' "$ANDROID_KEY_ALIAS"
+            printf 'keyPassword=%s\n' "$ANDROID_KEY_PASSWORD"
+          } > android/key.properties
+          chmod 600 android/hatu-release.jks android/key.properties
+          echo "RELEASE_SIGNING_MODE=release" >> "$GITHUB_ENV"
+
       - name: Build split-per-abi Release APKs (arm64-v8a, armeabi-v7a, x86_64)
         shell: bash
         run: |
@@ -88,6 +119,11 @@ jobs:
             PRERELEASE_FLAG="--prerelease"
           fi
 
+          SIGNING_NOTE='本次 APK 使用正式 Release 签名；升级覆盖时请留意签名一致性。'
+          if [ "${RELEASE_SIGNING_MODE:-debug}" != "release" ]; then
+            SIGNING_NOTE='警告：本次 APK 使用 debug 签名回退构建，请勿作为正式签名版本分发；升级覆盖时请留意签名一致性。'
+          fi
+
           cat > release_notes.md <<EOF
           ## 湖应通 · Hatu Campus Hub ${TAG}
 
@@ -98,7 +134,7 @@ jobs:
           | \`hatu-campus-hub-${TAG}-armeabi-v7a.apk\` | 较老的 32 位 Android 设备（ARMv7） |
           | \`hatu-campus-hub-${TAG}-x86_64.apk\` | Android 模拟器与 x86_64 架构设备 |
 
-          > 安装前请核对 \`SHA256SUMS.txt\` 校验和。当前为预览版本，沿用调试签名，升级覆盖时请留意签名一致性。
+          > 安装前请核对 \`SHA256SUMS.txt\` 校验和。${SIGNING_NOTE}
           EOF
 
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -109,3 +145,9 @@ jobs:
               --notes-file release_notes.md \
               $PRERELEASE_FLAG
           fi
+
+      - name: Remove Android signing material
+        if: always()
+        shell: bash
+        run: |
+          rm -f android/hatu-release.jks android/key.properties
