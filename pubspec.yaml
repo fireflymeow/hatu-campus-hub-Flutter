@@ -21,7 +21,7 @@ dependencies:
     sdk: flutter
   flutter_math_fork: ^0.7.4
   flutter_riverpod: ^3.4.3
-  flutter_secure_storage: ^10.0.0
+  flutter_secure_storage: ^11.2.0
   # 预制头像的矢量角色：SVG 资源随包分发，透明的角色层叠在用户自选底色上。
   flutter_svg: 2.5.1
   html: ^0.15.7
