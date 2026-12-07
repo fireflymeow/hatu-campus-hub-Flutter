@@ -29,7 +29,7 @@ dependencies:
   intl: any
   markdown: ^7.3.1
   path_provider: ^2.1.6
-  pdfrx_engine: 0.9.6
+  pdfrx_engine: 0.10.4
   pointycastle: ^4.0.0
   timezone: ^0.11.0
   # vendored，含本地性能优化与平台开关补丁；来源、commit 与补丁清单见 third_party/prism_ui/VENDORED.md。
