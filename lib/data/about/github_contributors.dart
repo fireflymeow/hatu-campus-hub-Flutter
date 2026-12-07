@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:hatucampushub/data/about/github_api.dart';
 
 /// 开发者本人（仓库维护者）的 GitHub 账号，关于页固定展示，不依赖网络。
 const githubDeveloperLogin = 'fireflymeow';
@@ -15,28 +16,13 @@ const githubDeveloperContributor = GithubContributor(
   contributions: 0,
 );
 
-const _githubApiOwner = 'fireflymeow';
-const _githubApiRepo = 'hatu-campus-hub-Flutter';
 const _githubContributorsPath =
-    '/repos/$_githubApiOwner/$_githubApiRepo/contributors?per_page=30';
+    '/repos/$githubRepoOwner/$githubRepoName/contributors?per_page=30';
 
-/// GitHub 官方 API 与国内可达的公共只读反代，按顺序回退，首个成功即采用。
-/// 反代均实测可返回 contributors JSON（仅拼接 `api.github.com` 路径，不改写响应）。
-const githubContributorApiBaseUrls = <String>[
-  'https://api.github.com',
-  'https://gh-proxy.com/https://api.github.com',
-  'https://hk.gh-proxy.com/https://api.github.com',
-  'https://cdn.gh-proxy.com/https://api.github.com',
-];
+const githubContributorApiBaseUrls = githubApiBaseUrls;
 
-/// 按回退优先级展开的贡献者接口完整地址（仅 HTTPS）。
-List<String> get githubContributorApiUrls => [
-  for (final base in githubContributorApiBaseUrls)
-    '$base$_githubContributorsPath',
-];
-
-/// 单个端点的网络超时；多个端点串行回退，故取值偏紧。
-const _endpointTimeout = Duration(seconds: 5);
+List<String> get githubContributorApiUrls =>
+    githubApiUrlsForPath(_githubContributorsPath);
 
 /// 单条 GitHub 贡献者信息。
 @immutable
@@ -142,45 +128,11 @@ Future<String> _fetchGithubUserDisplayName(
   return '';
 }
 
-/// 依次尝试各端点，返回首个可用端点的基址与其响应体。
-Future<({String base, Object? payload})> _fetchFirstReachableContributors(
-  Dio client,
-) async {
-  Object? lastError;
-  for (final base in githubContributorApiBaseUrls) {
-    try {
-      final response = await client.get<Object?>(
-        '$base$_githubContributorsPath',
-      );
-      if (response.statusCode != 200) {
-        throw StateError('GitHub API status ${response.statusCode}');
-      }
-      return (base: base, payload: response.data);
-    } on Object catch (error) {
-      lastError = error;
-    }
-  }
-  throw StateError('GitHub API unreachable on all endpoints: $lastError');
-}
-
 /// 从 GitHub 公开 API 实时拉取贡献者列表（含开发者本人，便于用真实提交数覆盖固定条目），
 /// 并为前 10 位补充公开昵称（name）。
-Future<List<GithubContributor>> fetchGithubContributors({Dio? dio}) async {
-  final ownsDio = dio == null;
-  final client =
-      dio ??
-      Dio(
-        BaseOptions(
-          connectTimeout: _endpointTimeout,
-          receiveTimeout: _endpointTimeout,
-          headers: const <String, String>{
-            'Accept': 'application/vnd.github+json',
-            'User-Agent': 'hatu-campus-hub',
-          },
-        ),
-      );
-  try {
-    final resolved = await _fetchFirstReachableContributors(client);
+Future<List<GithubContributor>> fetchGithubContributors({Dio? dio}) {
+  return withGithubApiClient((client) async {
+    final resolved = await fetchGithubApiJson(client, _githubContributorsPath);
     final contributors = parseGithubContributors(resolved.payload);
     if (contributors.isEmpty) {
       return const <GithubContributor>[];
@@ -202,11 +154,7 @@ Future<List<GithubContributor>> fetchGithubContributors({Dio? dio}) async {
             ? contributors[i].copyWith(displayName: names[i])
             : contributors[i],
     ]);
-  } finally {
-    if (ownsDio) {
-      client.close();
-    }
-  }
+  }, dio: dio);
 }
 
 /// 可在测试中覆写的贡献者拉取函数。

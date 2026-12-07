@@ -1,38 +1,9 @@
-import 'dart:async';
-import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hatucampushub/data/about/github_api.dart';
 import 'package:hatucampushub/data/about/github_contributors.dart';
 
-class _FakeAdapter implements HttpClientAdapter {
-  _FakeAdapter(this.respond);
-
-  final FutureOr<ResponseBody> Function(RequestOptions) respond;
-  final requests = <RequestOptions>[];
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    requests.add(options);
-    return respond(options);
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
-
-ResponseBody _json(Object data) => ResponseBody.fromString(
-  jsonEncode(data),
-  200,
-  headers: {
-    Headers.contentTypeHeader: [Headers.jsonContentType],
-  },
-);
+import 'github_test_utils.dart';
 
 const _contributorsPayload = <Map<String, Object>>[
   {
@@ -51,14 +22,19 @@ const _contributorsPayload = <Map<String, Object>>[
   },
 ];
 
-Dio _client(_FakeAdapter adapter) => Dio()..httpClientAdapter = adapter;
-
 void main() {
+  setUp(resetGithubEndpointPreferencesForTest);
+  tearDown(resetGithubEndpointPreferencesForTest);
+
   test('端点列表按官方优先、全部为 HTTPS 且指向同一贡献者接口', () {
     final urls = githubContributorApiUrls;
 
     expect(urls, hasLength(githubContributorApiBaseUrls.length));
     expect(githubContributorApiBaseUrls.first, 'https://api.github.com');
+    expect(
+      githubContributorApiBaseUrls,
+      contains('https://ghfast.top/https://api.github.com'),
+    );
     expect(urls.first, startsWith('https://api.github.com/repos/'));
     for (final url in urls) {
       expect(Uri.parse(url).scheme, 'https');
@@ -73,8 +49,8 @@ void main() {
     );
   });
 
-  test('首选端点不可达时自动回退到下一端点，并保留开发者本人供 UI 覆盖固定条目', () async {
-    final adapter = _FakeAdapter((options) {
+  test('官方端点不可达时由国内端点竞速胜出，并用胜出源补充公开昵称', () async {
+    final adapter = GithubFakeAdapter((options) {
       if (options.uri.host == 'api.github.com') {
         throw DioException(
           requestOptions: options,
@@ -85,12 +61,16 @@ void main() {
       final path = options.uri.path;
       if (path.contains('/users/')) {
         final login = path.split('/users/').last;
-        return _json({'name': login == 'fireflymeow' ? 'Firefly' : 'Helper'});
+        return githubJsonResponse({
+          'name': login == 'fireflymeow' ? 'Firefly' : 'Helper',
+        });
       }
-      return _json(_contributorsPayload);
+      return githubJsonResponse(_contributorsPayload);
     });
 
-    final contributors = await fetchGithubContributors(dio: _client(adapter));
+    final contributors = await fetchGithubContributors(
+      dio: githubTestClient(adapter),
+    );
 
     expect(contributors.map((item) => item.login).toList(), [
       'fireflymeow',
@@ -109,10 +89,18 @@ void main() {
       successful.uri.path,
       contains('fireflymeow/hatu-campus-hub-Flutter/contributors'),
     );
+    final userRequests = adapter.requests.where(
+      (item) => item.uri.path.contains('/users/'),
+    );
+    expect(userRequests, hasLength(2));
+    expect(
+      userRequests.map((item) => item.uri.host),
+      everyElement(successful.uri.host),
+    );
   });
 
   test('全部端点失败时抛出异常，交由 UI 展示重试入口', () async {
-    final adapter = _FakeAdapter((options) {
+    final adapter = GithubFakeAdapter((options) {
       throw DioException(
         requestOptions: options,
         type: DioExceptionType.connectionError,
@@ -121,24 +109,26 @@ void main() {
     });
 
     await expectLater(
-      fetchGithubContributors(dio: _client(adapter)),
+      fetchGithubContributors(dio: githubTestClient(adapter)),
       throwsA(isA<StateError>()),
     );
     expect(adapter.requests, hasLength(githubContributorApiBaseUrls.length));
   });
 
-  test('端点返回非 200 时继续尝试下一端点', () async {
-    final adapter = _FakeAdapter((options) {
+  test('端点返回非 200 时不视为有效响应', () async {
+    final adapter = GithubFakeAdapter((options) {
       if (options.uri.host == 'api.github.com') {
         return ResponseBody.fromString('', 403);
       }
       if (options.uri.path.contains('/users/')) {
-        return _json({'name': ''});
+        return githubJsonResponse({'name': ''});
       }
-      return _json(_contributorsPayload);
+      return githubJsonResponse(_contributorsPayload);
     });
 
-    final contributors = await fetchGithubContributors(dio: _client(adapter));
+    final contributors = await fetchGithubContributors(
+      dio: githubTestClient(adapter),
+    );
 
     expect(contributors.map((item) => item.login).toList(), [
       'fireflymeow',

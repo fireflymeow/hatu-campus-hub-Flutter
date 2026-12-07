@@ -509,6 +509,61 @@ abstract final class NativeBridge {
     }
   }
 
+  /// 按 Android 优先顺序返回设备支持的 ABI；通道缺失或异常时安全回退为空列表。
+  static Future<List<String>> listSupportedAbis() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return const <String>[];
+    }
+    try {
+      final raw = await nativeBridgeChannel.invokeListMethod<Object?>(
+        'listSupportedAbis',
+      );
+      if (raw == null) return const <String>[];
+      return List<String>.unmodifiable([
+        for (final item in raw)
+          if (item is String && item.trim().isNotEmpty) item.trim(),
+      ]);
+    } on Object {
+      return const <String>[];
+    }
+  }
+
+  /// 读取脱敏诊断允许的白名单设备基础信息；非 Android、通道缺失或异常时返回空表。
+  static Future<Map<String, Object?>> getDeviceDiagnostics() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return const <String, Object?>{};
+    }
+    try {
+      final raw = await nativeBridgeChannel.invokeMapMethod<Object?, Object?>(
+        'getDeviceDiagnostics',
+      );
+      if (raw == null) return const <String, Object?>{};
+      final result = <String, Object?>{};
+      for (final key in const ['manufacturer', 'brand', 'model', 'release']) {
+        final value = raw[key];
+        if (value is String && value.trim().isNotEmpty) {
+          result[key] = value.trim();
+        }
+      }
+      final sdkInt = raw['sdkInt'];
+      if (sdkInt is int) {
+        result['sdkInt'] = sdkInt;
+      } else if (sdkInt is num) {
+        result['sdkInt'] = sdkInt.toInt();
+      }
+      final abis = raw['supportedAbis'];
+      if (abis is List) {
+        result['supportedAbis'] = List<String>.unmodifiable([
+          for (final abi in abis)
+            if (abi is String && abi.trim().isNotEmpty) abi.trim(),
+        ]);
+      }
+      return Map<String, Object?>.unmodifiable(result);
+    } on Object {
+      return const <String, Object?>{};
+    }
+  }
+
   static Future<PickedFontFile?> pickFontFile() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
     try {

@@ -1,0 +1,106 @@
+name: 插件与套组适配申请
+description: 申请适配教务 / 课表数据源、作业平台、功能节点或宿主拓展能力
+title: '[适配申请] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请只提交**已脱敏**的信息。禁止粘贴真实学号、姓名、账号、密码、Cookie、Token、完整课表 / 成绩 / 作业内容或未脱敏截图。适配申请不代表一定会被接受，维护者会按安全、合规与架构边界评估。
+  - type: dropdown
+    id: adaptation_type
+    attributes:
+      label: 适配类型
+      options:
+        - 教务 / 课表数据源
+        - 作业平台
+        - 功能节点（功能页 / 容器入口）
+        - 宿主拓展能力（客户端需要新增的底层能力）
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: target_name
+    attributes:
+      label: 目标系统 / 平台 / 节点名称
+      description: 例如「某校教务系统课表页」「某作业平台」「宿主新增日历读取能力」。
+      placeholder: 目标名称
+    validations:
+      required: true
+  - type: input
+    id: target_url
+    attributes:
+      label: 官方入口或文档链接
+      description: 仅填写 HTTPS 官方地址；没有公开入口可填「无」。不要填写携带个人参数或登录态参数的完整 URL。
+      placeholder: https://example.edu.cn/
+    validations:
+      required: false
+  - type: input
+    id: school_scope
+    attributes:
+      label: 适用学校 / 校区 / 范围
+      description: 与学校无关的宿主能力请填「与具体学校无关」。
+      placeholder: 湖南应用技术学院 / 全校通用 / 多校通用
+    validations:
+      required: true
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景与价值
+      description: 谁会用、解决什么问题、当前没有适配时如何操作。
+    validations:
+      required: true
+  - type: textarea
+    id: data_or_capability
+    attributes:
+      label: 数据字段 / 能力需求
+      description: 列出必需字段或宿主能力；如涉及 Schema v2，请说明期望贡献域（timetable、featureSections、homeworkProviders、extensions、hooks）。不要提供真实个人数据。
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: 脱敏样例或接口说明
+      description: 可粘贴结构样例、字段名、公开文档摘要；必须删除所有个人信息与凭据。
+      render: text
+    validations:
+      required: false
+  - type: dropdown
+    id: authorization
+    attributes:
+      label: 授权与访问方式
+      options:
+        - 已获得学校 / 平台明确授权
+        - 仅访问本人在浏览器中可访问的公开页面
+        - 使用学校 / 平台公开文档或开放接口
+        - 授权情况不确定，需要维护者协助评估
+        - 其他（请在补充说明中解释）
+    validations:
+      required: true
+  - type: dropdown
+    id: contribution
+    attributes:
+      label: 是否愿意参与适配或测试
+      options:
+        - 愿意提交套组或 Pull Request
+        - 愿意提供脱敏样例并协助测试
+        - 暂时只能提出需求
+    validations:
+      required: false
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: 脱敏与合法合规确认
+      options:
+        - label: 我确认本申请不包含真实学号、姓名、账号、密码、Cookie、Token 或未脱敏的个人数据。
+          required: true
+        - label: 我确认申请涉及的数据源或平台访问方式符合法律法规、学校 / 平台条款与授权范围。
+          required: true
+        - label: 我理解维护者可基于安全、隐私、合规或架构边界拒绝适配申请。
+          required: true
+  - type: textarea
+    id: additional
+    attributes:
+      label: 补充说明
+      description: 其他需要维护者了解的信息；仍请保持脱敏。
+    validations:
+      required: false

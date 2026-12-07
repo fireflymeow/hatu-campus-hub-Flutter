@@ -119,6 +119,8 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
                         }
                     }
                     "listSystemFonts" -> io.execute { listSystemFonts(result) }
+                    "listSupportedAbis" -> main.post { result.success(Build.SUPPORTED_ABIS.toList()) }
+                    "getDeviceDiagnostics" -> main.post { result.success(deviceDiagnostics()) }
                     "launchPackage" -> {
                         val pkg = call.arguments as? String
                         if (pkg.isNullOrBlank()) {
@@ -1576,6 +1578,18 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
                 bestName
             }
         }.getOrNull()
+    }
+
+    private fun deviceDiagnostics(): Map<String, Any?> {
+        // 诊断桥只暴露白名单基础硬件与系统字段，严禁加入 fingerprint、serial 等可标识信息。
+        return mapOf(
+            "manufacturer" to Build.MANUFACTURER.orEmpty(),
+            "brand" to Build.BRAND.orEmpty(),
+            "model" to Build.MODEL.orEmpty(),
+            "release" to Build.VERSION.RELEASE.orEmpty(),
+            "sdkInt" to Build.VERSION.SDK_INT,
+            "supportedAbis" to Build.SUPPORTED_ABIS.toList(),
+        )
     }
 
     private companion object {

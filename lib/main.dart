@@ -6,6 +6,7 @@ import 'package:hatucampushub/app/app.dart';
 import 'package:hatucampushub/data/ai/ai_shared_import.dart';
 import 'package:hatucampushub/data/app/app_providers.dart';
 import 'package:hatucampushub/data/app/foreground_refresh_connector.dart';
+import 'package:hatucampushub/data/diagnostics/diagnostic_event_log.dart';
 import 'package:hatucampushub/data/plugins/bundled_plugin_suites.dart';
 import 'package:hatucampushub/data/reminder/android_reminder_platform.dart';
 import 'package:hatucampushub/data/reminder/schedule_focus_target.dart';
@@ -18,6 +19,7 @@ Future<void> main() {
 }
 
 Future<void> startApp(ProviderContainer container) async {
+  DiagnosticErrorHooks.install(container.read(diagnosticEventLogProvider));
   // 首启播种随包官方套组：不阻塞首帧，失败只降级为未安装。
   unawaited(seedBundledPluginSuites(container));
   unawaited(connectAiSystemShare(container));

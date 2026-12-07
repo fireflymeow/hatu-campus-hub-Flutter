@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:pointycastle/digests/sha256.dart';
 
 import '../../l10n/l10n.dart';
+import '../core/semantic_version.dart';
 
 import 'plugin_package.dart';
 
@@ -363,59 +364,10 @@ class PluginRepoClient {
   }
 
   /// 语义化版本比较：`a > b` 返回正数，相等返回 `0`，`a < b` 返回负数。
-  static int compareSemver(String a, String b) {
-    final pa = _Semver.parse(a);
-    final pb = _Semver.parse(b);
-    return pa.compareTo(pb);
-  }
+  static int compareSemver(String a, String b) =>
+      SemanticVersion.compareText(a, b);
 
   /// 当远端版本严格高于已安装版本时返回 true。
   static bool hasNewerVersion(String installed, String remote) =>
       compareSemver(remote, installed) > 0;
-}
-
-class _Semver implements Comparable<_Semver> {
-  const _Semver(this.major, this.minor, this.patch, this.preRelease);
-
-  factory _Semver.parse(String raw) {
-    final withoutBuild = raw.trim().split('+').first;
-    final hyphenIdx = withoutBuild.indexOf('-');
-    final corePart = hyphenIdx >= 0
-        ? withoutBuild.substring(0, hyphenIdx)
-        : withoutBuild;
-    final pre = hyphenIdx >= 0
-        ? withoutBuild.substring(hyphenIdx + 1).trim()
-        : '';
-    final segments = corePart.split('.');
-    int partAt(int index) =>
-        index < segments.length ? (int.tryParse(segments[index]) ?? 0) : 0;
-    return _Semver(partAt(0), partAt(1), partAt(2), pre);
-  }
-
-  final int major;
-  final int minor;
-  final int patch;
-  final String preRelease;
-
-  @override
-  int compareTo(_Semver other) {
-    if (major != other.major) return major.compareTo(other.major);
-    if (minor != other.minor) return minor.compareTo(other.minor);
-    if (patch != other.patch) return patch.compareTo(other.patch);
-    if (preRelease.isEmpty && other.preRelease.isEmpty) return 0;
-    if (preRelease.isEmpty) return 1;
-    if (other.preRelease.isEmpty) return -1;
-    final aIds = preRelease.split('.');
-    final bIds = other.preRelease.split('.');
-    final len = aIds.length < bIds.length ? aIds.length : bIds.length;
-    for (var i = 0; i < len; i++) {
-      final ai = int.tryParse(aIds[i]);
-      final bi = int.tryParse(bIds[i]);
-      final cmp = (ai != null && bi != null)
-          ? ai.compareTo(bi)
-          : aIds[i].compareTo(bIds[i]);
-      if (cmp != 0) return cmp;
-    }
-    return aIds.length.compareTo(bIds.length);
-  }
 }

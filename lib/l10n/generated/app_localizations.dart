@@ -976,6 +976,36 @@ abstract class AppLocalizations {
   /// **'课程提醒'**
   String get settingsEntryReminders;
 
+  /// 设置页诊断报告导出入口
+  ///
+  /// In zh, this message translates to:
+  /// **'导出诊断报告'**
+  String get settingsDiagnosticReportTitle;
+
+  /// 诊断报告导出确认弹窗标题
+  ///
+  /// In zh, this message translates to:
+  /// **'导出诊断报告？'**
+  String get settingsDiagnosticReportConfirmTitle;
+
+  /// 诊断报告导出确认弹窗正文
+  ///
+  /// In zh, this message translates to:
+  /// **'报告仅包含应用版本、设备型号与系统版本、插件套组数量与开关状态、账号登录布尔状态、AI 配置状态、提醒权限状态，以及最近已脱敏的错误摘要。已自动剔除学号、姓名、密码、Cookie、Token 与 API Key 等个人隐私。'**
+  String get settingsDiagnosticReportConfirmBody;
+
+  /// 诊断报告导出确认按钮
+  ///
+  /// In zh, this message translates to:
+  /// **'导出'**
+  String get settingsDiagnosticReportExport;
+
+  /// 诊断报告导出失败通用提示
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法导出诊断报告，请稍后再试'**
+  String get settingsDiagnosticReportFailed;
+
   /// strings_core.xml · settings_logout_notice · settings：我的 → 设置及其二级页
   ///
   /// In zh, this message translates to:
@@ -1107,6 +1137,84 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'版本与支持'**
   String get settingsAboutSupportTitle;
+
+  /// No description provided for @settingsAboutUpdateTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查更新'**
+  String get settingsAboutUpdateTitle;
+
+  /// No description provided for @settingsAboutUpdateIdleBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'点按检查 GitHub 新版本'**
+  String get settingsAboutUpdateIdleBody;
+
+  /// No description provided for @settingsAboutUpdateCheckingBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在检查更新...'**
+  String get settingsAboutUpdateCheckingBody;
+
+  /// No description provided for @settingsAboutUpdateLatestBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'已是最新版 · 当前 {version}'**
+  String settingsAboutUpdateLatestBody(String version);
+
+  /// No description provided for @settingsAboutUpdateAvailableBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'发现新版本 {version} · {abi}'**
+  String settingsAboutUpdateAvailableBody(String version, String abi);
+
+  /// No description provided for @settingsAboutUpdateAvailablePageBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'发现新版本 {version} · 打开发布页'**
+  String settingsAboutUpdateAvailablePageBody(String version);
+
+  /// No description provided for @settingsAboutUpdateErrorBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查失败，点按重试'**
+  String get settingsAboutUpdateErrorBody;
+
+  /// No description provided for @settingsAboutUpdateDownloadSheetTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载 {version}'**
+  String settingsAboutUpdateDownloadSheetTitle(String version);
+
+  /// No description provided for @settingsAboutUpdateDownloadSheetBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'已匹配 {abi} 安装包。国内网络可优先尝试镜像，失败时可切换 GitHub 官方原链。'**
+  String settingsAboutUpdateDownloadSheetBody(String abi);
+
+  /// No description provided for @settingsAboutUpdateDownloadMirrorTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'国内镜像加速下载'**
+  String get settingsAboutUpdateDownloadMirrorTitle;
+
+  /// No description provided for @settingsAboutUpdateDownloadMirrorBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'经 {host} 镜像打开'**
+  String settingsAboutUpdateDownloadMirrorBody(String host);
+
+  /// No description provided for @settingsAboutUpdateDownloadOfficialTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'GitHub 官方原链'**
+  String get settingsAboutUpdateDownloadOfficialTitle;
+
+  /// No description provided for @settingsAboutUpdateDownloadOfficialBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'直连 GitHub Release 原始地址'**
+  String get settingsAboutUpdateDownloadOfficialBody;
 
   /// No description provided for @settingsAboutCopyVersionTitle.
   ///
@@ -1364,6 +1472,54 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'赞赏完全自愿，不涉及功能解锁或任何差别对待。如果二维码失效，请告知开发组更换。'**
   String get settingsAboutSponsorSheetNote;
+
+  /// No description provided for @settingsAboutSponsorsEntryBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'查看捐赠者名单与赞赏方式'**
+  String get settingsAboutSponsorsEntryBody;
+
+  /// No description provided for @settingsAboutSponsorsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'捐赠者名单'**
+  String get settingsAboutSponsorsTitle;
+
+  /// No description provided for @settingsAboutSponsorsLoading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在获取捐赠者名单...'**
+  String get settingsAboutSponsorsLoading;
+
+  /// No description provided for @settingsAboutSponsorsRefresh.
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新名单'**
+  String get settingsAboutSponsorsRefresh;
+
+  /// No description provided for @settingsAboutSponsorsEmptyTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'虚位以待，成为第一位支持者'**
+  String get settingsAboutSponsorsEmptyTitle;
+
+  /// No description provided for @settingsAboutSponsorsEmptyBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'感谢每一份心意，名单确认后会认真记录在这里。'**
+  String get settingsAboutSponsorsEmptyBody;
+
+  /// No description provided for @settingsAboutSponsorsError.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂时无法读取捐赠者名单'**
+  String get settingsAboutSponsorsError;
+
+  /// No description provided for @settingsAboutSponsorsUpdatedAt.
+  ///
+  /// In zh, this message translates to:
+  /// **'名单更新于 {date}'**
+  String settingsAboutSponsorsUpdatedAt(String date);
 
   /// No description provided for @settingsAboutColophonLicense.
   ///

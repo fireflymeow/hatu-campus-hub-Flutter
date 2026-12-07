@@ -470,6 +470,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settingsEntryReminders => '课程提醒';
 
   @override
+  String get settingsDiagnosticReportTitle => '导出诊断报告';
+
+  @override
+  String get settingsDiagnosticReportConfirmTitle => '导出诊断报告？';
+
+  @override
+  String get settingsDiagnosticReportConfirmBody =>
+      '报告仅包含应用版本、设备型号与系统版本、插件套组数量与开关状态、账号登录布尔状态、AI 配置状态、提醒权限状态，以及最近已脱敏的错误摘要。已自动剔除学号、姓名、密码、Cookie、Token 与 API Key 等个人隐私。';
+
+  @override
+  String get settingsDiagnosticReportExport => '导出';
+
+  @override
+  String get settingsDiagnosticReportFailed => '暂时无法导出诊断报告，请稍后再试';
+
+  @override
   String get settingsLogoutNotice => '退出登录会删除本机保存的登录状态、课表缓存与个人资料。';
 
   @override
@@ -536,6 +552,58 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settingsAboutSupportTitle => '版本与支持';
+
+  @override
+  String get settingsAboutUpdateTitle => '检查更新';
+
+  @override
+  String get settingsAboutUpdateIdleBody => '点按检查 GitHub 新版本';
+
+  @override
+  String get settingsAboutUpdateCheckingBody => '正在检查更新...';
+
+  @override
+  String settingsAboutUpdateLatestBody(String version) {
+    return '已是最新版 · 当前 $version';
+  }
+
+  @override
+  String settingsAboutUpdateAvailableBody(String version, String abi) {
+    return '发现新版本 $version · $abi';
+  }
+
+  @override
+  String settingsAboutUpdateAvailablePageBody(String version) {
+    return '发现新版本 $version · 打开发布页';
+  }
+
+  @override
+  String get settingsAboutUpdateErrorBody => '检查失败，点按重试';
+
+  @override
+  String settingsAboutUpdateDownloadSheetTitle(String version) {
+    return '下载 $version';
+  }
+
+  @override
+  String settingsAboutUpdateDownloadSheetBody(String abi) {
+    return '已匹配 $abi 安装包。国内网络可优先尝试镜像，失败时可切换 GitHub 官方原链。';
+  }
+
+  @override
+  String get settingsAboutUpdateDownloadMirrorTitle => '国内镜像加速下载';
+
+  @override
+  String settingsAboutUpdateDownloadMirrorBody(String host) {
+    return '经 $host 镜像打开';
+  }
+
+  @override
+  String get settingsAboutUpdateDownloadOfficialTitle => 'GitHub 官方原链';
+
+  @override
+  String get settingsAboutUpdateDownloadOfficialBody =>
+      '直连 GitHub Release 原始地址';
 
   @override
   String get settingsAboutCopyVersionTitle => '复制版本信息';
@@ -678,6 +746,32 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsAboutSponsorSheetNote =>
       '赞赏完全自愿，不涉及功能解锁或任何差别对待。如果二维码失效，请告知开发组更换。';
+
+  @override
+  String get settingsAboutSponsorsEntryBody => '查看捐赠者名单与赞赏方式';
+
+  @override
+  String get settingsAboutSponsorsTitle => '捐赠者名单';
+
+  @override
+  String get settingsAboutSponsorsLoading => '正在获取捐赠者名单...';
+
+  @override
+  String get settingsAboutSponsorsRefresh => '刷新名单';
+
+  @override
+  String get settingsAboutSponsorsEmptyTitle => '虚位以待，成为第一位支持者';
+
+  @override
+  String get settingsAboutSponsorsEmptyBody => '感谢每一份心意，名单确认后会认真记录在这里。';
+
+  @override
+  String get settingsAboutSponsorsError => '暂时无法读取捐赠者名单';
+
+  @override
+  String settingsAboutSponsorsUpdatedAt(String date) {
+    return '名单更新于 $date';
+  }
 
   @override
   String get settingsAboutColophonLicense => '以 GNU GPL-3.0 授权，许可原文见仓库 LICENSE';
