@@ -38,10 +38,45 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/flutter/bin/flutter" config --no-analytics
 
+      - name: Configure Gradle Maven Central mirror fallback (avoid HTTP 429)
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/maven-mirror.gradle" <<'EOF'
+          allprojects {
+              buildscript {
+                  repositories {
+                      maven { url "https://maven-central.storage-download.googleapis.com/maven2" }
+                  }
+              }
+              repositories {
+                  maven { url "https://maven-central.storage-download.googleapis.com/maven2" }
+              }
+          }
+          settingsEvaluated { settings ->
+              settings.pluginManagement {
+                  repositories {
+                      maven { url "https://maven-central.storage-download.googleapis.com/maven2" }
+                      google()
+                      gradlePluginPortal()
+                  }
+              }
+          }
+          EOF
+
       - name: Build split-per-abi Release APKs (arm64-v8a, armeabi-v7a, x86_64)
+        shell: bash
         run: |
           flutter pub get --enforce-lockfile
-          flutter build apk --release --no-pub --split-per-abi
+          for attempt in 1 2 3; do
+            echo "=== Build attempt $attempt/3 ==="
+            if flutter build apk --release --no-pub --split-per-abi; then
+              exit 0
+            fi
+            echo "Build attempt $attempt failed; waiting 20s before retry..."
+            sleep 20
+          done
+          exit 1
 
       - name: Stop Gradle daemon
         if: always()
