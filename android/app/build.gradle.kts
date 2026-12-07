@@ -30,15 +30,17 @@ android {
         versionName = if (isNightly) "${flutter.versionName}（每夜版）" else flutter.versionName
     }
 
+    val isSplitPerAbi = project.findProperty("split-per-abi")?.toString() == "true"
+
     buildTypes {
         configureEach {
-            if (name != "release") {
+            if (!isSplitPerAbi && name != "release") {
                 ndk.abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86_64"))
             }
         }
 
         release {
-            if (project.findProperty("split-per-abi")?.toString() != "true") {
+            if (!isSplitPerAbi) {
                 ndk.abiFilters.add("arm64-v8a")
             }
             // TODO: Add your own signing config for the release build.
