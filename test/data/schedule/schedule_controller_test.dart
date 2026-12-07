@@ -291,9 +291,26 @@ void main() {
     expect(savedNotifications, isEmpty);
   });
 
+  test('合并访客数据时排队的新任务和完成操作保留合并后的任务', () async {
+    store.data = ScheduleData([task('account')]);
+    store.storeData[const GuestScheduleOwner()] = ScheduleData([task('guest')]);
+    await start(account: 'a');
+
+    final merge = h.resolveGuestMerge(merge: true);
+    final added = h.saveTask(task('new'));
+    final changed = h.toggle('account', day);
+    await Future.wait([merge, added, changed]);
+
+    expect(store.storeData[const GuestScheduleOwner()], isNull);
+    expect(store.data.tasks.map((t) => t.id), ['account', 'guest', 'new']);
+    expect(store.data.tasks.first.done, isTrue);
+    expect(h.data.tasks, store.data.tasks);
+  });
+
   test('完成恰写一次，幂等完成与子任务、改期、作业覆盖层操作保持互不覆盖', () async {
     final overlay = HomeworkScheduleOverlay(
       pluginId: 'cx',
+      courseId: 'c1',
       taskId: 'hw1',
       plannedDate: day.subtract(const Duration(days: 1)),
       plannedTime: '18:00',
@@ -337,6 +354,7 @@ void main() {
     final doneOld = task('pDone', date: yesterday, done: true);
     final overdueOverlay = HomeworkScheduleOverlay(
       pluginId: 'cx',
+      courseId: 'c1',
       taskId: 'hw1',
       plannedDate: yesterday,
       plannedTime: '20:00',
@@ -356,7 +374,7 @@ void main() {
     final updatedPersonal = h.data.tasks.firstWhere((t) => t.id == 'p1');
     expect(updatedPersonal.date, day);
     expect(updatedPersonal.time, '14:00');
-    expect(h.data.homeworkOverlays['cx\u0000hw1']?.plannedDate, day);
+    expect(h.data.homeworkOverlays['hw:cx:c1:hw1']?.plannedDate, day);
 
     final movedAgain = await h.rolloverOverdueToToday(day, [
       _todo('cx', 'hw1'),
@@ -491,12 +509,10 @@ void main() {
     expect(store.writes, 1);
   });
 
-  test('编辑页删除预览退出编辑', () async {
+  test('删除预览任务不写入已保存日程', () async {
     await start();
     await h.runImport('x');
-    h.beginImportedEdit();
     h.deletePreview('a');
-    expect(h.editingImported, false);
     expect(h.preview!.single.id, 'b');
     expect(store.writes, 0);
   });
@@ -620,14 +636,12 @@ void main() {
     var notes = 0;
     h.addListener(() => notes++);
     active = false;
-    h.beginImportedEdit();
     h.editPreview(task('a', title: '修改'));
     h.deletePreview('a');
     h.dismissPreview();
     h.closeGuide();
     expect(h.ensureImportReady(false), false);
     expect(notes, 0);
-    expect(h.editingImported, false);
     expect(h.guideOpen, false);
     expect(h.preview!.map((t) => t.title), ['a', 'b']);
   });

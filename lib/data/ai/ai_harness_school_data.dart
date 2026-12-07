@@ -82,16 +82,69 @@ class AiHarnessSchoolData {
     String semester = '',
     String keyword = '',
     bool includeSemesters = false,
+    bool currentTermOnly = false,
     CancelToken? cancelToken,
   }) async {
-    final query = (semester: semester.trim(), mode: GradeMode.best);
+    var requestedTerm = semester.trim();
+    if (currentTermOnly) {
+      final current = await _readFeature(
+        '/currentTerm',
+        const {},
+        allowCached: false,
+        cancelToken: cancelToken,
+        validate: (body, _) => currentGradeTerm(body),
+        present: (body, _, _, _) => AiHarnessSchoolSnapshot(
+          AiHarnessSchoolStatus.ok,
+          data: {'id': currentGradeTerm(body)},
+        ),
+      );
+      final id = current.data['id'] as String?;
+      if (id == null) {
+        return AiHarnessSchoolSnapshot(
+          current.status == AiHarnessSchoolStatus.ok
+              ? AiHarnessSchoolStatus.unavailable
+              : current.status,
+        );
+      }
+      requestedTerm = id.trim();
+    }
+    final query = (semester: requestedTerm, mode: GradeMode.best);
+    var semesterName = query.semester;
+    if (currentTermOnly) {
+      final catalog = await _readFeature(
+        '/semesterList',
+        const {},
+        cancelToken: cancelToken,
+        validate: (body, _) => gradeSemesters(body),
+        present: (body, _, _, _) => AiHarnessSchoolSnapshot(
+          AiHarnessSchoolStatus.ok,
+          data: {
+            for (final term in gradeSemesters(body))
+              if (term.id == query.semester) 'name': term.name,
+          },
+        ),
+      );
+      semesterName = catalog.data['name'] as String? ?? query.semester;
+    }
     final selected = await _readFeature(
       '/student/termGPA',
       query.params,
       cancelToken: cancelToken,
       validate: (body, _) => parseGrades(body),
       present: (body, _, fetchedAt, fromCache) {
-        final filtered = searchGrades(parseGrades(body), keyword.trim());
+        final parsed = parseGrades(body);
+        final courses = currentTermOnly
+            ? parsed.courses.where((course) {
+                final term = course.semester.trim();
+                return term == query.semester || term == semesterName;
+              }).toList()
+            : parsed.courses;
+        final filtered = searchGrades((
+          courses: courses,
+          averageGpa: courses.length == parsed.courses.length
+              ? parsed.averageGpa
+              : null,
+        ), keyword.trim());
         final l10n = lookupAppLocalizations(const Locale('zh'));
         return AiHarnessSchoolSnapshot(
           AiHarnessSchoolStatus.ok,
@@ -130,7 +183,9 @@ class AiHarnessSchoolData {
         );
       },
     );
-    if (!includeSemesters || selected.status != AiHarnessSchoolStatus.ok) {
+    if (currentTermOnly ||
+        !includeSemesters ||
+        selected.status != AiHarnessSchoolStatus.ok) {
       return selected;
     }
     final picker = await _readFeature(
@@ -202,6 +257,7 @@ class AiHarnessSchoolData {
   Future<AiHarnessSchoolSnapshot> _readFeature(
     String path,
     Map<String, String> params, {
+    bool allowCached = true,
     required CancelToken? cancelToken,
     required void Function(JsonObject, String) validate,
     required AiHarnessSchoolSnapshot Function(
@@ -250,11 +306,16 @@ class AiHarnessSchoolData {
       }
     }
 
-    response ??= await app.cachedFeature(
-      path,
-      params,
-      validate: validateAccount,
-    );
+    if (allowCached) {
+      response ??= await app.cachedFeature(
+        path,
+        params,
+        validate: validateAccount,
+      );
+    } else if (response != null &&
+        (response.meta.cachedAt > 0 || response.meta.refreshFailed)) {
+      response = null;
+    }
     checkScope();
     if (response == null) {
       return AiHarnessSchoolSnapshot(

@@ -19,7 +19,6 @@ class _AiIdentityState {
     List<AiMemoryRevision> revisions = const [],
     List<AiMemoryOperation> operations = const [],
     int? lastCurationAt,
-    String lastCurationReason = '',
   }) {
     final saved = <String, AiPersona>{
       for (final persona in personas)
@@ -55,7 +54,6 @@ class _AiIdentityState {
       List.unmodifiable(revisions),
       List.unmodifiable(operations),
       lastCurationAt,
-      lastCurationReason,
     );
   }
 
@@ -66,7 +64,6 @@ class _AiIdentityState {
     this.revisions,
     this.operations,
     this.lastCurationAt,
-    this.lastCurationReason,
   );
 
   factory _AiIdentityState.fromJson(Map<String, dynamic> json) =>
@@ -83,7 +80,6 @@ class _AiIdentityState {
           AiMemoryOperation.fromJson,
         ),
         lastCurationAt: json['lastCurationAt'] as int?,
-        lastCurationReason: json['lastCurationReason'] as String? ?? '',
       );
 
   final List<AiPersona> personas;
@@ -92,7 +88,6 @@ class _AiIdentityState {
   final List<AiMemoryRevision> revisions;
   final List<AiMemoryOperation> operations;
   final int? lastCurationAt;
-  final String lastCurationReason;
 
   _AiIdentityState copyWith({
     List<AiPersona>? personas,
@@ -102,7 +97,6 @@ class _AiIdentityState {
     List<AiMemoryOperation>? operations,
     int? lastCurationAt,
     bool clearLastCurationAt = false,
-    String? lastCurationReason,
   }) => _AiIdentityState(
     personas: personas ?? this.personas,
     memories: memories ?? this.memories,
@@ -112,7 +106,6 @@ class _AiIdentityState {
     lastCurationAt: clearLastCurationAt
         ? null
         : (lastCurationAt ?? this.lastCurationAt),
-    lastCurationReason: lastCurationReason ?? this.lastCurationReason,
   );
 
   Map<String, dynamic> toJson() => {
@@ -124,7 +117,6 @@ class _AiIdentityState {
     if (operations.isNotEmpty)
       'memoryOperations': [for (final item in operations) item.toJson()],
     if (lastCurationAt != null) 'lastCurationAt': lastCurationAt,
-    if (lastCurationReason.isNotEmpty) 'lastCurationReason': lastCurationReason,
   };
 
   _AiIdentityState restore(
@@ -196,7 +188,6 @@ class _AiIdentityState {
       revisions: revisions,
       operations: operations,
       lastCurationAt: lastCurationAt,
-      lastCurationReason: lastCurationReason,
     );
   }
 }
@@ -207,7 +198,6 @@ extension on _AiIdentityState {
     revisions: revisions,
     operations: operations,
     lastCurationAt: lastCurationAt,
-    lastCurationReason: lastCurationReason,
   );
 }
 
@@ -218,7 +208,6 @@ class AiMemoryMutable {
     required List<AiMemoryRevision> revisions,
     required List<AiMemoryOperation> operations,
     this.lastCurationAt,
-    this.lastCurationReason = '',
   }) : memories = [...memories],
        revisions = [...revisions],
        operations = [...operations];
@@ -228,7 +217,6 @@ class AiMemoryMutable {
     revisions: data.revisions,
     operations: data.operations,
     lastCurationAt: data.lastCurationAt,
-    lastCurationReason: data.lastCurationReason,
   );
 
   static const int maxRevisions = 300;
@@ -238,7 +226,6 @@ class AiMemoryMutable {
   final List<AiMemoryRevision> revisions;
   final List<AiMemoryOperation> operations;
   int? lastCurationAt;
-  String lastCurationReason;
 
   AiMemoryItem? byId(String id) {
     for (final item in memories) {

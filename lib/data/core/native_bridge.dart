@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -28,13 +27,6 @@ class PickedAiImage {
   String get effectiveMimeType {
     final trimmed = mimeType.trim();
     return trimmed.isEmpty ? 'image/jpeg' : trimmed;
-  }
-
-  Future<Uint8List> readBytes() => File(path).readAsBytes();
-
-  Future<String> toDataUrl() async {
-    final bytes = await readBytes();
-    return 'data:$effectiveMimeType;base64,${base64Encode(bytes)}';
   }
 
   static PickedAiImage? tryFromMap(Object? raw) {
@@ -304,13 +296,6 @@ abstract final class NativeBridge {
 
   @visibleForTesting
   static Stream<SystemSharePayload>? systemShareEventsOverride;
-
-  @visibleForTesting
-  static void emitSpeechEventForTest(AiSpeechEvent event) {
-    if (!_speechController.isClosed) {
-      _speechController.add(event);
-    }
-  }
 
   @visibleForTesting
   static void resetTestOverrides() {

@@ -25,6 +25,7 @@ import '../homework/homework_time.dart';
 import '../notice/notices.dart';
 import '../plugins/plugin_manager.dart';
 import '../plugins/runtime/plugin_timetable_store.dart';
+import '../reminder/reminder_identity.dart';
 import '../reminder/reminder_models.dart';
 import '../reminder/reminder_providers.dart';
 import '../schedule/schedule_models.dart';
@@ -60,6 +61,9 @@ class AiToolRegistry {
     DateTime Function()? now,
     required this.onSaveMemory,
     this.analysisScopes = const {},
+    this.currentGradeTermOnly = false,
+    this.expectedScheduleAccount,
+    this.approveSetting,
     this.readMemoryDocument,
     this.searchChatHistory,
     this.recallMemory,
@@ -72,6 +76,10 @@ class AiToolRegistry {
   final DateTime Function() _now;
   final AiMemorySaveCallback onSaveMemory;
   final Set<AiHarnessCardKind> analysisScopes;
+  final bool currentGradeTermOnly;
+  final String? expectedScheduleAccount;
+  final Future<bool> Function(String summary, {required bool highRisk})?
+  approveSetting;
   final String Function(String document)? readMemoryDocument;
   final Future<List<String>> Function(String query)? searchChatHistory;
   final Future<List<AiMemoryItem>> Function(String query)? recallMemory;
@@ -648,7 +656,7 @@ class AiToolRegistry {
         args,
         cancelToken: cancelToken,
       ),
-      'propose_create_schedules' => _proposeCreateSchedules(call, args),
+      'propose_create_schedules' => await _proposeCreateSchedules(call, args),
       'propose_update_schedule' => await _proposeUpdateSchedule(call, args),
       'search_chat_history' => await _searchChatHistory(call, args),
       'read_memory_document' => _readMemoryDocument(call, args),
@@ -1221,7 +1229,8 @@ class AiToolRegistry {
     final snapshot = grades
         ? await schoolData.grades(
             semester: _asString(args['semester']) ?? '',
-            includeSemesters: true,
+            currentTermOnly: currentGradeTermOnly,
+            includeSemesters: !currentGradeTermOnly,
             keyword: _asString(args['keyword']) ?? '',
             cancelToken: cancelToken,
           )
@@ -1619,10 +1628,10 @@ class AiToolRegistry {
   }
 
   // 8. propose_create_schedules
-  AiToolExecutionOutcome _proposeCreateSchedules(
+  Future<AiToolExecutionOutcome> _proposeCreateSchedules(
     AiToolCall call,
     Map<String, dynamic> args,
-  ) {
+  ) async {
     final rawTasks = args['tasks'];
     if (rawTasks is! List || rawTasks.isEmpty || rawTasks.length > 20) {
       return AiToolExecutionOutcome(result: _err(call, 'tasks 必须为非空数组'));
@@ -1692,8 +1701,18 @@ class AiToolRegistry {
       );
     }
 
+    final controller =
+        ref.read(scheduleControllerProvider).value ??
+        await ref.read(scheduleControllerProvider.future);
+    if (!ref.mounted ||
+        controller == null ||
+        (expectedScheduleAccount != null &&
+            controller.owner.storageAccount != expectedScheduleAccount)) {
+      return AiToolExecutionOutcome(result: _err(call, '日程服务暂不可用'));
+    }
     final card = AiScheduleCreateProposalCard(
       cardId: _nextId('card-create'),
+      scheduleOwnerKey: scheduleReminderOwnerKey(controller.owner),
       tasks: items,
     );
 
@@ -1732,7 +1751,10 @@ class AiToolRegistry {
     final controller =
         ref.read(scheduleControllerProvider).value ??
         await ref.read(scheduleControllerProvider.future);
-    if (controller == null || !ref.mounted) {
+    if (controller == null ||
+        !ref.mounted ||
+        (expectedScheduleAccount != null &&
+            controller.owner.storageAccount != expectedScheduleAccount)) {
       return AiToolExecutionOutcome(result: _err(call, '日程服务暂不可用'));
     }
     if (!controller.loaded) {
@@ -1834,6 +1856,7 @@ class AiToolRegistry {
     }
 
     final card = AiScheduleMutationProposalCard(
+      scheduleOwnerKey: scheduleReminderOwnerKey(controller.owner),
       cardId: _nextId('card-mutate'),
       action: action,
       taskId: matched.id,
@@ -2050,6 +2073,23 @@ class AiToolRegistry {
           succeeded: succeeded,
         );
 
+    Future<bool> confirm(
+      String setting,
+      String target, {
+      bool highRisk = false,
+    }) async {
+      final callback = approveSetting;
+      if (callback == null) return false;
+      final allowed = await callback(
+        _l10n.aiHarnessSetPreference(setting, target),
+        highRisk: highRisk,
+      );
+      return allowed && ref.mounted;
+    }
+
+    AiToolExecutionOutcome notApproved() =>
+        AiToolExecutionOutcome(result: _err(call, _l10n.aiHarnessReject));
+
     switch (action) {
       case 'refresh_timetable':
         final app = await ref.read(appControllerProvider.future);
@@ -2126,14 +2166,17 @@ class AiToolRegistry {
             cards: [card],
           );
         }
-        await ref
-            .read(appearancePreferenceProvider.notifier)
-            .updateSettings((s) => s.copyWith(mode: mode));
         final label = switch (mode) {
           ThemeMode.light => _l10n.aiThemeModeLightLabel,
           ThemeMode.dark => _l10n.aiThemeModeDarkLabel,
           ThemeMode.system => _l10n.aiThemeModeSystemLabel,
         };
+        if (!await confirm(_l10n.settingsAppearanceMode, label)) {
+          return notApproved();
+        }
+        await ref
+            .read(appearancePreferenceProvider.notifier)
+            .updateSettings((s) => s.copyWith(mode: mode));
         final card = cardFor(_l10n.aiControlThemeModeChanged(label), true);
         return AiToolExecutionOutcome(
           result: _ok(call, {'succeeded': true, 'summary': card.summary}),
@@ -2148,6 +2191,12 @@ class AiToolRegistry {
             result: _ok(call, {'succeeded': false, 'summary': card.summary}),
             cards: [card],
           );
+        }
+        if (!await confirm(
+          _l10n.settingsAppearancePureBlack,
+          flag ? _l10n.aiHarnessSettingOn : _l10n.uiClose,
+        )) {
+          return notApproved();
         }
         await ref
             .read(appearancePreferenceProvider.notifier)
@@ -2183,12 +2232,15 @@ class AiToolRegistry {
             cards: [card],
           );
         }
-        await ref.read(timetableViewPreferenceProvider.notifier).select(view);
         final label = switch (view) {
           TimetableView.weekGrid => _l10n.aiTimetableViewWeekGridLabel,
           TimetableView.weekTimeline => _l10n.aiTimetableViewWeekTimelineLabel,
           TimetableView.day => _l10n.aiTimetableViewDayLabel,
         };
+        if (!await confirm(_l10n.aiHarnessTimetableView, label)) {
+          return notApproved();
+        }
+        await ref.read(timetableViewPreferenceProvider.notifier).select(view);
         final card = cardFor(_l10n.aiControlTimetableViewChanged(label), true);
         return AiToolExecutionOutcome(
           result: _ok(call, {'succeeded': true, 'summary': card.summary}),
@@ -2203,6 +2255,13 @@ class AiToolRegistry {
             result: _ok(call, {'succeeded': false, 'summary': card.summary}),
             cards: [card],
           );
+        }
+        if (!await confirm(
+          _l10n.reminderMasterSwitch,
+          flag ? _l10n.aiHarnessSettingOn : _l10n.uiClose,
+          highRisk: true,
+        )) {
+          return notApproved();
         }
         final current = await ref.read(reminderSettingsProvider.future);
         if (!ref.mounted) {

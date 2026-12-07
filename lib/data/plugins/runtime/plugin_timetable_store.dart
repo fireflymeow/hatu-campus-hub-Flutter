@@ -148,16 +148,6 @@ class PluginTimetableNotifier extends AsyncNotifier<PluginTimetableData?> {
     }
     return report;
   }
-
-  /// 清理指定套组的已保存课表缓存。
-  Future<void> clearSuite(String suiteId) async {
-    final store = await ref.read(appStoreProvider.future);
-    await store.deleteDevicePreference(pluginTimetableStorageKey(suiteId));
-    if (!ref.mounted) return;
-    if (state.value?.suiteId == suiteId) {
-      state = const AsyncData(null);
-    }
-  }
 }
 
 final pluginTimetableProvider =

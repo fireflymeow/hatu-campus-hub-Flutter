@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatucampushub/app/app.dart';
 import 'package:hatucampushub/app/appearance_preferences.dart';
+import 'package:hatucampushub/data/app/app_controller.dart';
 import 'package:hatucampushub/data/app/app_providers.dart';
 import 'package:hatucampushub/data/app/app_state.dart';
 import 'package:hatucampushub/data/app/app_store.dart';
@@ -16,9 +17,58 @@ import 'package:hatucampushub/main.dart' as entry;
 import 'package:hatucampushub/ui/icons/icons.dart';
 import 'package:hatucampushub/ui/shell/destination.dart';
 import 'package:hatucampushub/ui/shell/homework_badge.dart';
+import 'package:hatucampushub/ui/shell/navigation_state.dart';
 import 'package:prism_ui/prism_ui.dart';
 
 void main() {
+  testWidgets('只有已定位课程的通知会从当前页面切到课表', (tester) async {
+    const channel = MethodChannel('test/reminder-course-entry');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'ready');
+      return null;
+    });
+    addTearDown(() {
+      channel.setMethodCallHandler(null);
+      messenger.setMockMethodCallHandler(channel, null);
+    });
+
+    final store = Completer<AppStore>();
+    final app = _CourseReminderAppController();
+    final container = ProviderContainer(
+      overrides: [
+        reminderPlatformProvider.overrideWithValue(
+          const AndroidReminderPlatform(channel),
+        ),
+        appStoreProvider.overrideWith((_) => store.future),
+        appControllerProvider.overrideWith((_) => app),
+      ],
+    );
+    addTearDown(container.dispose);
+    await entry.startApp(container);
+    container
+        .read(currentDestinationProvider.notifier)
+        .select(AppDestination.schedule);
+
+    Future<void> openCourse(String course) => messenger.handlePlatformMessage(
+      channel.name,
+      channel.codec.encodeMethodCall(
+        MethodCall('openCourseReminder', {
+          'reminder_course_ids': [course],
+        }),
+      ),
+      (_) {},
+    );
+
+    await openCourse('missing');
+    expect(container.read(currentDestinationProvider), AppDestination.schedule);
+    await openCourse('located');
+    expect(
+      container.read(currentDestinationProvider),
+      AppDestination.timetable,
+    );
+  });
+
   testWidgets('原生显示应用后首帧先上屏，再校准提醒与读取作业红点', (tester) async {
     const channel = MethodChannel('test/reminder-startup');
     final messenger = tester.binding.defaultBinaryMessenger;
@@ -123,11 +173,20 @@ void main() {
   });
 }
 
+class _CourseReminderAppController implements AppController {
+  @override
+  Future<bool> openReminderPayload(Map<Object?, Object?> payload) async =>
+      (payload['reminder_course_ids'] as List).single == 'located';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 class _ReminderController implements ReminderController {
   int calls = 0;
 
   @override
-  Future<void> reconcile() async {
+  Future<void> reconcile({bool preserveDueScheduleAlarms = true}) async {
     calls++;
   }
 

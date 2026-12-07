@@ -94,7 +94,4 @@ class SchoolOriginPolicy {
     allowedHosts: allowedHosts,
     isMainFrame: isMainFrame,
   );
-
-  Uri? resolveLoginAddress([String? address]) =>
-      normalizeWebLoginAddress(address ?? defaultLoginUrl);
 }

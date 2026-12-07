@@ -442,10 +442,20 @@ class ScheduleTask {
 
 enum HomeworkOverlayDisposition { normal, manuallyDone, ignored }
 
+/// 作业在日程、闹钟和通知中的同一标识。逐段编码避免分隔符与 Android XML 冲突。
+String homeworkScheduleKey(String pluginId, String courseId, String taskId) {
+  final parts = [pluginId.trim(), courseId.trim(), taskId.trim()];
+  if (parts.any((part) => part.isEmpty)) {
+    throw const FormatException('Invalid homework schedule id');
+  }
+  return 'hw:${parts.map(Uri.encodeComponent).join(':')}';
+}
+
 /// 一等公民平台作业覆盖层：仅保存用户在日程中对外部作业排期、提醒或手动标记态，不篡改上游平台源状态。
 class HomeworkScheduleOverlay {
   HomeworkScheduleOverlay({
     required String pluginId,
+    required String courseId,
     required String taskId,
     DateTime? plannedDate,
     this.plannedTime,
@@ -457,10 +467,11 @@ class HomeworkScheduleOverlay {
     this.updatedAt = 0,
     DateTime? doneDate,
   }) : pluginId = pluginId.trim(),
+       courseId = courseId.trim(),
        taskId = taskId.trim(),
        plannedDate = plannedDate == null ? null : calendarDay(plannedDate),
        doneDate = doneDate == null ? null : calendarDay(doneDate) {
-    if (this.pluginId.isEmpty || this.taskId.isEmpty) {
+    if (this.pluginId.isEmpty || this.courseId.isEmpty || this.taskId.isEmpty) {
       throw const FormatException('Invalid homework overlay id');
     }
     if (plannedTime != null &&
@@ -477,6 +488,7 @@ class HomeworkScheduleOverlay {
   }
 
   final String pluginId;
+  final String courseId;
   final String taskId;
   final DateTime? plannedDate;
   final String? plannedTime;
@@ -488,7 +500,7 @@ class HomeworkScheduleOverlay {
   final int updatedAt;
   final DateTime? doneDate;
 
-  String get key => '$pluginId\u0000$taskId';
+  String get key => homeworkScheduleKey(pluginId, courseId, taskId);
 
   HomeworkScheduleOverlay copyWith({
     DateTime? plannedDate,
@@ -507,6 +519,7 @@ class HomeworkScheduleOverlay {
     bool clearDoneDate = false,
   }) => HomeworkScheduleOverlay(
     pluginId: pluginId,
+    courseId: courseId,
     taskId: taskId,
     plannedDate: clearPlannedDate ? null : (plannedDate ?? this.plannedDate),
     plannedTime: clearPlannedTime ? null : (plannedTime ?? this.plannedTime),
@@ -525,6 +538,7 @@ class HomeworkScheduleOverlay {
 
   Map<String, Object?> toJson() => {
     'pluginId': pluginId,
+    'courseId': courseId,
     'taskId': taskId,
     'plannedDate': plannedDate == null ? null : dayText(plannedDate!),
     'plannedTime': plannedTime,
@@ -538,23 +552,31 @@ class HomeworkScheduleOverlay {
   };
 
   factory HomeworkScheduleOverlay.fromJson(Map<String, dynamic> j) {
-    final plannedDateRaw = j['plannedDate'] as String?;
-    final doneDateRaw = j['doneDate'] as String?;
-    return HomeworkScheduleOverlay(
-      pluginId: j['pluginId'] as String,
-      taskId: j['taskId'] as String,
-      plannedDate: plannedDateRaw == null ? null : parseDay(plannedDateRaw),
-      plannedTime: j['plannedTime'] as String?,
-      reminderMinutes: j['reminderMinutes'] as int?,
-      disposition: HomeworkOverlayDisposition.values.byName(
-        j['disposition'] as String? ?? 'normal',
-      ),
-      titleSnapshot: j['titleSnapshot'] as String? ?? '',
-      courseSnapshot: j['courseSnapshot'] as String? ?? '',
-      deadlineMillis: j['deadlineMillis'] as int?,
-      updatedAt: j['updatedAt'] as int? ?? 0,
-      doneDate: doneDateRaw == null ? null : parseDay(doneDateRaw),
-    );
+    if (j case {
+      'pluginId': final String pluginId,
+      'courseId': final String courseId,
+      'taskId': final String taskId,
+    }) {
+      final plannedDateRaw = j['plannedDate'] as String?;
+      final doneDateRaw = j['doneDate'] as String?;
+      return HomeworkScheduleOverlay(
+        pluginId: pluginId,
+        courseId: courseId,
+        taskId: taskId,
+        plannedDate: plannedDateRaw == null ? null : parseDay(plannedDateRaw),
+        plannedTime: j['plannedTime'] as String?,
+        reminderMinutes: j['reminderMinutes'] as int?,
+        disposition: HomeworkOverlayDisposition.values.byName(
+          j['disposition'] as String? ?? 'normal',
+        ),
+        titleSnapshot: j['titleSnapshot'] as String? ?? '',
+        courseSnapshot: j['courseSnapshot'] as String? ?? '',
+        deadlineMillis: j['deadlineMillis'] as int?,
+        updatedAt: j['updatedAt'] as int? ?? 0,
+        doneDate: doneDateRaw == null ? null : parseDay(doneDateRaw),
+      );
+    }
+    throw const FormatException('Invalid homework overlay id');
   }
 
   @override
@@ -562,6 +584,7 @@ class HomeworkScheduleOverlay {
       identical(this, other) ||
       other is HomeworkScheduleOverlay &&
           pluginId == other.pluginId &&
+          courseId == other.courseId &&
           taskId == other.taskId &&
           plannedDate == other.plannedDate &&
           plannedTime == other.plannedTime &&
@@ -577,6 +600,7 @@ class HomeworkScheduleOverlay {
   int get hashCode => Object.hash(
     HomeworkScheduleOverlay,
     pluginId,
+    courseId,
     taskId,
     plannedDate,
     plannedTime,

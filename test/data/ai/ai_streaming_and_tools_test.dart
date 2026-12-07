@@ -16,7 +16,6 @@ import 'package:hatucampushub/data/ai/ai_assistant_store.dart';
 import 'package:hatucampushub/data/ai/ai_client.dart';
 import 'package:hatucampushub/data/ai/ai_harness_approval.dart';
 import 'package:hatucampushub/data/ai/ai_conversation_models.dart';
-import 'package:hatucampushub/data/ai/ai_reply_blocks.dart';
 import 'package:hatucampushub/data/ai/ai_models.dart';
 import 'package:hatucampushub/data/ai/ai_plugin_bridge.dart';
 import 'package:hatucampushub/data/ai/ai_providers.dart';
@@ -41,6 +40,7 @@ import 'package:hatucampushub/data/homework/homework_transport.dart';
 import 'package:hatucampushub/data/notice/notice_provider.dart';
 import 'package:hatucampushub/data/plugins/plugin_manager.dart';
 import 'package:hatucampushub/data/reminder/reminder_controller.dart';
+import 'package:hatucampushub/data/reminder/reminder_identity.dart';
 import 'package:hatucampushub/data/schedule/schedule_controller.dart';
 import 'package:hatucampushub/data/schedule/schedule_models.dart';
 import 'package:hatucampushub/data/schedule/schedule_provider.dart';
@@ -396,6 +396,13 @@ Future<FeatureResponse> _defaultFeatureHandler(
     refreshFailed: false,
   );
   switch (path) {
+    case '/currentTerm':
+      return FeatureResponse({
+        'code': '1',
+        'data': [
+          {'semesterId': '2025-2026-2'},
+        ],
+      }, meta: okMeta);
     case '/semesterList':
       return FeatureResponse({
         'code': '1',
@@ -520,20 +527,23 @@ _createTestContainer({
   List<UnifiedHomeworkCourse> homeworkCourses = const [],
   FixtureAdapter? aiAdapter,
   List<AiToolPlugin> externalPlugins = const [],
+  Future<FeatureResponse> Function(String, Map<String, String>)? featureHandler,
 }) async {
   final db = SchoolCacheDatabase(NativeDatabase.memory());
   final store = AppStore(db);
   final secrets = MemorySecrets()
     ..values[SecretPurpose.schoolPassword] = _secretPassword
     ..values[SecretPurpose.schoolSession] =
-        '{"token":"$_secretSessionToken","cookie":"$_secretCookie"}'
-    ..values[SecretPurpose.aiProviderKeys] = _secretApiKey;
+        '{"token":"$_secretSessionToken","cookie":"$_secretCookie"}';
   final nowValue = fixedNow ?? DateTime(2026, 11, 27, 8, 15);
   final seededState =
       appState ??
       _createSeededAppState(courses: _sampleCourses(), now: nowValue);
   final aiStore = AiAssistantStore(store);
-  final appController = _StubAppController(seededState, _defaultFeatureHandler);
+  final appController = _StubAppController(
+    seededState,
+    featureHandler ?? _defaultFeatureHandler,
+  );
   final scheduleController = ScheduleController(
     AccountScheduleOwner(_testAccountId),
     store.schedules,
@@ -919,7 +929,10 @@ void main() {
   });
 
   group('AiToolRegistry 全域核心工具、隐私脱敏与可控变更', () {
-    ResponseBody gradeToolResponse({bool withText = true}) {
+    ResponseBody gradeToolResponse({
+      bool withText = true,
+      String semester = '',
+    }) {
       final call = jsonEncode({
         'choices': [
           {
@@ -931,7 +944,12 @@ void main() {
                   'index': 0,
                   'id': 'grade_call',
                   'type': 'function',
-                  'function': {'name': 'get_grades', 'arguments': '{}'},
+                  'function': {
+                    'name': 'get_grades',
+                    'arguments': jsonEncode({
+                      if (semester.isNotEmpty) 'semester': semester,
+                    }),
+                  },
                 },
               ],
             },
@@ -947,18 +965,40 @@ void main() {
       'data: [DONE]\n\n',
     ]);
 
-    test('按钮的分析措辞只取摘要，用户原话可授权成绩明细', () async {
+    test('成绩明细仅由用户授权，本学期授权优先于模型选择的学期', () async {
       var requests = 0;
+      var currentTermAvailable = true;
+      final schoolPaths = <String>[];
       final env = await _createTestContainer(
+        appState: _createSeededAppState(
+          courses: _sampleCourses(),
+          now: DateTime(2026, 11, 27),
+        ).copyWith(semesterId: '2025-2026-1'),
+        featureHandler: (path, params) async {
+          schoolPaths.add(path);
+          if (path == '/currentTerm' && !currentTermAvailable) {
+            throw Exception('当前学期不可用');
+          }
+          return _defaultFeatureHandler(path, params);
+        },
         aiAdapter: FixtureAdapter((request) {
           requests++;
-          if (requests.isOdd) return gradeToolResponse();
+          if (requests.isOdd) {
+            return gradeToolResponse(
+              semester: requests == 5 ? '2025-2026-1' : '',
+            );
+          }
           final messages = (request.data as Map)['messages'] as List;
           final output =
               messages.cast<Map>().lastWhere(
                     (message) => message['role'] == 'tool',
                   )['content']
                   as String;
+          if (requests == 8) {
+            expect(jsonDecode(output)['status'], 'unavailable');
+            expect(output, isNot(contains('courses')));
+            return gradeTextResponse();
+          }
           expect(output, contains('3.88'));
           if (requests == 2) {
             expect(output, isNot(contains('高等数学')));
@@ -967,6 +1007,11 @@ void main() {
             expect(output, contains('高等数学'));
             expect(output, contains('courses'));
             expect(output, isNot(contains('allGrades')));
+            if (requests == 6) {
+              expect(output, contains('2025-2026-2'));
+              expect(output, isNot(contains('2025-2026-1')));
+              expect(output, isNot(contains('线性代数')));
+            }
           }
           return gradeTextResponse();
         }),
@@ -986,31 +1031,7 @@ void main() {
       final controller = env.container.read(
         aiAssistantControllerProvider.notifier,
       );
-      final blocks = AiReplyBlocks()
-        ..addSurface('grade', {
-          'version': '1.0',
-          'createSurface': {
-            'surfaceId': 'grade',
-            'components': [
-              {
-                'id': 'root',
-                'component': 'Button',
-                'child': 'label',
-                'action': {
-                  'event': {
-                    'name': 'sendMessage',
-                    'context': {'text': '分析成绩'},
-                  },
-                },
-              },
-              {'id': 'label', 'component': 'Text', 'text': '查看'},
-            ],
-          },
-        }, fallback: '查看');
-      await controller.sendSurfaceMessage(
-        blocks.blocks.single as AiSurfaceBlock,
-        'root',
-      );
+      await controller.sendMessage('分析成绩');
       final reply = env.container
           .read(aiAssistantControllerProvider)
           .requireValue
@@ -1020,7 +1041,12 @@ void main() {
       expect(reply.reasoning, '核对\n\n已核对');
       expect(reply.cards.single, isA<AiHarnessCard>());
       await controller.sendMessage('分析成绩', userAuthored: true);
-      expect(requests, 4);
+      await controller.sendMessage('分析本学期成绩', userAuthored: true);
+      currentTermAvailable = false;
+      schoolPaths.clear();
+      await controller.sendMessage('分析本学期成绩', userAuthored: true);
+      expect(schoolPaths, ['/currentTerm']);
+      expect(requests, 8);
     });
 
     test('工具轮中途拒绝保留工具消息，二次拒绝不重试且能力设置持久化', () async {
@@ -1291,6 +1317,13 @@ void main() {
         ),
       );
 
+      await env.container
+          .read(aiSettingsProvider.notifier)
+          .saveProviderWithModels(
+            _buildProvider(AiProtocol.chatCompletions),
+            _secretApiKey,
+          );
+
       final registryProvider = Provider<AiToolRegistry>(
         (ref) => AiToolRegistry(
           ref: ref,
@@ -1435,7 +1468,256 @@ void main() {
       }
     });
 
-    test('完全权限自动保存，YOLO 模式拒绝删除时保留已完成操作', () async {
+    test('三段权限分别人工确认、自动审查和直接放行', () async {
+      var requests = 0;
+      final provider = _buildProvider(AiProtocol.chatCompletions);
+      final client = AiClient(
+        adapter: FixtureAdapter((_) {
+          requests++;
+          return ResponseBody.fromString(
+            jsonEncode({
+              'choices': [
+                {
+                  'message': {'content': '{"decision":"allow"}'},
+                },
+              ],
+            }),
+            200,
+            headers: {
+              Headers.contentTypeHeader: [Headers.jsonContentType],
+            },
+          );
+        }),
+      );
+      Future<AiHarnessReviewDecision> review(
+        AiHarnessPermission permission, {
+        bool highRisk = false,
+      }) => reviewAiHarnessCall(
+        permission: permission,
+        client: client,
+        provider: provider,
+        model: provider.models.single,
+        apiKey: 'test-ai-key',
+        userInstruction: '整理日程',
+        operation: '变更日程',
+        requiresUserApproval: highRisk,
+      );
+
+      expect(
+        await review(AiHarnessPermission.requireApproval),
+        AiHarnessReviewDecision.confirm,
+      );
+      expect(
+        await review(AiHarnessPermission.fullAccess, highRisk: true),
+        AiHarnessReviewDecision.allow,
+      );
+      expect(requests, 0);
+      expect(
+        await review(AiHarnessPermission.autoReview),
+        AiHarnessReviewDecision.allow,
+      );
+      expect(
+        await review(AiHarnessPermission.autoReview, highRisk: true),
+        AiHarnessReviewDecision.confirm,
+      );
+      expect(requests, 1);
+    });
+
+    test('手动批准显示应用设置目标且拒绝时保持原设置', () async {
+      final env = await _createTestContainer(
+        aiAdapter: FixtureAdapter(
+          (_) => _sseChunkedResponse([
+            'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"tc_settings","type":"function","function":{"name":"control_app_setting","arguments":"{\\"action\\":\\"set_theme_mode\\",\\"value\\":\\"dark\\"}"}}]},"finish_reason":"tool_calls"}]}\n\n',
+            'data: [DONE]\n\n',
+          ]),
+        ),
+      );
+      addTearDown(() async {
+        env.scheduleController.dispose();
+        await env.appController.close();
+        env.container.dispose();
+        await env.db.close();
+      });
+      await env.container
+          .read(aiSettingsProvider.notifier)
+          .saveProviderWithModels(
+            _buildProvider(AiProtocol.chatCompletions),
+            'test-ai-key',
+          );
+      await env.container
+          .read(aiHarnessPermissionProvider.notifier)
+          .setPermission(AiHarnessPermission.requireApproval);
+      final assistant = env.container.read(
+        aiAssistantControllerProvider.notifier,
+      );
+      final approval = Completer<AiHarnessCard>();
+      final subscription = env.container.listen(aiAssistantControllerProvider, (
+        _,
+        next,
+      ) {
+        final card = next.value?.messages.lastOrNull?.cards
+            .whereType<AiHarnessCard>()
+            .where((card) => card.kind == AiHarnessCardKind.approval)
+            .firstOrNull;
+        if (card != null && !approval.isCompleted) approval.complete(card);
+      });
+      addTearDown(subscription.close);
+
+      final sending = assistant.sendMessage('切换到深色模式');
+      final card = await approval.future.timeout(const Duration(seconds: 5));
+      expect(card.rows.single, contains('深色模式'));
+      assistant.resolveHarnessApproval(card.cardId, allow: false);
+      await sending;
+      expect(
+        (await env.container.read(appearancePreferenceProvider.future)).mode,
+        ThemeMode.system,
+      );
+    });
+
+    test('自动审查在途改为人工批准后，旧放行结果不能执行操作', () async {
+      final reviewing = Completer<void>();
+      final decision = Completer<ResponseBody>();
+      var requests = 0;
+      final env = await _createTestContainer(
+        aiAdapter: FixtureAdapter((_) {
+          if (++requests == 1) {
+            return _sseChunkedResponse([
+              'data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"tc_settings","type":"function","function":{"name":"control_app_setting","arguments":"{\\"action\\":\\"set_theme_mode\\",\\"value\\":\\"dark\\"}"}}]},"finish_reason":"tool_calls"}]}\n\n',
+              'data: [DONE]\n\n',
+            ]);
+          }
+          expect(requests, 2);
+          reviewing.complete();
+          return decision.future;
+        }),
+      );
+      addTearDown(() async {
+        env.scheduleController.dispose();
+        await env.appController.close();
+        env.container.dispose();
+        await env.db.close();
+      });
+      await env.container
+          .read(aiSettingsProvider.notifier)
+          .saveProviderWithModels(
+            _buildProvider(AiProtocol.chatCompletions),
+            'test-ai-key',
+          );
+      final assistant = env.container.read(
+        aiAssistantControllerProvider.notifier,
+      );
+      final approval = Completer<AiHarnessCard>();
+      final subscription = env.container.listen(aiAssistantControllerProvider, (
+        _,
+        next,
+      ) {
+        final card = next.value?.messages.lastOrNull?.cards
+            .whereType<AiHarnessCard>()
+            .where((card) => card.kind == AiHarnessCardKind.approval)
+            .firstOrNull;
+        if (card != null && !approval.isCompleted) approval.complete(card);
+      });
+      addTearDown(subscription.close);
+
+      final sending = assistant.sendMessage('切换到深色模式');
+      await reviewing.future.timeout(const Duration(seconds: 5));
+      await env.container
+          .read(aiHarnessPermissionProvider.notifier)
+          .setPermission(AiHarnessPermission.requireApproval);
+      decision.complete(
+        body(
+          jsonEncode({
+            'choices': [
+              {
+                'message': {'content': '{"decision":"allow"}'},
+              },
+            ],
+          }),
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        ),
+      );
+      final card = await approval.future.timeout(const Duration(seconds: 5));
+      expect(
+        (await env.container.read(appearancePreferenceProvider.future)).mode,
+        ThemeMode.system,
+      );
+      assistant.resolveHarnessApproval(card.cardId, allow: false);
+      await sending;
+      expect(requests, 2);
+    });
+
+    test('换号后不能确认或修改另一账号留下的日程草案', () async {
+      final env = await _createTestContainer();
+      addTearDown(() async {
+        env.scheduleController.dispose();
+        await env.appController.close();
+        env.container.dispose();
+        await env.db.close();
+      });
+      final task = ScheduleTask(
+        id: 'existing',
+        title: '现有待办',
+        when: const ScheduleUnscheduled(),
+      );
+      await env.scheduleController.saveTask(task);
+      final session = AiChatSession(
+        id: 'old-schedule-session',
+        title: '原账号草案',
+        personaId: AiPersona.defaultPersonaId,
+        createdAt: 1,
+        updatedAt: 1,
+        messages: [
+          AiChatTurnMessage(
+            id: 'message',
+            role: AiConversationRole.assistant,
+            text: '日程草案',
+            createdAt: 1,
+            cards: [
+              AiScheduleCreateProposalCard(
+                cardId: 'create',
+                scheduleOwnerKey: scheduleReminderOwnerKey(
+                  AccountScheduleOwner('previous-account'),
+                ),
+                tasks: const [
+                  AiScheduleProposalItem(
+                    id: 'draft',
+                    title: '旧账号待办',
+                    date: '2026-11-28',
+                  ),
+                ],
+              ),
+              AiScheduleMutationProposalCard(
+                cardId: 'mutation',
+                scheduleOwnerKey: scheduleReminderOwnerKey(
+                  AccountScheduleOwner('previous-account'),
+                ),
+                action: AiScheduleMutationAction.delete,
+                taskId: 'existing',
+                taskTitle: '旧账号待办',
+              ),
+            ],
+          ),
+        ],
+      );
+      await env.aiStore.saveSession(session);
+      final assistant = env.container.read(
+        aiAssistantControllerProvider.notifier,
+      );
+      await assistant.selectSession(session.id);
+      expect(
+        await assistant.confirmScheduleProposal('message', 'create'),
+        isFalse,
+      );
+      expect(
+        await assistant.applyScheduleMutation('message', 'mutation'),
+        isFalse,
+      );
+      expect(env.scheduleController.data.tasks, [task]);
+    });
+
+    test('完全权限自动保存，YOLO 删除仍需批准', () async {
       var turn = 0;
       late String seededTaskId;
       final adapter = FixtureAdapter((_) {
@@ -1460,10 +1742,7 @@ void main() {
             'data: [DONE]\n\n',
           ]);
         }
-        return _sseChunkedResponse([
-          'data: {"choices":[{"delta":{"content":"请确认是否完成该日程。"},"finish_reason":"stop"}]}\n\n',
-          'data: [DONE]\n\n',
-        ]);
+        throw StateError('高风险删除只应等待人工批准');
       });
 
       final env = await _createTestContainer(aiAdapter: adapter);
@@ -1544,7 +1823,7 @@ void main() {
         after.data.tasks.map((task) => task.title),
         containsAll(['原有实验课提醒', '交离散数学作业']),
       );
-      expect(turn, 4);
+      expect(turn, 3);
       expect(
         env.container
             .read(aiAssistantControllerProvider)
@@ -1988,6 +2267,15 @@ void main() {
           .read(aiAssistantControllerProvider.notifier)
           .sendMessage('下一班去实验楼的校车几点');
 
+      final payload = adapter.requests.first.data as Map;
+      final messages = payload['messages'] as List;
+      final systemPrompt = messages.firstWhere(
+        (message) => (message as Map)['role'] == 'system',
+      ) as Map;
+      expect(
+        systemPrompt['content'],
+        contains(registry.buildPluginPromptHints()),
+      );
       expect(externalPlugin.executionCount, 1);
       expect(externalPlugin.lastCall?.decodeArguments(), {'route': '南门-实验楼'});
       final assistantMsg = env.container

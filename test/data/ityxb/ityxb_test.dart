@@ -41,6 +41,24 @@ class _DelayedPasswordStorage extends MemorySecrets {
   }
 }
 
+class _FailingPasswordStorage extends MemorySecrets {
+  bool failNextWrite = false;
+  final writes = <Map<String, dynamic>>[];
+
+  @override
+  Future<void> write(SecretPurpose purpose, String value) async {
+    await super.write(purpose, value);
+    final envelope = jsonDecode(value) as Map<String, dynamic>;
+    final payload =
+        jsonDecode(envelope['value'] as String) as Map<String, dynamic>;
+    writes.add(payload['ityxb'] as Map<String, dynamic>);
+    if (failNextWrite) {
+      failNextWrite = false;
+      throw StateError('confirmation failed after write');
+    }
+  }
+}
+
 void main() {
   test('红点按上海时间判断截止时刻和 48 小时边界', () async {
     var now = DateTime.utc(2026, 1, 1, 2);
@@ -421,6 +439,114 @@ void main() {
     expect(c.loaded, isTrue);
     expect(secrets.values.keys, [SecretPurpose.homeworkVault]);
   });
+
+  test('新密码复验失败时返回失败并保留已有账密', () async {
+    var valid = true;
+    final adapter = FixtureAdapter((request) {
+      if (request.uri.path.endsWith('/login')) {
+        return body(
+          '',
+          headers: {
+            'set-cookie': ['ityxb_sss=session'],
+          },
+        );
+      }
+      if (request.uri.path.endsWith('loginInfo')) {
+        return body(
+          valid
+              ? '{"resultObject":{"name":"A"}}'
+              : '{"resultObject":"needLogin"}',
+        );
+      }
+      return items([]);
+    });
+    final controller = ItyxbController(
+      storage: MemorySecrets(),
+      probe: Hardware(),
+      repository: ItyxbRepository(dio: adapter.client()),
+    );
+    addTearDown(controller.dispose);
+    expect(await controller.saveCredentials('user', 'old'), isTrue);
+
+    valid = false;
+    expect(await controller.saveCredentials('user', 'new'), isFalse);
+    expect(controller.accountNotice, AccountNotice.invalidCredentials);
+    expect(controller.canRelogin, isTrue);
+    expect(await controller.vault.readCredentials('ityxb'), ('user', 'old'));
+  });
+
+  test('切换传智账号时新凭据落盘失败，保留旧会话并以旧账号续期', () async {
+    final loginUsers = <String>[];
+    final storage = _FailingPasswordStorage();
+    var expireFirstSession = false;
+    final adapter = FixtureAdapter((request) {
+      final cookie = request.headers['Cookie'] as String?;
+      if (request.uri.path.endsWith('/login')) {
+        final user = Uri.splitQueryString(request.data as String)['username']!;
+        loginUsers.add(user);
+        return body(
+          '',
+          headers: {
+            'set-cookie': ['ityxb_sss=$user-${loginUsers.length}'],
+          },
+        );
+      }
+      if (request.uri.path.endsWith('loginInfo')) {
+        final name = cookie?.startsWith('ityxb_sss=new-') == true ? 'B' : 'A';
+        return body(
+          jsonEncode({
+            'resultObject': {'name': name},
+          }),
+        );
+      }
+      if (expireFirstSession && cookie == 'ityxb_sss=old-1') {
+        return body('', status: 401);
+      }
+      return items([]);
+    });
+    final controller = ItyxbController(
+      storage: storage,
+      probe: Hardware(),
+      repository: ItyxbRepository(dio: adapter.client()),
+    );
+    addTearDown(controller.dispose);
+
+    expect(await controller.saveCredentials('old', 'original'), isTrue);
+    storage.failNextWrite = true;
+    expect(await controller.saveCredentials('new', 'verified'), isFalse);
+    expect(controller.accountNotice, AccountNotice.saveFailed);
+    expect(controller.username, 'old');
+    expect(controller.displayName, 'A');
+    expect(controller.cookie, 'ityxb_sss=old-1');
+    expect(controller.canRelogin, isTrue);
+    expect(await controller.vault.readCredentials('ityxb'), (
+      'old',
+      'original',
+    ));
+
+    expect(
+      (await controller.vault.readBucket('ityxb'))?.session,
+      'ityxb_sss=old-1',
+    );
+    expireFirstSession = true;
+    await controller.refresh();
+    expect(loginUsers, ['old', 'new', 'old']);
+    expect(controller.cookie, 'ityxb_sss=old-3');
+    expect(controller.loaded, isTrue);
+
+    storage.writes.clear();
+    expect(await controller.saveCredentials('new', 'verified'), isTrue);
+    expect(controller.cookie, 'ityxb_sss=new-4');
+    expect(controller.username, 'new');
+    expect(await controller.vault.readCredentials('ityxb'), (
+      'new',
+      'verified',
+    ));
+    expect(storage.writes, [
+      {'session': 'ityxb_sss=new-4', 'username': 'new', 'password': 'verified'},
+    ]);
+  });
+
   test('过期仅重登一次，清 Cookie 保留硬件保护账密', () async {
     var reject = false;
     var logins = 0;

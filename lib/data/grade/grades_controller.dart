@@ -19,8 +19,7 @@ class GradesController
   GradesController(
     FeatureReader reader, {
     GradeQuery initialQuery = (semester: '', mode: GradeMode.best),
-    int initialReloadVersion = 0,
-  }) : super(reader, initialQuery, initialReloadVersion) {
+  }) : super(reader, initialQuery) {
     initialize();
   }
   GradeAvailability get availability {

@@ -93,6 +93,7 @@ abstract interface class ReminderPlatform {
   Future<void> postRichScheduleNotice(ScheduleNoticePayload notice);
   Future<void> cancelScheduleNotice(String taskId);
   Future<void> cancelScheduleNotices();
+  Future<void> protectScheduleNotices();
 
   Future<ReminderDiagnostics> diagnostics();
   Future<void> openPermissionSettings(ReminderPermission permission);
@@ -139,6 +140,9 @@ class NoopReminderPlatform implements ReminderPlatform {
 
   @override
   Future<void> cancelScheduleNotices() async {}
+
+  @override
+  Future<void> protectScheduleNotices() async {}
 
   @override
   Future<ReminderDiagnostics> diagnostics() async =>

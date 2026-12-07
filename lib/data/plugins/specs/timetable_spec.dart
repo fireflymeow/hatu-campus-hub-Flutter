@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:ui' show Locale;
 
 import 'package:flutter/foundation.dart';
@@ -1528,6 +1527,3 @@ extension on ({TimetableSpecPayload? payload, String? error}) {
   ({TimetableProviderSpec? spec, String? error}) toSpecError() =>
       (spec: null, error: error);
 }
-
-String encodeTimetablePayloadJson(TimetableSpecPayload payload) =>
-    jsonEncode(payload.toJson());

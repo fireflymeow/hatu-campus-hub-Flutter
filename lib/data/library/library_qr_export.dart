@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/services.dart';
 
 const libraryQrAsset = 'assets/library/public_account_qr.png';
@@ -37,49 +35,6 @@ Future<void> exportLibraryQr(
   } on Object {
     await target.remove();
     rethrow;
-  }
-}
-
-// 调用方提供目标目录；在同一文件系统暂存，关闭后原子发布。
-Future<File> saveLibraryQr(Directory directory) async {
-  final staging = await directory.createTemp('.library-qr-');
-  final temporary = File('${staging.path}/public_account_qr.png');
-  final suffix = staging.uri.pathSegments.where((s) => s.isNotEmpty).last;
-  final destination = File('${directory.path}/public_account_qr$suffix.png');
-  try {
-    await exportLibraryQr(_FileQr(temporary, destination));
-    return destination;
-  } finally {
-    await staging.delete();
-  }
-}
-
-class _FileQr implements PendingQr {
-  _FileQr(this.temporary, this.destination);
-  final File temporary;
-  final File destination;
-  RandomAccessFile? output;
-
-  @override
-  Future<void> write(Uint8List bytes) async {
-    output = await temporary.open(mode: FileMode.write);
-    await output!.writeFrom(bytes);
-    await output!.flush();
-  }
-
-  @override
-  Future<void> close() async {
-    await output?.close();
-  }
-
-  @override
-  Future<void> publish() async {
-    await temporary.rename(destination.path);
-  }
-
-  @override
-  Future<void> remove() async {
-    if (await temporary.exists()) await temporary.delete();
   }
 }
 

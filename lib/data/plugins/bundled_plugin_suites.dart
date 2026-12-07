@@ -8,7 +8,7 @@ import 'plugin_package.dart';
 
 /// 随包内置的 3 个官方套组资源（ASCII 文件名，与 `plugins/` 下原件逐字节一致）。
 ///
-/// 顺序即安装顺序：教务套组最先落库，保证首启时主教务不被作业套组拖后。
+/// 顺序即安装规划顺序：教务套组成为首次启动后的主教务。
 const bundledPluginSuiteAssets = <String>[
   'assets/plugins/edu.hatu.campus.suite.hatuplugin.json',
   'assets/plugins/com.hatu.homework.chaoxing.hatuplugin.json',
@@ -31,9 +31,8 @@ typedef PluginAssetLoader = Future<String> Function(String assetKey);
 /// 首次启动时把随包官方套组播种为「已安装且已启用」。
 ///
 /// 只在用户从未做过任何插件选择时执行一次：已播种标记与插件状态偏好只要存在
-/// 任意一个就整体跳过，因此用户卸载/禁用后不会回装。单套组失败或解析失败
-/// 只打诊断日志并继续，绝不向上抛异常阻塞启动；已有同 id 套组（含更高版本）
-/// 一律保留用户现有版本。调用方不应 await 本函数阻塞首帧。
+/// 任意一个就整体跳过，因此用户卸载/禁用后不会回装。完整清单校验成功后
+/// 一次落库。读取或校验失败只记录日志，下次启动可以重试。
 Future<void> seedBundledPluginSuites(
   ProviderContainer container, {
   PluginAssetLoader? loadAsset,
@@ -50,34 +49,28 @@ Future<void> seedBundledPluginSuites(
       // 用户已导入/安装/卸载过插件，任何默认播种都会覆盖用户选择。
       return;
     }
-    final notifier = container.read(installedPluginsProvider.notifier);
-    await container.read(installedPluginsProvider.future);
-
+    final suites = <HatuPluginSuite>[];
     for (var index = 0; index < bundledPluginSuiteAssets.length; index++) {
       final asset = bundledPluginSuiteAssets[index];
       final expectedId = bundledPluginSuiteIds[index];
       final parsed = HatuPluginSuite.parseJson(await load(asset));
       final suite = parsed.suite;
       if (suite == null) {
-        debugPrint('[bundled-plugins] 跳过 $asset：解析失败（${parsed.error}）');
-        continue;
+        debugPrint('[bundled-plugins] 播种失败：$asset 解析失败（${parsed.error}）');
+        return;
       }
       if (suite.id != expectedId) {
         debugPrint(
-          '[bundled-plugins] 跳过 $asset：id 为 ${suite.id}，与清单 $expectedId 不符',
+          '[bundled-plugins] 播种失败：$asset id 为 ${suite.id}，与清单 $expectedId 不符',
         );
-        continue;
+        return;
       }
-      final current = container.read(installedPluginsProvider).value;
-      if (current?.findById(suite.id) != null) continue;
-      try {
-        await notifier.install(suite);
-      } on Object catch (error) {
-        debugPrint('[bundled-plugins] 安装 ${suite.id} 失败，按未安装处理：$error');
-      }
+      suites.add(suite);
     }
 
-    await store.writeDevicePreference(bundledPluginSeedPreferenceKey, '1');
+    await container
+        .read(installedPluginsProvider.notifier)
+        .installBundledSuites(suites);
   } on Object catch (error, stack) {
     // 播种属于首启便利路径，任何异常都只能降级为「没装」。
     debugPrint('[bundled-plugins] 首启播种失败，降级为未安装：$error\n$stack');

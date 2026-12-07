@@ -27,6 +27,12 @@ final aiSettingsProvider =
       AiSettingsNotifier.new,
     );
 
+class AiModelIdConflict implements Exception {
+  const AiModelIdConflict();
+}
+
+enum AiProviderSaveConflict implements Exception { duplicateId, staleEdit }
+
 class AiSettingsNotifier extends AsyncNotifier<AiSettingsState> {
   @override
   Future<AiSettingsState> build() async {
@@ -94,25 +100,41 @@ class AiSettingsNotifier extends AsyncNotifier<AiSettingsState> {
     if (ref.mounted) state = AsyncData(next);
   });
 
-  /// 保存或更新供应商及其选中的模型列表，并按需写入 API Key。
+  /// 新增供应商，或在现有配置仍匹配编辑起点时保存修改。
   Future<void> saveProviderWithModels(
     AiProviderConfig provider,
     String apiKey, {
-    bool activateFirst = true,
+    AiProviderConfig? existingProvider,
+    Map<String, String> renamedModelIds = const {},
   }) => _write(() async {
     final store = await _store();
     if (!ref.mounted) return;
-    final current = _current();
-    final trimmedKey = apiKey.trim();
-    if (trimmedKey.isNotEmpty) {
-      await store.saveApiKey(provider.id, trimmedKey);
+    final saved = _current();
+    final existingIndex = saved.providers.indexWhere(
+      (p) => p.id == provider.id,
+    );
+    if (existingProvider == null) {
+      if (existingIndex >= 0) throw AiProviderSaveConflict.duplicateId;
+    } else if (existingIndex < 0 ||
+        saved.providers[existingIndex] != existingProvider) {
+      throw AiProviderSaveConflict.staleEdit;
     }
+
+    final modelIds = <String>{};
+    final models = [
+      for (final model in provider.models)
+        model.copyWith(id: model.id.trim(), providerId: provider.id),
+    ];
+    for (final model in models) {
+      if (!modelIds.add(model.id)) throw const AiModelIdConflict();
+    }
+    final normalized = provider.copyWith(models: List.unmodifiable(models));
+    final current = _remapModelReferences(saved, provider.id, renamedModelIds);
     final nextProviders = [...current.providers];
-    final existingIndex = nextProviders.indexWhere((p) => p.id == provider.id);
     if (existingIndex >= 0) {
-      nextProviders[existingIndex] = provider;
+      nextProviders[existingIndex] = normalized;
     } else {
-      nextProviders.add(provider);
+      nextProviders.add(normalized);
     }
 
     var nextActiveProviderId = current.activeProviderId;
@@ -123,9 +145,9 @@ class AiSettingsNotifier extends AsyncNotifier<AiSettingsState> {
       nextActiveProviderId,
       nextActiveModelId,
     );
-    if (!hasValidActive && activateFirst && provider.models.isNotEmpty) {
+    if (!hasValidActive && models.isNotEmpty) {
       nextActiveProviderId = provider.id;
-      nextActiveModelId = provider.models.first.id;
+      nextActiveModelId = models.first.id;
     } else if (!hasValidActive) {
       final fallback = _firstAvailable(nextProviders);
       nextActiveProviderId = fallback?.$1;
@@ -144,7 +166,7 @@ class AiSettingsNotifier extends AsyncNotifier<AiSettingsState> {
         current.scheduleSelection?.$2,
       ),
     );
-    await store.writeState(next);
+    await store.writeStateWithApiKey(next, normalized, apiKey);
     if (ref.mounted) state = AsyncData(next);
   });
 
@@ -153,7 +175,6 @@ class AiSettingsNotifier extends AsyncNotifier<AiSettingsState> {
     final store = await _store();
     if (!ref.mounted) return;
     final current = _current();
-    await store.deleteApiKey(providerId);
     final nextProviders = [
       for (final provider in current.providers)
         if (provider.id != providerId) provider,
@@ -179,7 +200,7 @@ class AiSettingsNotifier extends AsyncNotifier<AiSettingsState> {
         current.scheduleSelection?.$2,
       ),
     );
-    await store.writeState(next);
+    await store.writeStateWithoutApiKey(next, providerId);
     if (ref.mounted) state = AsyncData(next);
   });
 
@@ -224,6 +245,7 @@ class AiSettingsNotifier extends AsyncNotifier<AiSettingsState> {
     String providerId,
     AiModelConfig model, {
     String? previousModelId,
+    bool requireNew = false,
   }) => _write(() async {
     final current = _current();
     final idx = current.providers.indexWhere((p) => p.id == providerId);
@@ -231,9 +253,16 @@ class AiSettingsNotifier extends AsyncNotifier<AiSettingsState> {
 
     final store = await _store();
     final provider = current.providers[idx];
-    final normalized = model.copyWith(providerId: providerId);
+    final normalized = model.copyWith(
+      id: model.id.trim(),
+      providerId: providerId,
+    );
     final matchId = previousModelId ?? normalized.id;
     final models = [...provider.models];
+    if ((requireNew || matchId != normalized.id) &&
+        models.any((m) => m.id == normalized.id)) {
+      throw const AiModelIdConflict();
+    }
     final modelIdx = models.indexWhere((m) => m.id == matchId);
     if (modelIdx >= 0) {
       models[modelIdx] = normalized;
@@ -244,25 +273,15 @@ class AiSettingsNotifier extends AsyncNotifier<AiSettingsState> {
     final nextProviders = [...current.providers];
     nextProviders[idx] = provider.copyWith(models: List.unmodifiable(models));
 
-    var nextActiveProviderId = current.activeProviderId;
-    var nextActiveModelId = current.activeModelId;
-    if (previousModelId != null &&
-        current.activeProviderId == providerId &&
-        current.activeModelId == previousModelId) {
-      nextActiveModelId = normalized.id;
-    } else if (!current.isConfigured) {
-      nextActiveProviderId = providerId;
-      nextActiveModelId = normalized.id;
-    }
-
-    final next = current.copyWith(
+    final remapped = _remapModelReferences(
+      current,
+      providerId,
+      matchId == normalized.id ? const {} : {matchId: normalized.id},
+    );
+    final next = remapped.copyWith(
       providers: List.unmodifiable(nextProviders),
-      activeProviderId: nextActiveProviderId,
-      activeModelId: nextActiveModelId,
-      scheduleSelection:
-          current.scheduleSelection == (providerId, previousModelId)
-          ? (providerId, normalized.id)
-          : current.scheduleSelection,
+      activeProviderId: current.isConfigured ? null : providerId,
+      activeModelId: current.isConfigured ? null : normalized.id,
     );
     await store.writeState(next);
     if (ref.mounted) state = AsyncData(next);
@@ -309,37 +328,82 @@ class AiSettingsNotifier extends AsyncNotifier<AiSettingsState> {
     },
   );
 
-  /// 持久化单次模型连通测速结果。
-  Future<void> updateModelTestResult(
-    String providerId,
-    String modelId, {
+  /// 仅在测速所用的配置仍然有效时持久化结果。
+  Future<bool> updateModelTestResult(
+    AiProviderConfig testedProvider,
+    AiModelConfig testedModel, {
+    required String testedApiKey,
     required bool ok,
     required int latencyMs,
-  }) => _write(() async {
-    final current = _current();
-    final idx = current.providers.indexWhere((p) => p.id == providerId);
-    if (idx < 0) return;
-    final provider = current.providers[idx];
-    final modelIdx = provider.models.indexWhere((m) => m.id == modelId);
-    if (modelIdx < 0) return;
+  }) async {
+    var applied = false;
+    await _write(() async {
+      final current = _current();
+      final idx = current.providers.indexWhere(
+        (p) => p.id == testedProvider.id,
+      );
+      if (idx < 0) return;
+      final provider = current.providers[idx];
+      if (provider.baseUrl != testedProvider.baseUrl ||
+          provider.protocol != testedProvider.protocol ||
+          provider.presetId != testedProvider.presetId) {
+        return;
+      }
+      final modelIdx = provider.models.indexWhere(
+        (model) => model.hasSameTestSettings(testedModel),
+      );
+      if (modelIdx < 0) return;
+      final store = await _store();
+      if (await store.readApiKey(provider) != testedApiKey || !ref.mounted) {
+        return;
+      }
 
+      final models = [...provider.models];
+      models[modelIdx] = models[modelIdx].copyWith(
+        lastTestOk: ok,
+        lastLatencyMs: latencyMs,
+      );
+      final nextProviders = [...current.providers];
+      nextProviders[idx] = provider.copyWith(models: List.unmodifiable(models));
+      final next = current.copyWith(
+        providers: List.unmodifiable(nextProviders),
+      );
+      await store.writeState(next);
+      if (ref.mounted) state = AsyncData(next);
+      applied = true;
+    });
+    return applied;
+  }
+
+  Future<String?> readApiKey(AiProviderConfig provider) async {
     final store = await _store();
-    final models = [...provider.models];
-    models[modelIdx] = models[modelIdx].copyWith(
-      lastTestOk: ok,
-      lastLatencyMs: latencyMs,
+    return store.readApiKey(provider);
+  }
+
+  static AiSettingsState _remapModelReferences(
+    AiSettingsState current,
+    String providerId,
+    Map<String, String> renamedModelIds,
+  ) {
+    if (renamedModelIds.isEmpty) return current;
+    final schedule = current.scheduleSelection;
+    final scheduleModelId = schedule?.$1 == providerId
+        ? renamedModelIds[schedule?.$2]
+        : null;
+    final embeddingModelId = current.embedding.providerId == providerId
+        ? renamedModelIds[current.embedding.modelId]
+        : null;
+    return current.copyWith(
+      activeModelId: current.activeProviderId == providerId
+          ? renamedModelIds[current.activeModelId]
+          : null,
+      scheduleSelection: scheduleModelId == null
+          ? null
+          : (providerId, scheduleModelId),
+      embedding: embeddingModelId == null
+          ? null
+          : current.embedding.copyWith(modelId: embeddingModelId),
     );
-    final nextProviders = [...current.providers];
-    nextProviders[idx] = provider.copyWith(models: List.unmodifiable(models));
-
-    final next = current.copyWith(providers: List.unmodifiable(nextProviders));
-    await store.writeState(next);
-    if (ref.mounted) state = AsyncData(next);
-  });
-
-  Future<String?> readApiKey(String providerId) async {
-    final store = await _store();
-    return store.readApiKey(providerId);
   }
 
   static bool _hasModel(

@@ -838,7 +838,8 @@ void main() {
     );
     final hw2 = _hwTodo(
       session: session,
-      taskId: 'hw-2',
+      courseId: 'CS202',
+      taskId: 'hw-1',
       title: '数据库实验三',
       deadline: DateTime.utc(2026, 11, 26, 20, 0),
     );
@@ -850,10 +851,10 @@ void main() {
     );
 
     final hw1Finder = find.byKey(
-      const ValueKey('today-urgent:hw:chaoxing:hw-1'),
+      const ValueKey('today-urgent:hw:chaoxing:CS201:hw-1'),
     );
     final hw2Finder = find.byKey(
-      const ValueKey('today-urgent:hw:chaoxing:hw-2'),
+      const ValueKey('today-urgent:hw:chaoxing:CS202:hw-1'),
     );
     expect(hw1Finder, findsOneWidget);
     expect(hw2Finder, findsOneWidget);
@@ -869,14 +870,15 @@ void main() {
     );
     expect(
       env.schedule.data.homeworkOverlays.values
-          .firstWhere((o) => o.taskId == 'hw-1')
+          .firstWhere((o) => o.courseId == 'CS201')
           .disposition,
       HomeworkOverlayDisposition.manuallyDone,
     );
     // 完成后进入「已完成(1)」分组。
     expect(find.text(_l10n.scheduleGroupCompletedTemplate(1)), findsOneWidget);
+    expect(hw2Finder, findsOneWidget);
 
-    // 3. 为 hw-2「设哪天做」并改期到明天 19:00。
+    // 3. 为另一门课的同编号作业「设哪天做」并改期到明天 19:00。
     await _scrollAndTap(
       tester,
       find.descendant(of: hw2Finder, matching: find.byTooltip(_l10n.uiMore)),
@@ -892,7 +894,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final overlay2 = env.schedule.data.homeworkOverlays.values.firstWhere(
-      (o) => o.taskId == 'hw-2',
+      (o) => o.courseId == 'CS202',
     );
     expect(overlay2.plannedDate, _today.add(const Duration(days: 1)));
     expect(overlay2.plannedTime, '18:00');
@@ -901,7 +903,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('calendar-day:2026-11-26')));
     await tester.pumpAndSettle();
     final hw2Tomorrow = find.byKey(
-      const ValueKey('day-pending:hw:chaoxing:hw-2'),
+      const ValueKey('day-pending:hw:chaoxing:CS202:hw-1'),
     );
     expect(hw2Tomorrow, findsOneWidget);
     expect(
@@ -916,7 +918,7 @@ void main() {
     await tester.tap(find.text(_l10n.scheduleHomeworkClearPlanAction));
     await tester.pumpAndSettle();
     final clearedOverlay2 = env.schedule.data.homeworkOverlays.values
-        .firstWhere((o) => o.taskId == 'hw-2');
+        .firstWhere((o) => o.courseId == 'CS202');
     expect(clearedOverlay2.plannedDate, isNull);
     expect(clearedOverlay2.plannedTime, isNull);
 
@@ -927,7 +929,7 @@ void main() {
     );
     await tester.tap(find.text(_l10n.scheduleHomeworkGoSubmit));
     await tester.pumpAndSettle();
-    expect(session.openedTasks, [('CS201', 'hw-1'), ('CS201', 'hw-2')]);
+    expect(session.openedTasks, [('CS201', 'hw-1'), ('CS202', 'hw-1')]);
 
     await _scrollAndTap(
       tester,
@@ -937,7 +939,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final ignoredOverlay2 = env.schedule.data.homeworkOverlays.values
-        .firstWhere((o) => o.taskId == 'hw-2');
+        .firstWhere((o) => o.courseId == 'CS202');
     expect(ignoredOverlay2.disposition, HomeworkOverlayDisposition.ignored);
     expect(
       find.text(_l10n.scheduleHomeworkIgnoredToast('数据库实验三')),
@@ -1195,6 +1197,7 @@ void main() {
       overlays: [
         HomeworkScheduleOverlay(
           pluginId: 'chaoxing',
+          courseId: 'CS201',
           taskId: 'hw-s2',
           disposition: HomeworkOverlayDisposition.ignored,
         ),
@@ -1207,7 +1210,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.byKey(const ValueKey('search:hw:chaoxing:hw-s1')),
+      find.byKey(const ValueKey('search:hw:chaoxing:CS201:hw-s1')),
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('search:task:t-s1')), findsOneWidget);
@@ -1318,8 +1321,8 @@ void main() {
       isTrue,
     );
 
-    // 注入 hw:<encPlugin>:<encTask>（不传 schedule_date，按作业截止日期定位 11月29日）。
-    final encodedHwId = homeworkReminderTaskId('chaoxing', 'hw:special');
+    // 注入 hw:<encPlugin>:<encCourse>:<encTask>（不传 schedule_date，按作业截止日期定位 11月29日）。
+    final encodedHwId = homeworkScheduleKey('chaoxing', 'CS201', 'hw:special');
     expect(
       container.read(scheduleFocusTargetProvider.notifier).focusFromPayload({
         'action': ScheduleFocusTarget.action,

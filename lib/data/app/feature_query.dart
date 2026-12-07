@@ -11,13 +11,12 @@ enum ReadIssue { refreshFailed, cachedOnly, authentication }
 
 /// 每个页面实例绑定创建时的账号代际。页面销毁时同时取消两个读取。
 abstract class FeatureQuery<Q, T, S> extends ChangeNotifier {
-  FeatureQuery(this.reader, this._query, this._version)
+  FeatureQuery(this.reader, this._query)
     : _generation = reader.featureGeneration;
   final FeatureReader reader;
   final int _generation;
   Q _query;
   Q get query => _query;
-  int _version;
   CancelToken? _main, _picker;
   T? _result;
   T? get result => _valid ? _result : null;
@@ -35,7 +34,6 @@ abstract class FeatureQuery<Q, T, S> extends ChangeNotifier {
   Object? get cause => _valid ? _cause : null;
   bool _disposed = false;
   bool get _valid => !_disposed && reader.featureGeneration == _generation;
-  Q? get loadedQuery => result == null ? null : query;
 
   String failureMessage(AppLocalizations strings);
   String? errorMessage(AppLocalizations strings) => switch (issue) {
@@ -68,12 +66,6 @@ abstract class FeatureQuery<Q, T, S> extends ChangeNotifier {
 
   void refresh() {
     if (gradeSnapshot && loading) return;
-    pending = _load(refreshPicker: true);
-  }
-
-  void applyExternalReloadVersion(int version) {
-    if (version <= _version) return;
-    _version = version;
     pending = _load(refreshPicker: true);
   }
 

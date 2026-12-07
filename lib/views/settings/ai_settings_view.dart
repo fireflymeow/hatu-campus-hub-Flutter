@@ -60,7 +60,7 @@ class _AiSettingsViewState extends ConsumerState<AiSettingsView> {
     if (existing != null) {
       existingKey = await ref
           .read(aiSettingsProvider.notifier)
-          .readApiKey(existing.id);
+          .readApiKey(existing);
       if (!mounted) return;
     }
     final saved = await BaseNavigator.push<bool>(
@@ -98,32 +98,31 @@ class _AiSettingsViewState extends ConsumerState<AiSettingsView> {
   ) async {
     final key = _modelKey(provider.id, model.id);
     if (_testingKeys.contains(key)) return;
-    final apiKey = await ref
-        .read(aiSettingsProvider.notifier)
-        .readApiKey(provider.id);
-    if (!mounted) return;
-    if (apiKey == null || apiKey.trim().isEmpty) {
-      showAppToast(
-        context,
-        context.l10n.aiSettingsMissingKey,
-        level: BannerLevel.warning,
-      );
-      return;
-    }
     setState(() => _testingKeys.add(key));
     try {
+      final notifier = ref.read(aiSettingsProvider.notifier);
+      final apiKey = await notifier.readApiKey(provider);
+      if (!mounted) return;
+      if (apiKey == null || apiKey.trim().isEmpty) {
+        showAppToast(
+          context,
+          context.l10n.aiSettingsMissingKey,
+          level: BannerLevel.warning,
+        );
+        return;
+      }
       final result = await ref
           .read(aiClientProvider)
           .testModel(provider: provider, model: model, apiKey: apiKey);
-      await ref
-          .read(aiSettingsProvider.notifier)
-          .updateModelTestResult(
-            provider.id,
-            model.id,
-            ok: result.ok,
-            latencyMs: result.latencyMs,
-          );
       if (!mounted) return;
+      final applied = await notifier.updateModelTestResult(
+        provider,
+        model,
+        testedApiKey: apiKey,
+        ok: result.ok,
+        latencyMs: result.latencyMs,
+      );
+      if (!mounted || !applied) return;
       showAppToast(
         context,
         result.ok
@@ -152,7 +151,7 @@ class _AiSettingsViewState extends ConsumerState<AiSettingsView> {
       context: context,
       props: const SheetProps(detents: [0.82, 0.94]),
       builder: (_) => _AiModelEditorSheet(
-        providerId: provider.id,
+        provider: provider,
         capabilities: aiProviderCapabilitiesOf(provider),
         existing: existing,
         allowDelete: existing != null,
@@ -172,11 +171,22 @@ class _AiSettingsViewState extends ConsumerState<AiSettingsView> {
       return;
     }
     if (outcome.model != null) {
-      await notifier.upsertModel(
-        provider.id,
-        outcome.model!,
-        previousModelId: existing?.id,
-      );
+      try {
+        await notifier.upsertModel(
+          provider.id,
+          outcome.model!,
+          previousModelId: existing?.id,
+          requireNew: existing == null,
+        );
+      } on AiModelIdConflict {
+        if (!mounted) return;
+        showAppToast(
+          context,
+          context.l10n.aiSettingsDuplicateModelId,
+          level: BannerLevel.warning,
+        );
+        return;
+      }
       _invalidateScheduleImport();
       if (!mounted) return;
       showAppToast(
@@ -219,7 +229,17 @@ class _AiSettingsViewState extends ConsumerState<AiSettingsView> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    await ref.read(aiSettingsProvider.notifier).deleteProvider(provider.id);
+    try {
+      await ref.read(aiSettingsProvider.notifier).deleteProvider(provider.id);
+    } on Object {
+      if (!mounted) return;
+      showAppToast(
+        context,
+        context.l10n.aiSettingsDeleteProviderFailed,
+        level: BannerLevel.error,
+      );
+      return;
+    }
     _invalidateScheduleImport();
     if (!mounted) return;
     showAppToast(
@@ -1906,6 +1926,7 @@ class _AiProviderWizardPageState extends ConsumerState<_AiProviderWizardPage> {
   late AiProtocol _protocol;
   var _step = 1;
   var _obscureKey = true;
+  String? _typedApiKeyOrigin;
   final _verifiedModels = <String>{};
   int _credentialRevision = 0;
   String? _step1Error;
@@ -1916,17 +1937,42 @@ class _AiProviderWizardPageState extends ConsumerState<_AiProviderWizardPage> {
   var _saving = false;
   var _searchQuery = '';
   final _models = <AiModelConfig>[];
+  final _savedModelIds = <String, String>{};
   final _selectedIds = <String>{};
   final _testingModelIds = <String>{};
   CancelToken? _fetchCancelToken;
 
-  bool get _hasExistingKey =>
-      widget.existingApiKey != null && widget.existingApiKey!.trim().isNotEmpty;
+  String? get _draftOrigin {
+    try {
+      return validateAiEndpointUri(_baseUrlController.text).origin;
+    } on AiClientException {
+      return null;
+    }
+  }
+
+  bool get _canReuseExistingKey {
+    final existingUrl = widget.existingProvider?.baseUrl;
+    if (existingUrl == null ||
+        widget.existingApiKey?.trim().isNotEmpty != true) {
+      return false;
+    }
+    try {
+      return validateAiEndpointUri(existingUrl).origin == _draftOrigin;
+    } on AiClientException {
+      return false;
+    }
+  }
+
+  String get _typedApiKey {
+    final origin = _draftOrigin;
+    return origin != null && origin == _typedApiKeyOrigin
+        ? _apiKeyController.text.trim()
+        : '';
+  }
 
   String get _effectiveApiKey {
-    final typed = _apiKeyController.text.trim();
-    if (typed.isNotEmpty) return typed;
-    return widget.existingApiKey?.trim() ?? '';
+    if (_apiKeyController.text.trim().isNotEmpty) return _typedApiKey;
+    return _canReuseExistingKey ? widget.existingApiKey!.trim() : '';
   }
 
   @override
@@ -1955,6 +2001,9 @@ class _AiProviderWizardPageState extends ConsumerState<_AiProviderWizardPage> {
     if (existing != null && existing.models.isNotEmpty) {
       _models.addAll(existing.models);
       _selectedIds.addAll(existing.models.map((m) => m.id));
+      for (final model in existing.models) {
+        _savedModelIds[model.id] = model.id;
+      }
     }
   }
 
@@ -1996,6 +2045,9 @@ class _AiProviderWizardPageState extends ConsumerState<_AiProviderWizardPage> {
       error = context.l10n.aiSettingsNeedProviderName;
     } else if (providerId.isEmpty) {
       error = context.l10n.aiSettingsNeedProviderId;
+    } else if (widget.existingProvider == null &&
+        ref.read(aiSettingsProvider).value?.providerById(providerId) != null) {
+      error = context.l10n.aiSettingsDuplicateProviderId;
     } else {
       try {
         validateAiEndpointUri(baseUrl);
@@ -2043,7 +2095,6 @@ class _AiProviderWizardPageState extends ConsumerState<_AiProviderWizardPage> {
           );
       if (!mounted) return;
 
-      final existingById = {for (final m in _models) m.id: m};
       final merged = <AiModelConfig>[];
       final seen = <String>{};
       // 保留已配置/自定义的参数
@@ -2054,7 +2105,7 @@ class _AiProviderWizardPageState extends ConsumerState<_AiProviderWizardPage> {
       }
       for (final remote in fetched) {
         if (seen.add(remote.id)) {
-          merged.add(existingById[remote.id] ?? remote);
+          merged.add(remote);
         }
       }
 
@@ -2159,26 +2210,37 @@ class _AiProviderWizardPageState extends ConsumerState<_AiProviderWizardPage> {
   }
 
   Future<void> _openModelEditor({AiModelConfig? existing}) async {
-    final providerId = _idController.text.trim();
+    final provider = _draftProvider(models: _models);
     final outcome = await showFormSheet<_ModelEditOutcome>(
       context: context,
       props: const SheetProps(detents: [0.82, 0.94]),
       builder: (_) => _AiModelEditorSheet(
-        providerId: providerId,
-        capabilities: aiProviderCapabilitiesOf(_draftProvider()),
+        provider: provider,
+        capabilities: aiProviderCapabilitiesOf(provider),
         existing: existing,
         allowDelete: false,
       ),
     );
     if (!mounted || outcome == null || outcome.model == null) return;
     final edited = outcome.model!;
+    if (edited.id != existing?.id &&
+        _models.any((model) => model.id == edited.id)) {
+      showAppToast(
+        context,
+        context.l10n.aiSettingsDuplicateModelId,
+        level: BannerLevel.warning,
+      );
+      return;
+    }
     setState(() {
-      final targetId = existing?.id ?? edited.id;
-      final idx = _models.indexWhere((m) => m.id == targetId);
+      final idx = _models.indexWhere((m) => m.id == existing?.id);
       if (idx >= 0) {
+        final targetId = _models[idx].id;
         _verifiedModels.remove(targetId);
         _models[idx] = edited;
-        if (existing != null && _selectedIds.remove(existing.id)) {
+        final savedId = _savedModelIds.remove(targetId);
+        if (savedId != null) _savedModelIds[edited.id] = savedId;
+        if (_selectedIds.remove(targetId)) {
           _selectedIds.add(edited.id);
         }
       } else {
@@ -2218,15 +2280,36 @@ class _AiProviderWizardPageState extends ConsumerState<_AiProviderWizardPage> {
       selectedModels.insert(0, selectedModels.removeAt(tested));
     }
 
-    setState(() => _saving = true);
+    final provider = _draftProvider(models: selectedModels);
     try {
-      final provider = _draftProvider(models: selectedModels);
+      for (final model in provider.models) {
+        resolveCompletionEndpoint(
+          baseUrl: provider.baseUrl,
+          customEndpoint: model.normalizedCustomEndpoint,
+          protocol: provider.protocol,
+        );
+      }
+    } on AiClientException catch (e) {
+      showAppToast(context, e.toDisplayMessage(), level: BannerLevel.warning);
+      return;
+    }
+
+    setState(() => _saving = true);
+    final renamedModelIds = <String, String>{};
+    for (final model in selectedModels) {
+      final originalId = _savedModelIds[model.id];
+      if (originalId != null && originalId != model.id) {
+        renamedModelIds[originalId] = model.id;
+      }
+    }
+    try {
       await ref
           .read(aiSettingsProvider.notifier)
           .saveProviderWithModels(
             provider,
-            _apiKeyController.text.trim(),
-            activateFirst: true,
+            _typedApiKey,
+            existingProvider: widget.existingProvider,
+            renamedModelIds: renamedModelIds,
           );
       if (!mounted) return;
       showAppToast(
@@ -2238,6 +2321,23 @@ class _AiProviderWizardPageState extends ConsumerState<_AiProviderWizardPage> {
         level: BannerLevel.success,
       );
       Navigator.of(context).pop(true);
+    } on AiModelIdConflict {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showAppToast(
+        context,
+        context.l10n.aiSettingsDuplicateModelId,
+        level: BannerLevel.warning,
+      );
+    } on AiProviderSaveConflict catch (conflict) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showAppToast(context, switch (conflict) {
+        AiProviderSaveConflict.duplicateId =>
+          context.l10n.aiSettingsDuplicateProviderId,
+        AiProviderSaveConflict.staleEdit =>
+          context.l10n.aiSettingsProviderChanged,
+      }, level: BannerLevel.warning);
     } on Object {
       if (!mounted) return;
       setState(() => _saving = false);
@@ -2391,6 +2491,7 @@ class _AiProviderWizardPageState extends ConsumerState<_AiProviderWizardPage> {
                         controller: _baseUrlController,
                         keyboardType: TextInputType.url,
                         autocorrect: false,
+                        onChanged: (_) => setState(() {}),
                         decoration: const InputDecoration(
                           hintText: 'https://api.deepseek.com/v1',
                         ),
@@ -2430,7 +2531,7 @@ class _AiProviderWizardPageState extends ConsumerState<_AiProviderWizardPage> {
                         ),
                         Expanded(
                           child: Text(
-                            _hasExistingKey
+                            _canReuseExistingKey
                                 ? l10n.aiSettingsExistingKey
                                 : 'API Key',
                             style: AppTextStyle.subheadline.of(
@@ -2447,11 +2548,12 @@ class _AiProviderWizardPageState extends ConsumerState<_AiProviderWizardPage> {
                       obscureText: _obscureKey,
                       autocorrect: false,
                       enableSuggestions: false,
+                      onChanged: (_) => _typedApiKeyOrigin = _draftOrigin,
                       inputFormatters: [
                         FilteringTextInputFormatter.deny(_whitespacePattern),
                       ],
                       decoration: InputDecoration(
-                        hintText: _hasExistingKey
+                        hintText: _canReuseExistingKey
                             ? l10n.aiSettingsExistingKeyHint
                             : 'sk-...',
                         suffixIcon: IconButton(
@@ -2993,13 +3095,13 @@ class _ModelEditOutcome {
 /// 自定义添加 / 编辑单个模型全部参数的表单弹窗。
 class _AiModelEditorSheet extends StatefulWidget {
   const _AiModelEditorSheet({
-    required this.providerId,
+    required this.provider,
     required this.capabilities,
     this.existing,
     this.allowDelete = false,
   });
 
-  final String providerId;
+  final AiProviderConfig provider;
   final AiProviderCapabilities capabilities;
   final AiModelConfig? existing;
   final bool allowDelete;
@@ -3011,7 +3113,6 @@ class _AiModelEditorSheet extends StatefulWidget {
 class _AiModelEditorSheetState extends State<_AiModelEditorSheet> {
   late final TextEditingController _displayNameController;
   late final TextEditingController _modelIdController;
-  late final TextEditingController _providerIdController;
   late final TextEditingController _endpointController;
   late final TextEditingController _inputContextController;
   late final TextEditingController _outputContextController;
@@ -3031,11 +3132,6 @@ class _AiModelEditorSheetState extends State<_AiModelEditorSheet> {
       text: existing?.displayName ?? '',
     );
     _modelIdController = TextEditingController(text: existing?.id ?? '');
-    _providerIdController = TextEditingController(
-      text: existing?.providerId.isNotEmpty == true
-          ? existing!.providerId
-          : widget.providerId,
-    );
     _endpointController = TextEditingController(
       text: existing?.normalizedCustomEndpoint ?? '',
     );
@@ -3056,7 +3152,6 @@ class _AiModelEditorSheetState extends State<_AiModelEditorSheet> {
   void dispose() {
     _displayNameController.dispose();
     _modelIdController.dispose();
-    _providerIdController.dispose();
     _endpointController.dispose();
     _inputContextController.dispose();
     _outputContextController.dispose();
@@ -3069,14 +3164,20 @@ class _AiModelEditorSheetState extends State<_AiModelEditorSheet> {
       setState(() => _error = context.l10n.aiSettingsMissingModelId);
       return;
     }
+    if (modelId != widget.existing?.id &&
+        widget.provider.models.any((model) => model.id == modelId)) {
+      setState(() => _error = context.l10n.aiSettingsDuplicateModelId);
+      return;
+    }
     final displayName = _displayNameController.text.trim();
-    final providerId = _providerIdController.text.trim().isEmpty
-        ? widget.providerId
-        : _providerIdController.text.trim();
     final endpoint = _endpointController.text.trim();
     if (endpoint.isNotEmpty) {
       try {
-        validateAiEndpointUri(endpoint);
+        resolveCompletionEndpoint(
+          baseUrl: widget.provider.baseUrl,
+          customEndpoint: endpoint,
+          protocol: widget.provider.protocol,
+        );
       } on AiClientException catch (e) {
         setState(() => _error = e.toDisplayMessage());
         return;
@@ -3096,17 +3197,25 @@ class _AiModelEditorSheetState extends State<_AiModelEditorSheet> {
     final result = AiModelConfig(
       id: modelId,
       displayName: displayName.isEmpty ? modelId : displayName,
-      providerId: providerId,
+      providerId: widget.provider.id,
       customEndpoint: endpoint.isEmpty ? null : endpoint,
       inputContextLength: inputContext,
       outputContextLength: outputContext,
       supportsVision: _supportsVision,
       disableThinking: _disableThinking,
       reasoningEffort: _reasoningEffort,
-      lastLatencyMs: widget.existing?.lastLatencyMs,
-      lastTestOk: widget.existing?.lastTestOk,
     );
-    Navigator.of(context).pop(_ModelEditOutcome(model: result));
+    final existing = widget.existing;
+    Navigator.of(context).pop(
+      _ModelEditOutcome(
+        model: existing != null && result.hasSameTestSettings(existing)
+            ? result.copyWith(
+                lastLatencyMs: existing.lastLatencyMs,
+                lastTestOk: existing.lastTestOk,
+              )
+            : result,
+      ),
+    );
   }
 
   @override
@@ -3154,17 +3263,6 @@ class _AiModelEditorSheetState extends State<_AiModelEditorSheet> {
                     decoration: InputDecoration(
                       hintText: context.l10n.aiSettingsModelIdHint,
                     ),
-                  ),
-                ),
-                _FieldGroup(
-                  label: 'Provider ID',
-                  child: TextField(
-                    key: const ValueKey('ai-model-provider-id-field'),
-                    controller: _providerIdController,
-                    autocorrect: false,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.deny(_whitespacePattern),
-                    ],
                   ),
                 ),
                 _FieldGroup(

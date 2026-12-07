@@ -472,7 +472,6 @@ class AiMemoryData {
     required List<AiMemoryRevision> revisions,
     required List<AiMemoryOperation> operations,
     this.lastCurationAt,
-    this.lastCurationReason = '',
   }) : memories = List.unmodifiable(memories),
        revisions = List.unmodifiable(revisions),
        operations = List.unmodifiable(operations);
@@ -487,20 +486,17 @@ class AiMemoryData {
   final List<AiMemoryRevision> revisions;
   final List<AiMemoryOperation> operations;
   final int? lastCurationAt;
-  final String lastCurationReason;
 
   AiMemoryData copyWith({
     List<AiMemoryItem>? memories,
     List<AiMemoryRevision>? revisions,
     List<AiMemoryOperation>? operations,
     int? lastCurationAt,
-    String? lastCurationReason,
   }) => AiMemoryData(
     memories: memories ?? this.memories,
     revisions: revisions ?? this.revisions,
     operations: operations ?? this.operations,
     lastCurationAt: lastCurationAt ?? this.lastCurationAt,
-    lastCurationReason: lastCurationReason ?? this.lastCurationReason,
   );
 
   @override
@@ -510,8 +506,7 @@ class AiMemoryData {
           listEquals(other.memories, memories) &&
           listEquals(other.revisions, revisions) &&
           listEquals(other.operations, operations) &&
-          other.lastCurationAt == lastCurationAt &&
-          other.lastCurationReason == lastCurationReason;
+          other.lastCurationAt == lastCurationAt;
 
   @override
   int get hashCode => Object.hash(
@@ -519,7 +514,6 @@ class AiMemoryData {
     Object.hashAll(revisions),
     Object.hashAll(operations),
     lastCurationAt,
-    lastCurationReason,
   );
 
   AiMemoryItem? byId(String id) {
@@ -940,6 +934,7 @@ class AiHarnessCard extends AiServiceCard {
 class AiScheduleCreateProposalCard extends AiServiceCard {
   AiScheduleCreateProposalCard({
     required this.cardId,
+    required this.scheduleOwnerKey,
     required List<AiScheduleProposalItem> tasks,
     Set<String>? selectedIds,
     this.committed = false,
@@ -957,6 +952,7 @@ class AiScheduleCreateProposalCard extends AiServiceCard {
   String get type => typeName;
 
   final List<AiScheduleProposalItem> tasks;
+  final String scheduleOwnerKey;
   final Set<String> selectedIds;
   final bool committed;
   final int committedCount;
@@ -969,6 +965,7 @@ class AiScheduleCreateProposalCard extends AiServiceCard {
     int? committedCount,
   }) => AiScheduleCreateProposalCard(
     cardId: cardId ?? this.cardId,
+    scheduleOwnerKey: scheduleOwnerKey,
     tasks: tasks ?? this.tasks,
     selectedIds: selectedIds ?? this.selectedIds,
     committed: committed ?? this.committed,
@@ -979,6 +976,7 @@ class AiScheduleCreateProposalCard extends AiServiceCard {
   Map<String, dynamic> toJson() => {
     'type': type,
     'cardId': cardId,
+    'scheduleOwnerKey': scheduleOwnerKey,
     'tasks': [for (final task in tasks) task.toJson()],
     'selectedIds': selectedIds.toList(),
     'committed': committed,
@@ -1009,6 +1007,7 @@ class AiScheduleCreateProposalCard extends AiServiceCard {
         : int.tryParse('${rawCommittedCount ?? 0}') ?? 0;
     return AiScheduleCreateProposalCard(
       cardId: (json['cardId'] as String? ?? '').trim(),
+      scheduleOwnerKey: json['scheduleOwnerKey'] as String,
       tasks: tasks,
       selectedIds: selectedIds,
       committed: json['committed'] == true,
@@ -1021,6 +1020,7 @@ class AiScheduleCreateProposalCard extends AiServiceCard {
       identical(this, other) ||
       other is AiScheduleCreateProposalCard &&
           other.cardId == cardId &&
+          other.scheduleOwnerKey == scheduleOwnerKey &&
           listEquals(other.tasks, tasks) &&
           setEquals(other.selectedIds, selectedIds) &&
           other.committed == committed &&
@@ -1029,6 +1029,7 @@ class AiScheduleCreateProposalCard extends AiServiceCard {
   @override
   int get hashCode => Object.hash(
     cardId,
+    scheduleOwnerKey,
     Object.hashAll(tasks),
     Object.hashAllUnordered(selectedIds),
     committed,
@@ -1041,6 +1042,7 @@ class AiScheduleCreateProposalCard extends AiServiceCard {
 class AiScheduleMutationProposalCard extends AiServiceCard {
   const AiScheduleMutationProposalCard({
     required this.cardId,
+    required this.scheduleOwnerKey,
     required this.action,
     required this.taskId,
     required this.taskTitle,
@@ -1057,6 +1059,7 @@ class AiScheduleMutationProposalCard extends AiServiceCard {
   String get type => typeName;
 
   final AiScheduleMutationAction action;
+  final String scheduleOwnerKey;
   final String taskId;
   final String taskTitle;
   final String? targetDate;
@@ -1073,6 +1076,7 @@ class AiScheduleMutationProposalCard extends AiServiceCard {
     bool? applied,
   }) => AiScheduleMutationProposalCard(
     cardId: cardId ?? this.cardId,
+    scheduleOwnerKey: scheduleOwnerKey,
     action: action ?? this.action,
     taskId: taskId ?? this.taskId,
     taskTitle: taskTitle ?? this.taskTitle,
@@ -1085,6 +1089,7 @@ class AiScheduleMutationProposalCard extends AiServiceCard {
   Map<String, dynamic> toJson() => {
     'type': type,
     'cardId': cardId,
+    'scheduleOwnerKey': scheduleOwnerKey,
     'action': action.name,
     'taskId': taskId,
     'taskTitle': taskTitle,
@@ -1096,6 +1101,7 @@ class AiScheduleMutationProposalCard extends AiServiceCard {
   factory AiScheduleMutationProposalCard.fromJson(Map<String, dynamic> json) =>
       AiScheduleMutationProposalCard(
         cardId: (json['cardId'] as String? ?? '').trim(),
+        scheduleOwnerKey: json['scheduleOwnerKey'] as String,
         action: AiScheduleMutationAction.fromWire(json['action'] as String?),
         taskId: (json['taskId'] as String? ?? '').trim(),
         taskTitle: (json['taskTitle'] as String? ?? '').trim(),
@@ -1109,6 +1115,7 @@ class AiScheduleMutationProposalCard extends AiServiceCard {
       identical(this, other) ||
       other is AiScheduleMutationProposalCard &&
           other.cardId == cardId &&
+          other.scheduleOwnerKey == scheduleOwnerKey &&
           other.action == action &&
           other.taskId == taskId &&
           other.taskTitle == taskTitle &&
@@ -1119,6 +1126,7 @@ class AiScheduleMutationProposalCard extends AiServiceCard {
   @override
   int get hashCode => Object.hash(
     cardId,
+    scheduleOwnerKey,
     action,
     taskId,
     taskTitle,

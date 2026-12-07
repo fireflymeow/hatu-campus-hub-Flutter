@@ -66,6 +66,18 @@ class _MemoryAppStore implements AppStore {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+class _RetirementVault extends HomeworkVaultStore {
+  _RetirementVault() : super(storage: MemorySecrets(), probe: Hardware());
+
+  Future<void> Function(String)? beforeClear;
+
+  @override
+  Future<void> clearPlugin(String pluginId) async {
+    await beforeClear?.call(pluginId);
+    await super.clearPlugin(pluginId);
+  }
+}
+
 class _SilentChaoxingController extends ChaoxingController {
   _SilentChaoxingController() : super(storage: MemorySecrets());
 
@@ -335,6 +347,95 @@ void main() {
       expect((await read()).planInstall(duplicate).canApply, isFalse);
       await expectLater(notifier.install(duplicate), throwsStateError);
       expect((await read()).suites.single.id, first.id);
+    });
+
+    HatuPluginSuite homeworkSource({
+      required String providerId,
+      String version = '1.0.0',
+      String courses = 'https://homework.example/courses',
+    }) => HatuPluginSuite.fromMap({
+      'schemaVersion': 2,
+      'id': 'homework_suite',
+      'name': '作业套组',
+      'category': 'homework',
+      'description': '测试',
+      'author': '测试',
+      'version': version,
+      'contributes': {
+        'homeworkProviders': [
+          {
+            'id': providerId,
+            'name': '作业平台',
+            'driver': 'declarative',
+            'loginUrl': 'https://homework.example/login',
+            'coursesEndpoint': courses,
+          },
+        ],
+      },
+    });
+
+    test('更新先停旧作业源，清理失败保留原归属，重试成功才切换', () async {
+      const oldId = 'old_homework';
+      const newId = 'new_homework';
+      final first = homeworkSource(providerId: oldId);
+      final update = homeworkSource(providerId: newId, version: '1.1.0');
+      final vault = _RetirementVault();
+      await notifier.install(first);
+      await vault.writeSession(oldId, 'saved-session');
+      expect(await vault.writeCredentials(oldId, 'user', 'password'), isTrue);
+      vault.beforeClear = (id) async {
+        expect(id, oldId);
+        final saved = InstalledPluginsState.fromStored(
+          store.values[installedPluginsPreferenceKey],
+        );
+        expect(
+          saved.suites.single.contributes.homeworkProviders.single.id,
+          oldId,
+        );
+        expect(saved.toggleFor(first.id).disabledHomeworkIds, {oldId});
+        throw StateError('模拟凭据清理失败');
+      };
+
+      await expectLater(
+        notifier.applyPlan((await read()).planInstall(update), vault: vault),
+        throwsStateError,
+      );
+      expect((await read()).suites.single, first);
+      expect(await vault.readBucket(oldId), isNotNull);
+
+      vault.beforeClear = null;
+      await notifier.applyPlan(
+        (await read()).planInstall(update),
+        vault: vault,
+      );
+      expect((await read()).suites.single, update);
+      expect((await read()).toggleFor(first.id).disabledHomeworkIds, isEmpty);
+      expect(await vault.readBucket(oldId), isNull);
+    });
+
+    test('保留原来源的普通更新授权，地址变更时清理同 ID 的授权', () async {
+      const provider = 'homework_source';
+      final first = homeworkSource(providerId: provider);
+      final vault = _RetirementVault();
+      await notifier.install(first);
+      await vault.writeSession(provider, 'saved-session');
+      final sameOrigin = homeworkSource(providerId: provider, version: '1.1.0');
+      await notifier.applyPlan(
+        (await read()).planInstall(sameOrigin),
+        vault: vault,
+      );
+      expect((await vault.readBucket(provider))?.session, 'saved-session');
+
+      final newEndpoint = homeworkSource(
+        providerId: provider,
+        version: '1.2.0',
+        courses: 'https://homework.example/new-courses',
+      );
+      final plan = (await read()).planInstall(newEndpoint);
+      expect(plan.disabledSuiteIds, {first.id});
+      await notifier.applyPlan(plan, vault: vault);
+      expect(await vault.readBucket(provider), isNull);
+      expect((await read()).isSuiteEnabled(first.id), isFalse);
     });
 
     test('拒绝未分类、受保护目标和越类贡献', () {

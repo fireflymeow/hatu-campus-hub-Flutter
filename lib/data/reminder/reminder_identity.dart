@@ -30,29 +30,21 @@ String scheduleReminderOwnerKey(ScheduleOwner owner) => switch (owner) {
   AccountScheduleOwner(:final account) => reminderAccountKey(account),
 };
 
-/// 编码作业覆盖层的安全闹钟/通知 `taskId`（纯 ASCII，不含 `\u0000`，避免 Android XML 序列化异常）。
-String homeworkReminderTaskId(String pluginId, String taskId) {
-  final normalizedPluginId = pluginId.trim();
-  final normalizedTaskId = taskId.trim();
-  if (normalizedPluginId.isEmpty || normalizedTaskId.isEmpty) {
-    throw const FormatException('Invalid homework reminder id');
-  }
-  return 'hw:${Uri.encodeComponent(normalizedPluginId)}:${Uri.encodeComponent(normalizedTaskId)}';
-}
-
-({String pluginId, String taskId})? parseHomeworkReminderTaskId(
-  String rawTaskId,
-) {
+({String pluginId, String courseId, String taskId})?
+parseHomeworkReminderTaskId(String rawTaskId) {
   if (!rawTaskId.startsWith('hw:')) return null;
   final parts = rawTaskId.split(':');
-  if (parts.length != 3 || parts[1].isEmpty || parts[2].isEmpty) {
-    return null;
-  }
+  if (parts.length != 4) return null;
   try {
-    final pluginId = Uri.decodeComponent(parts[1]).trim();
-    final taskId = Uri.decodeComponent(parts[2]).trim();
-    if (pluginId.isEmpty || taskId.isEmpty) return null;
-    return (pluginId: pluginId, taskId: taskId);
+    final pluginId = Uri.decodeComponent(parts[1]);
+    final courseId = Uri.decodeComponent(parts[2]);
+    final taskId = Uri.decodeComponent(parts[3]);
+    if (homeworkScheduleKey(pluginId, courseId, taskId) != rawTaskId) {
+      return null;
+    }
+    return (pluginId: pluginId, courseId: courseId, taskId: taskId);
+  } on FormatException {
+    return null;
   } on ArgumentError {
     return null;
   }

@@ -26,9 +26,6 @@ class ScheduleReminderScheduler {
 
   static final _l10n = lookupAppLocalizations(const Locale('zh'));
 
-  final _postedNotices = <String, Map<String, int>>{};
-  final _trackedReminderIds = <String, Set<String>>{};
-
   Future<ScheduleOwner?> _current() async {
     final owner = ScheduleOwner.fromAccount(await activeAccount());
     if (owner is AccountScheduleOwner &&
@@ -38,43 +35,45 @@ class ScheduleReminderScheduler {
     return owner;
   }
 
-  Future<void> reconcile({String? expectedAccount}) =>
-      store.runExclusive(() async {
-        final owner = await _current();
-        if (expectedAccount != null &&
-            owner != ScheduleOwner.fromAccount(expectedAccount)) {
-          return;
-        }
-        await _reconcile(owner);
-      });
+  Future<void> reconcile({
+    String? expectedAccount,
+    bool preserveDueAlarms = true,
+  }) => store.runExclusive(() async {
+    final owner = await _current();
+    if (expectedAccount != null &&
+        owner != ScheduleOwner.fromAccount(expectedAccount)) {
+      return;
+    }
+    await _reconcile(owner, preserveDueAlarms: preserveDueAlarms);
+  });
 
   Future<void> _reconcile(
     ScheduleOwner? owner, {
     int? keepAt,
-    String? justPostedTaskId,
+    bool preserveDueAlarms = false,
   }) async {
     final old = await store.scheduleAlarms();
     final key = owner == null ? null : scheduleReminderOwnerKey(owner);
-    final staleNoticeOwners = _postedNotices.keys
-        .where((k) => k != key)
-        .toList();
+    final notices = await store.scheduleNotices();
     if ((old.accountKey != null && old.accountKey != key) || owner == null) {
       await _clear();
-    } else if (staleNoticeOwners.isNotEmpty) {
-      for (final staleKey in staleNoticeOwners) {
-        _postedNotices.remove(staleKey);
-        _trackedReminderIds.remove(staleKey);
-      }
-      await platform.cancelScheduleNotices();
+    } else if (notices.accountKey != null && notices.accountKey != key) {
+      await _clearNotices();
     }
     if (owner == null || key == null) return;
+
+    final hideLockScreenDetails =
+        (await store.settings()).hideLockScreenDetails;
+    if (hideLockScreenDetails && notices.accountKey == key) {
+      await platform.protectScheduleNotices();
+    }
 
     await schedules.reminderRevision(owner);
     final ScheduleSnapshot snapshot;
     try {
       snapshot = await schedules.read(owner);
     } on FormatException {
-      if (old.accountKey == key) {
+      if (old.accountKey == key || notices.accountKey == key) {
         await _clear();
       }
       return;
@@ -82,27 +81,28 @@ class ScheduleReminderScheduler {
 
     final now = _now().millisecondsSinceEpoch;
     final tasksById = {for (final task in snapshot.data.tasks) task.id: task};
-    final overlaysByAlarmId = {
-      for (final overlay in snapshot.data.homeworkOverlays.values)
-        homeworkReminderTaskId(overlay.pluginId, overlay.taskId): overlay,
-    };
+    final overlaysByAlarmId = snapshot.data.homeworkOverlays;
 
     final keep = <String, int>{};
-    if (keepAt != null && old.accountKey == key) {
-      // 同一触发批的另一次 431 可能已在系统回调队列中；更早漏触发的过期条目
-      // 交给下面的正常续排，否则会永久停在旧时刻。
+    if (old.accountKey == key && (keepAt != null || preserveDueAlarms)) {
+      // 前台对账时 431 可能已到期但尚未送达。保留原登记等待系统回调；
+      // 闹钟回调自身仍只保留同批次登记，以便其他漏触发的重复项能续排。
+      bool shouldKeep(int at) => keepAt != null ? at == keepAt : at <= now;
       for (final task in snapshot.data.tasks) {
         final at = old.times[task.id];
         if (at != null &&
-            at == keepAt &&
+            shouldKeep(at) &&
             nextScheduleReminderAt(task, at - 1) == at) {
-          keep[task.id] = at;
+          final next = keepAt == null && task.repeat != null
+              ? nextScheduleReminderAt(task, at)
+              : null;
+          if (next == null || next > now) keep[task.id] = at;
         }
       }
       for (final entry in overlaysByAlarmId.entries) {
         final at = old.times[entry.key];
         if (at != null &&
-            at == keepAt &&
+            shouldKeep(at) &&
             nextHomeworkOverlayReminderAt(entry.value, at - 1) == at) {
           keep[entry.key] = at;
         }
@@ -126,90 +126,84 @@ class ScheduleReminderScheduler {
       for (final alarm in alarms) alarm.taskId: alarm.atMillis,
     };
 
-    final activeReminderIds = <String>{
-      for (final task in snapshot.data.tasks)
-        if (task.reminderMinutes != null &&
-            !task.isUnscheduled &&
-            (task.repeat != null || !task.done))
-          task.id,
-      for (final entry in overlaysByAlarmId.entries)
-        if (entry.value.disposition == HomeworkOverlayDisposition.normal &&
-            entry.value.reminderMinutes != null &&
-            homeworkOverlayDueMillis(entry.value) != null)
-          entry.key,
-    };
-
     final cancelIds = <String>{};
     if (old.accountKey == key) {
       for (final entry in old.times.entries) {
-        if (entry.key == justPostedTaskId) continue;
         if (nextTimes[entry.key] != entry.value) {
           cancelIds.add(entry.key);
         }
       }
     }
-    final previousTracked = _trackedReminderIds[key];
-    if (previousTracked != null) {
-      for (final id in previousTracked) {
-        if (id != justPostedTaskId && !activeReminderIds.contains(id)) {
-          cancelIds.add(id);
-        }
-      }
-    }
-    final posted = _postedNotices[key];
-    if (posted != null) {
-      for (final entry in posted.entries.toList()) {
-        final alarmId = entry.key;
-        if (alarmId == justPostedTaskId) continue;
-        final postedAt = entry.value;
-        final stillValid = switch (parseHomeworkReminderTaskId(alarmId)) {
-          final parsed? => () {
-            final overlay = snapshot
-                .data
-                .homeworkOverlays['${parsed.pluginId}\u0000${parsed.taskId}'];
-            return overlay != null &&
-                nextHomeworkOverlayReminderAt(overlay, postedAt - 1) ==
-                    postedAt;
-          }(),
-          null => () {
-            final task = tasksById[alarmId];
-            return task != null &&
+    final posted = notices.accountKey == key ? notices.posted : <String, int>{};
+    final pending = notices.accountKey == key
+        ? notices.pending
+        : <String, int>{};
+    // 待投递可能已抵达 Android。统一由下方恢复逻辑决定重投或撤回。
+    cancelIds.removeAll(pending.keys);
+    for (final MapEntry(key: id, value: postedAt) in posted.entries) {
+      if (pending.containsKey(id)) continue;
+      final overlay = overlaysByAlarmId[id];
+      final task = tasksById[id];
+      final stillValid = overlay != null
+          ? nextHomeworkOverlayReminderAt(overlay, postedAt - 1) == postedAt
+          : task != null &&
                 nextScheduleReminderAt(task, postedAt - 1) == postedAt &&
                 scheduleReminderStillPending(task, postedAt);
-          }(),
-        };
-        if (!stillValid) {
-          cancelIds.add(alarmId);
-          posted.remove(alarmId);
-        }
-      }
-      if (posted.isEmpty) {
-        _postedNotices.remove(key);
-      }
+      if (!stillValid) cancelIds.add(id);
     }
 
-    if (activeReminderIds.isEmpty) {
-      _trackedReminderIds.remove(key);
-    } else {
-      _trackedReminderIds[key] = activeReminderIds;
-    }
-
+    var postedChanged = false;
     for (final id in cancelIds) {
       await platform.cancelScheduleNotice(id);
+      postedChanged = posted.remove(id) != null || postedChanged;
     }
+    if (postedChanged) await store.saveScheduleNotices(key, posted, pending);
 
-    if (nextTimes.isEmpty) {
-      if (old.accountKey != null) {
-        await store.saveScheduleAlarms(null, const {});
-      }
-      await platform.replaceScheduleAlarms(null, const []);
-    } else {
-      await store.saveScheduleAlarms(key, nextTimes);
+    if (nextTimes.isNotEmpty || old.accountKey != null) {
+      await store.saveScheduleAlarms(nextTimes.isEmpty ? null : key, nextTimes);
+    }
+    ({Object error, StackTrace stack})? failure;
+    try {
       await platform.replaceScheduleAlarms(
-        key,
+        nextTimes.isEmpty ? null : key,
         alarms,
         keepTaskIds: keep.keys.toSet(),
       );
+    } on Object catch (error, stack) {
+      // 续排失败仍应投递已到点的提醒，后续对账会重试注册。
+      failure = (error: error, stack: stack);
+    }
+    for (final MapEntry(key: id, value: at) in pending.entries.toList()) {
+      if (at > now) continue;
+      if (await _current() != owner) return;
+      final payload = _buildNoticePayload(
+        accountKey: key,
+        alarmTaskId: id,
+        atMillis: at,
+        data: snapshot.data,
+        hideLockScreenDetails: hideLockScreenDetails,
+      );
+      try {
+        if (payload == null) {
+          await platform.cancelScheduleNotice(id);
+          posted.remove(id);
+        } else {
+          // 用同一系统通知 ID，重投覆盖进程退出前可能已发出的通知。
+          await platform.postRichScheduleNotice(payload);
+          posted[id] = at;
+        }
+      } on Object catch (error, stack) {
+        // 投递权限被拒绝时跳过本次，其他错误等待重试。
+        if (payload == null || error is! ReminderPermissionDenied) {
+          failure ??= (error: error, stack: stack);
+          continue;
+        }
+      }
+      pending.remove(id);
+      await store.saveScheduleNotices(key, posted, pending);
+    }
+    if (failure case (:final error, :final stack)) {
+      Error.throwWithStackTrace(error, stack);
     }
   }
 
@@ -217,21 +211,22 @@ class ScheduleReminderScheduler {
     final trimmed = account.trim();
     if (trimmed.isEmpty) return;
     final key = scheduleReminderOwnerKey(AccountScheduleOwner(trimmed));
-    final hadPosted = _postedNotices.remove(key)?.isNotEmpty ?? false;
-    _trackedReminderIds.remove(key);
     if ((await store.scheduleAlarms()).accountKey == key) {
       await _clear();
-    } else if (hadPosted) {
-      await platform.cancelScheduleNotices();
+    } else if ((await store.scheduleNotices()).accountKey == key) {
+      await _clearNotices();
     }
   });
 
   Future<void> _clear() async {
-    _postedNotices.clear();
-    _trackedReminderIds.clear();
+    await _clearNotices();
     await platform.replaceScheduleAlarms(null, const []);
-    await platform.cancelScheduleNotices();
     await store.saveScheduleAlarms(null, const {});
+  }
+
+  Future<void> _clearNotices() async {
+    await platform.cancelScheduleNotices();
+    await store.saveScheduleNotices(null, const {}, const {});
   }
 
   Future<void> onAlarm(String accountKey, String taskId, int atMillis) =>
@@ -251,49 +246,24 @@ class ScheduleReminderScheduler {
           return;
         }
 
-        final ScheduleSnapshot snapshot;
-        try {
-          snapshot = await schedules.read(owner);
-        } on FormatException {
-          registered.times.remove(taskId);
-          await store.saveScheduleAlarms(accountKey, registered.times);
-          await _reconcile(owner, keepAt: atMillis);
-          return;
+        final notices = await store.scheduleNotices();
+        if (notices.accountKey != null && notices.accountKey != accountKey) {
+          await _clearNotices();
         }
-
-        final hideLockScreenDetails =
-            (await store.settings()).hideLockScreenDetails;
-        final payload = _buildNoticePayload(
-          accountKey: accountKey,
-          alarmTaskId: taskId,
-          atMillis: atMillis,
-          data: snapshot.data,
-          hideLockScreenDetails: hideLockScreenDetails,
-        );
-
+        final posted = notices.accountKey == accountKey
+            ? notices.posted
+            : <String, int>{};
+        final pending = notices.accountKey == accountKey
+            ? notices.pending
+            : <String, int>{};
         registered.times.remove(taskId);
-        await store.saveScheduleAlarms(accountKey, registered.times);
-
-        if (payload != null) {
-          var posted = false;
-          try {
-            await platform.postRichScheduleNotice(payload);
-            posted = true;
-            (_postedNotices[accountKey] ??= {})[taskId] = atMillis;
-          } on ReminderPermissionDenied {
-            // 下次发生仍要续排。
-          } finally {
-            await _reconcile(
-              owner,
-              keepAt: atMillis,
-              justPostedTaskId: posted ? taskId : null,
-            );
-          }
-        } else {
-          _postedNotices[accountKey]?.remove(taskId);
-          await platform.cancelScheduleNotice(taskId);
-          await _reconcile(owner, keepAt: atMillis);
-        }
+        pending[taskId] = atMillis;
+        // 消费闹钟和登记待投递原子落盘，重启后据此恢复。
+        await store.transaction(() async {
+          await store.saveScheduleAlarms(accountKey, registered.times);
+          await store.saveScheduleNotices(accountKey, posted, pending);
+        });
+        await _reconcile(owner, keepAt: atMillis);
       });
 
   ScheduleNoticePayload? _buildNoticePayload({
@@ -303,11 +273,8 @@ class ScheduleReminderScheduler {
     required ScheduleData data,
     required bool hideLockScreenDetails,
   }) {
-    if (parseHomeworkReminderTaskId(alarmTaskId) case final parsed?) {
-      final overlay =
-          data.homeworkOverlays['${parsed.pluginId}\u0000${parsed.taskId}'];
-      if (overlay == null ||
-          nextHomeworkOverlayReminderAt(overlay, atMillis - 1) != atMillis) {
+    if (data.homeworkOverlays[alarmTaskId] case final overlay?) {
+      if (nextHomeworkOverlayReminderAt(overlay, atMillis - 1) != atMillis) {
         return null;
       }
       final dueMillis = homeworkOverlayDueMillis(overlay);

@@ -63,6 +63,32 @@ class _Secrets implements SecretStorage, KeySecurityLevelProbe {
   }) async => KeySecurityLevel.tee;
 }
 
+class _CacheDatabase extends SchoolCacheDatabase {
+  _CacheDatabase() : super(NativeDatabase.memory());
+
+  Future<void> Function(String?)? beforeAccountCommit;
+  bool failFeatureVersion = false;
+
+  @override
+  Future<int> readRevision(String account, String key, {String scope = ''}) {
+    if (failFeatureVersion && key == 'feature-epoch') {
+      throw StateError('Feature version read failed');
+    }
+    return super.readRevision(account, key, scope: scope);
+  }
+
+  @override
+  Future<void> replaceEntry(
+    String account,
+    String key,
+    String? body, {
+    String scope = '',
+  }) async {
+    if (key == 'active-account') await beforeAccountCommit?.call(body);
+    await super.replaceEntry(account, key, body, scope: scope);
+  }
+}
+
 class _School implements SchoolDataSource {
   int? failedWeek;
   WeekDate firstDate = WeekDate.parse('2099-10-05');
@@ -139,6 +165,7 @@ void _validate(JsonObject body) {
 
 void main() {
   late AppController app;
+  late _CacheDatabase database;
   late AppStore store;
   late SessionVault sessions;
   late CredentialVault credentials;
@@ -147,7 +174,7 @@ void main() {
   late List<String> reminders;
 
   setUp(() {
-    final database = SchoolCacheDatabase(NativeDatabase.memory());
+    database = _CacheDatabase();
     addTearDown(database.close);
     final secrets = _Secrets();
     sessions = SessionVault(storage: secrets);
@@ -343,7 +370,7 @@ void main() {
       'reminder_date': reminder.date.date,
       'reminder_course_ids': ['a'],
     };
-    await localApp.openReminderPayload(payload);
+    expect(await localApp.openReminderPayload(payload), isTrue);
     expect(localApp.state.selectedWeek, 4);
     expect(localApp.state.reminderTarget, isA<ReminderTimetableTarget>());
     localApp.selectWeek(3);
@@ -392,7 +419,7 @@ void main() {
           ?.stopped,
       isTrue,
     );
-    await localApp.openReminderPayload(payload);
+    expect(await localApp.openReminderPayload(payload), isFalse);
     expect(localApp.state.reminderTarget, isNull);
     await localApp.logout();
     expect(platform.courseAlarms, isEmpty);
@@ -646,6 +673,86 @@ void main() {
     expect(await credentials.load('second'), ' new-password ');
   });
 
+  test('换号提交失败时保留当前账号、缓存和凭据', () async {
+    await app.initialize();
+    await app.importFromWeb('first', 'old-password');
+    await app.resolveSaveCredentials(true);
+    await app.requestFeature(_noticePath, {}, validate: _validate);
+    final failure = StateError('Active account write failed');
+    database.beforeAccountCommit = (account) async {
+      if (account == 'second') throw failure;
+    };
+
+    await app.importFromWeb('second', 'new-password');
+
+    expect(app.state.error, same(failure));
+    expect(await store.activeAccount(), 'first');
+    expect(app.state.account, 'first');
+    expect(app.state.authenticated, isTrue);
+    expect(app.state.timetables, hasLength(7));
+    expect((await store.timetable.load('first'))?.timetables, hasLength(7));
+    expect(
+      await app.cachedFeature(_noticePath, {}, validate: _validate),
+      isNotNull,
+    );
+    expect(await sessions.load('first'), 'initial');
+    expect(await credentials.load('first'), 'old-password');
+  });
+
+  test('正在提交的换号在后续登录失败后仍与持久化账号一致', () async {
+    await app.initialize();
+    await app.importFromWeb('first', 'old-password');
+    await app.resolveSaveCredentials(true);
+    final writing = Completer<void>();
+    final finishWrite = Completer<void>();
+    database.beforeAccountCommit = (account) async {
+      if (account == 'second') {
+        writing.complete();
+        await finishWrite.future;
+      }
+    };
+
+    final second = app.importFromWeb('second', 'new-password');
+    await writing.future;
+    school.nextLogin = (_) async {
+      throw const SchoolAuthenticationException();
+    };
+    final third = app.importFromWeb('third', 'invalid-password');
+    finishWrite.complete();
+    await Future.wait([second, third]);
+
+    expect(await store.activeAccount(), 'second');
+    expect(app.state.account, 'second');
+    expect(app.state.authenticated, isTrue);
+    expect(app.resumableSession?.account, 'second');
+    expect(app.state.saveCredentialPrompt, isFalse);
+    expect(await store.timetable.load('first'), isNull);
+    expect(await sessions.load('first'), isNull);
+    expect(await credentials.load('first'), isNull);
+  });
+
+  test('网页登录首轮同步认证失效时保留已导入课表并要求重新登录', () async {
+    await app.initialize();
+    expect(await sessions.save('first', 'old-session'), isTrue);
+    school.beforeTimetable = (week, _) async {
+      if (week == 1) throw const SchoolAuthenticationException();
+    };
+
+    await app.importFromWeb('first', 'password');
+
+    expect(app.state.authenticated, isFalse);
+    expect(app.state.requiresLogin, isTrue);
+    expect(app.state.sessionSaved, isFalse);
+    expect(app.state.saveCredentialPrompt, isFalse);
+    expect(app.state.syncing, isFalse);
+    expect(app.state.error, isA<SchoolAuthenticationException>());
+    expect(await sessions.load('first'), isNull);
+    expect((await store.timetable.load('first'))?.timetables, contains(3));
+    expect(reminders, isEmpty);
+    await app.resolveSaveCredentials(true);
+    expect(await credentials.load('first'), isNull);
+  });
+
   test(
     'partialImportFlushesValidWeeksWithoutAdvancingSuccessOrReminders',
     () async {
@@ -850,6 +957,43 @@ void main() {
       expect(app.state.timetables, hasLength(7));
     },
   );
+
+  test('教务缓存版本读取失败时仍验证在线响应并保留原缓存', () async {
+    await app.initialize();
+    await app.importFromWeb('first', 'password');
+    school.feature = (_, _) async =>
+        FeatureResponse({'code': '1', 'data': 'cached'});
+    await app.requestFeature(_noticePath, {}, validate: _validate);
+    database.failFeatureVersion = true;
+    var requests = 0;
+    school.feature = (session, _) async {
+      expect(session.account, 'first');
+      return FeatureResponse({
+        'code': ++requests == 1 ? '1' : 'invalid',
+        'data': 'online',
+      });
+    };
+
+    final online = await app.requestFeature(
+      _noticePath,
+      {},
+      validate: _validate,
+    );
+    expect(online.body['data'], 'online');
+    expect(online.meta.cachedAt, 0);
+    await expectLater(
+      app.requestFeature(_noticePath, {}, validate: _validate),
+      throwsFormatException,
+    );
+    expect(requests, 2);
+    final cached = await app.cachedFeature(
+      _noticePath,
+      {},
+      validate: _validate,
+    );
+    expect(cached?.body['data'], 'cached');
+    expect(app.state.authenticated, isTrue);
+  });
 
   test('featureAuthenticationFallsBackWithoutReplayingTheRequest', () async {
     await app.initialize();

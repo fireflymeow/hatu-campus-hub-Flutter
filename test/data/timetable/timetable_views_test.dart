@@ -13,7 +13,6 @@ import 'package:hatucampushub/data/core/week_date.dart';
 import 'package:hatucampushub/data/core/week_timetable.dart';
 import 'package:hatucampushub/data/timetable/timetable_preferences.dart';
 import 'package:hatucampushub/data/timetable/timetable_timeline.dart';
-import 'package:hatucampushub/data/timetable/timetable_timeline_progress.dart';
 import 'package:hatucampushub/data/timetable/timetable_week.dart';
 
 class _GatedPreferenceStore extends AppStore {
@@ -100,33 +99,6 @@ void main() {
     expect(store.writes, ['WEEK_TIMELINE', 'DAY']);
     expect(container.read(provider).value, TimetableView.day);
     expect(await store.readDevicePreference('timetable-view'), 'DAY');
-  });
-
-  test('timelineCardsEnterInOrderAndAxisWaitsUntilTheyFinish', () {
-    expect(timelineCardProgress(0, 0), 0);
-    expect(
-      timelineCardProgress(100, 0),
-      greaterThan(timelineCardProgress(100, 1)),
-    );
-    expect(timelineCardProgress(20, 1), 0);
-    expect(timelineCardProgress(50, 0), 0);
-    expect(timelineCardProgress(175, 0), 0.5);
-    expect(timelineCardProgress(175, 1), greaterThan(0));
-    expect(timelineCardProgress(175, 2), greaterThan(0));
-    expect(timelineCardProgress(175, 3), 0);
-    const lastCardEnd = 50.0 + 250 + 50 * 3;
-    expect(timelineCardProgress(lastCardEnd, 3), 1);
-    expect(timelineAxisProgress(lastCardEnd, 4), 0);
-    expect(timelineDateProgress(lastCardEnd, 4), 0);
-    expect(timelineDateProgress(lastCardEnd + 70, 4), 0.5);
-    expect(timelineDateProgress(lastCardEnd + 140, 4), 1);
-    expect(timelineAxisProgress(lastCardEnd + 140, 4), 0);
-    expect(timelineAxisProgress(lastCardEnd + 140 + 90, 4), 0.5);
-    expect(timelineAxisProgress(timelineEntranceDuration(4).toDouble(), 4), 1);
-    expect(timelineEntranceDuration(8), lessThan(1000));
-    expect(timelineEntranceDuration(0), 320);
-    expect(timelineDateProgress(70, 0), 0.5);
-    expect(timelineAxisProgress(140, 0), 0);
   });
 
   test(

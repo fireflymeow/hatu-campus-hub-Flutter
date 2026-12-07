@@ -63,6 +63,7 @@ class ScheduleController extends ChangeNotifier {
   bool get isGuest => owner.isGuest;
 
   final _writes = ScheduleWriteState();
+  Future<void>? _guestMerge;
   var _revision = 0, _disposed = false;
   int _pendingGuestCount = 0;
   int get pendingGuestCount => _pendingGuestCount;
@@ -70,10 +71,7 @@ class ScheduleController extends ChangeNotifier {
   bool get _active => !_disposed && current();
   ScheduleData _data = ScheduleData();
   ScheduleData get data => _data;
-  bool loaded = false,
-      importing = false,
-      guideOpen = false,
-      editingImported = false;
+  bool loaded = false, importing = false, guideOpen = false;
   ImportFailure? importError;
   String summary = '';
   List<ScheduleTask>? _preview;
@@ -140,7 +138,17 @@ class ScheduleController extends ChangeNotifier {
 
   Future<void> saveTask(ScheduleTask task) => saveTasks([task]);
 
-  Future<void> saveTasks(List<ScheduleTask> tasks) {
+  // 合并会替换整份快照。排队操作须等它结束才读数据，而不是仅推迟落盘。
+  Future<T> _afterGuestMerge<T>(Future<T> Function() action) {
+    final pending = _guestMerge;
+    if (pending == null) return action();
+    return pending.then(
+      (_) => action(),
+      onError: (Object _, StackTrace _) => action(),
+    );
+  }
+
+  Future<void> saveTasks(List<ScheduleTask> tasks) => _afterGuestMerge(() {
     if (tasks.isEmpty) return Future.value();
     final byId = {for (final task in data.tasks) task.id: task};
     for (final task in tasks) {
@@ -152,17 +160,17 @@ class ScheduleController extends ChangeNotifier {
         for (final task in tasks) task.category,
       ], data.homeworkOverlays.values),
     );
-  }
+  });
 
-  Future<void> toggle(String id, DateTime day) {
+  Future<void> toggle(String id, DateTime day) => _afterGuestMerge(() {
     final index = data.tasks.indexWhere((t) => t.id == id);
     if (index < 0) return Future.value();
     return saveTask(
       data.tasks[index].toggle(day, DateTime.now().millisecondsSinceEpoch),
     );
-  }
+  });
 
-  Future<void> markDone(String id, DateTime day) {
+  Future<void> markDone(String id, DateTime day) => _afterGuestMerge(() {
     final index = data.tasks.indexWhere((t) => t.id == id);
     if (index < 0) return Future.value();
     final currentTask = data.tasks[index];
@@ -172,34 +180,37 @@ class ScheduleController extends ChangeNotifier {
     );
     if (identical(nextTask, currentTask)) return Future.value();
     return saveTask(nextTask);
-  }
+  });
 
-  Future<void> toggleSubtask(String taskId, String subtaskId) {
-    final index = data.tasks.indexWhere((t) => t.id == taskId);
-    if (index < 0) return Future.value();
-    final currentTask = data.tasks[index];
-    final nextTask = currentTask.toggleSubtask(subtaskId);
-    if (identical(nextTask, currentTask)) return Future.value();
-    return saveTask(nextTask);
-  }
+  Future<void> toggleSubtask(String taskId, String subtaskId) =>
+      _afterGuestMerge(() {
+        final index = data.tasks.indexWhere((t) => t.id == taskId);
+        if (index < 0) return Future.value();
+        final currentTask = data.tasks[index];
+        final nextTask = currentTask.toggleSubtask(subtaskId);
+        if (identical(nextTask, currentTask)) return Future.value();
+        return saveTask(nextTask);
+      });
 
-  Future<void> rescheduleTask(String taskId, ScheduleWhen nextWhen) {
-    final index = data.tasks.indexWhere((t) => t.id == taskId);
-    if (index < 0) return Future.value();
-    return saveTask(data.tasks[index].rescheduleTo(nextWhen));
-  }
+  Future<void> rescheduleTask(String taskId, ScheduleWhen nextWhen) =>
+      _afterGuestMerge(() {
+        final index = data.tasks.indexWhere((t) => t.id == taskId);
+        if (index < 0) return Future.value();
+        return saveTask(data.tasks[index].rescheduleTo(nextWhen));
+      });
 
-  Future<void> upsertHomeworkOverlay(HomeworkScheduleOverlay overlay) {
-    final nextOverlays = <String, HomeworkScheduleOverlay>{
-      ...data.homeworkOverlays,
-      overlay.key: overlay,
-    };
-    return _commit(
-      ScheduleData(data.tasks, data.customCategories, nextOverlays.values),
-    );
-  }
+  Future<void> upsertHomeworkOverlay(HomeworkScheduleOverlay overlay) =>
+      _afterGuestMerge(() {
+        final nextOverlays = <String, HomeworkScheduleOverlay>{
+          ...data.homeworkOverlays,
+          overlay.key: overlay,
+        };
+        return _commit(
+          ScheduleData(data.tasks, data.customCategories, nextOverlays.values),
+        );
+      });
 
-  Future<void> removeHomeworkOverlay(String key) {
+  Future<void> removeHomeworkOverlay(String key) => _afterGuestMerge(() {
     if (!data.homeworkOverlays.containsKey(key)) return Future.value();
     final nextOverlays = <String, HomeworkScheduleOverlay>{
       ...data.homeworkOverlays,
@@ -207,13 +218,13 @@ class ScheduleController extends ChangeNotifier {
     return _commit(
       ScheduleData(data.tasks, data.customCategories, nextOverlays.values),
     );
-  }
+  });
 
   Future<int> rolloverOverdueToToday(
     DateTime today,
     List<AggregatedHomeworkTodo> todos,
     DateTime now,
-  ) async {
+  ) => _afterGuestMerge(() async {
     if (!_active || !loaded) {
       throw StateError('Schedule session is unavailable');
     }
@@ -258,56 +269,62 @@ class ScheduleController extends ChangeNotifier {
       ScheduleData(nextTasks, data.customCategories, nextOverlays.values),
     );
     return moved;
-  }
+  });
 
   Future<void> resolveGuestMerge({required bool merge}) async {
     if (!_active || !loaded) {
       throw StateError('Schedule session is unavailable');
     }
+    if (_guestMerge case final pending?) return pending;
     if (owner.isGuest || _pendingGuestCount <= 0) return;
-    await _writes.write(_writes.issue(), () async {
-      if (!current()) throw StateError('Stale schedule session');
-      final snapshot = await store.mergeGuestIntoAccount(
-        owner.storageAccount,
-        discardOnly: !merge,
-        current: current,
-      );
-      if (!_active) return;
-      _data = snapshot.data;
-      _revision = snapshot.revision;
-      _pendingGuestCount = 0;
-      if (merge && current()) {
-        await onSaved?.call(owner.storageAccount);
-      }
-      notifyListeners();
-    });
+    final mergeResult = _writes
+        .write(_writes.issue(), () async {
+          if (!current()) throw StateError('Stale schedule session');
+          final snapshot = await store.mergeGuestIntoAccount(
+            owner.storageAccount,
+            discardOnly: !merge,
+            current: current,
+          );
+          if (!_active) return;
+          _data = snapshot.data;
+          _revision = snapshot.revision;
+          _pendingGuestCount = 0;
+          if (merge && current()) {
+            await onSaved?.call(owner.storageAccount);
+          }
+          notifyListeners();
+        })
+        .whenComplete(() => _guestMerge = null);
+    _guestMerge = mergeResult;
+    await mergeResult;
   }
 
-  Future<void> delete(String id, {bool allowUndo = false}) {
-    if (!_active || !loaded) {
-      throw StateError('Schedule session is unavailable');
-    }
-    final index = data.tasks.indexWhere((t) => t.id == id);
-    if (index < 0) return Future.value();
-    if (allowUndo) {
-      _undo = (task: data.tasks[index], index: index);
-      _timer?.cancel();
-      _timer = Timer(const Duration(seconds: 5), () {
-        _timer = null;
-        _undo = null;
-        if (_active) notifyListeners();
+  Future<void> delete(String id, {bool allowUndo = false}) =>
+      _afterGuestMerge(() {
+        if (!_active || !loaded) {
+          throw StateError('Schedule session is unavailable');
+        }
+        final index = data.tasks.indexWhere((t) => t.id == id);
+        if (index < 0) return Future.value();
+        if (allowUndo) {
+          _undo = (task: data.tasks[index], index: index);
+          _timer?.cancel();
+          _timer = Timer(const Duration(seconds: 5), () {
+            _timer = null;
+            _undo = null;
+            if (_active) notifyListeners();
+          });
+        }
+        return _commit(
+          ScheduleData(
+            [...data.tasks]..removeAt(index),
+            data.customCategories,
+            data.homeworkOverlays.values,
+          ),
+        );
       });
-    }
-    return _commit(
-      ScheduleData(
-        [...data.tasks]..removeAt(index),
-        data.customCategories,
-        data.homeworkOverlays.values,
-      ),
-    );
-  }
 
-  Future<void> undo() {
+  Future<void> undo() => _afterGuestMerge(() {
     if (!_active || !loaded) {
       throw StateError('Schedule session is unavailable');
     }
@@ -328,7 +345,7 @@ class ScheduleController extends ChangeNotifier {
         data.homeworkOverlays.values,
       ),
     );
-  }
+  });
 
   bool ensureImportReady(bool configured) {
     if (!_active) return false;
@@ -453,26 +470,18 @@ class ScheduleController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void beginImportedEdit() {
-    if (!_active) return;
-    editingImported = true;
-    notifyListeners();
-  }
-
   void editPreview(ScheduleTask task) {
     if (!_active || _preview == null) return;
     _preview = List.unmodifiable([
       for (final t in _preview!)
         if (t.id == task.id) task else t,
     ]);
-    editingImported = false;
     notifyListeners();
   }
 
   void deletePreview(String id) {
     if (!_active || _preview == null) return;
     _preview = List.unmodifiable(_preview!.where((t) => t.id != id));
-    editingImported = false;
     notifyListeners();
   }
 
@@ -480,7 +489,6 @@ class ScheduleController extends ChangeNotifier {
     _preview = null;
     summary = '';
     importError = null;
-    editingImported = false;
   }
 
   void dismissPreview() {
@@ -495,13 +503,17 @@ class ScheduleController extends ChangeNotifier {
     }
     final preview = _preview;
     if (preview == null) return Future.value();
-    final previous = _data;
-    final known = previous.tasks.map((t) => t.id).toSet();
-    final added = preview
-        .where((t) => (selectedIds?.contains(t.id) ?? true) && known.add(t.id))
-        .toList();
-    if (added.isEmpty) return Future.value();
-    return _applyImport(previous, added);
+    return _afterGuestMerge(() {
+      final previous = _data;
+      final known = previous.tasks.map((t) => t.id).toSet();
+      final added = preview
+          .where(
+            (t) => (selectedIds?.contains(t.id) ?? true) && known.add(t.id),
+          )
+          .toList();
+      if (added.isEmpty) return Future.value();
+      return _applyImport(previous, added);
+    });
   }
 
   Future<void> _applyImport(

@@ -563,13 +563,6 @@ class AiMemoryRepository {
     });
   }
 
-  /// 记录后台整理时间与结果，避免高频重复运行。
-  Future<void> recordCuration({required int at, required String reason}) =>
-      store.mutateMemoryData((mutable) {
-        mutable.lastCurationAt = at;
-        mutable.lastCurationReason = reason;
-      });
-
   AiMemoryItem _applyDraft(
     AiMemoryMutable mutable,
     AiMemoryDraft draft,

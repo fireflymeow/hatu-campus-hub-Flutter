@@ -260,15 +260,15 @@ void main() {
         expect(names(), ['新课']);
         expect(controller.issue, isNull);
       });
-      test('只有严格增加的外部刷新版本才重拉', () async {
+      test('手动刷新保留已有结果，收到新结果后替换', () async {
         start();
         await tick();
         reader.answerPickers();
         reader.primary.single.answer.complete(response(m, ['旧']));
         await controller.pending;
-        for (final v in [0, 1, 1, 0, 1]) {
-          controller.applyExternalReloadVersion(v);
-        }
+        controller.refresh();
+        expect(controller.loading, isTrue);
+        expect(names(), ['旧']);
         await tick();
         expect(reader.primary.length, 2);
         reader.answerPickers();

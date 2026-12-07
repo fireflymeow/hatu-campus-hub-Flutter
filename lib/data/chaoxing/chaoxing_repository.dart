@@ -29,7 +29,6 @@ class ChaoxingRepository {
   );
   static const _visit = 'mooc1-1.chaoxing.com';
   static final _loginPattern = RegExp('passport2-static|fanyalogin|用户登录');
-  String? lastUserName;
 
   /// 同步命中已解码的封面缓存，返回的图像句柄由调用方负责 dispose。
   ui.Image? peekCover(String url, {int? targetWidth}) =>
@@ -80,7 +79,7 @@ class ChaoxingRepository {
     throw const FormatException('Invalid Chaoxing redirect');
   }
 
-  Future<List<HomeworkCourse>> snapshot(
+  Future<({List<HomeworkCourse> courses, String? displayName})> snapshot(
     String cookie,
     DateTime today,
     CancelToken token,
@@ -96,8 +95,6 @@ class ChaoxingRepository {
     if (parsedCourses.isEmpty && _loginPattern.hasMatch(html)) {
       throw const HomeworkAuthentication();
     }
-    final parsedName = parseCxUserName(html);
-    if (parsedName != null) lastUserName = parsedName;
     final courses = await loadCourses(
       parsedCourses,
       (c, group) => course(cookie, c, today, group),
@@ -106,7 +103,7 @@ class ChaoxingRepository {
     if (courses.isNotEmpty && courses.every((c) => c.failed)) {
       throw const FormatException('All Chaoxing courses failed');
     }
-    return courses;
+    return (courses: courses, displayName: parseCxUserName(html));
   }
 
   Future<HomeworkCourse> course(

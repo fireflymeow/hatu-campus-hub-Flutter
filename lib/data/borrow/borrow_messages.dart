@@ -26,11 +26,3 @@ String borrowInputMessage(
   BorrowInputProblem.invalidAttendance => strings.borrowInvalidAttendance,
   BorrowInputProblem.invalidReviewers => strings.borrowInvalidReviewers,
 };
-
-String borrowOutcomeMessage(BorrowOutcome outcome, AppLocalizations strings) =>
-    switch (outcome) {
-      BorrowOutcome.accepted => '',
-      BorrowOutcome.rejected => strings.borrowRejected,
-      BorrowOutcome.authenticationRejected => strings.schoolErrorSessionExpired,
-      BorrowOutcome.unconfirmed => strings.borrowSubmissionUnknown,
-    };

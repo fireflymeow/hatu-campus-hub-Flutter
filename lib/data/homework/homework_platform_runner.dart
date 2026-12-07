@@ -368,6 +368,7 @@ class GenericHomeworkPlatformRunner extends HomeworkPlatformSession {
 
   @override
   Future<void> refresh({String? replacement}) async {
+    if (_disposed) return;
     if (replacement != null && !isValidSession(replacement)) {
       throw const FormatException('Invalid platform session');
     }
@@ -498,16 +499,17 @@ class GenericHomeworkPlatformRunner extends HomeworkPlatformSession {
   Future<bool> saveCredentials(String username, String password) async {
     final l10n = lookupAppLocalizations(const Locale('zh'));
     final normalizedUser = username.trim();
-    if (normalizedUser.isEmpty || password.isEmpty) return false;
+    if (_disposed || normalizedUser.isEmpty || password.isEmpty) return false;
+    final token = _sessionToken;
     _accountNotice = null;
     if (manifest.supports(HomeworkPluginCapability.autoRelogin)) {
-      final token = CancelToken();
       try {
         final result = await plugin.reloginWithCredentials(
           normalizedUser,
           password,
           cancelToken: token,
         );
+        if (token.isCancelled) return false;
         if (result == null || !isValidSession(result.session)) {
           _accountNotice = l10n.homeworkAccountPasswordWrong(manifest.name);
           if (!_disposed) notifyListeners();
@@ -517,7 +519,9 @@ class GenericHomeworkPlatformRunner extends HomeworkPlatformSession {
           manifest.id,
           normalizedUser,
           password,
+          isCancelled: () => token.isCancelled,
         );
+        if (token.isCancelled) return false;
         if (!ok) {
           _accountNotice = l10n.homeworkCredentialSaveFailed;
           if (!_disposed) notifyListeners();
@@ -530,12 +534,14 @@ class GenericHomeworkPlatformRunner extends HomeworkPlatformSession {
           accountId: result.accountId ?? normalizedUser,
         );
         await refresh(replacement: result.session);
-        return true;
+        return !_disposed;
       } on HomeworkAuthentication {
+        if (token.isCancelled) return false;
         _accountNotice = l10n.homeworkAccountPasswordWrong(manifest.name);
         if (!_disposed) notifyListeners();
         return false;
       } on Object {
+        if (_disposed || token.isCancelled) return false;
         _accountNotice = l10n.homeworkAccountVerifyUnavailable(manifest.name);
         if (!_disposed) notifyListeners();
         return false;
@@ -545,7 +551,9 @@ class GenericHomeworkPlatformRunner extends HomeworkPlatformSession {
       manifest.id,
       normalizedUser,
       password,
+      isCancelled: () => token.isCancelled,
     );
+    if (token.isCancelled) return false;
     if (ok && !_disposed) {
       _hasSavedCredentials = true;
       _savedUsername = normalizedUser;
@@ -556,6 +564,7 @@ class GenericHomeworkPlatformRunner extends HomeworkPlatformSession {
 
   @override
   Future<void> clearSavedCredentials() async {
+    if (_disposed) return;
     await _vault.clearCredentials(manifest.id);
     if (!_disposed) {
       _hasSavedCredentials = false;
@@ -567,6 +576,7 @@ class GenericHomeworkPlatformRunner extends HomeworkPlatformSession {
 
   @override
   Future<void> logout() async {
+    if (_disposed) return;
     _begin(endSession: true);
     _session = null;
     _courses = const [];
@@ -596,6 +606,7 @@ class GenericHomeworkPlatformRunner extends HomeworkPlatformSession {
     _disposed = true;
     _session = null;
     _begin(endSession: true).cancel();
+    _sessionToken.cancel();
     super.dispose();
   }
 }

@@ -194,7 +194,7 @@ void main() {
     );
   });
 
-  test('leavingThePageStopsTheQueryInFlight', () async {
+  test('离页取消首次查询，返回时重试，成功后再次返回不重复请求', () async {
     final gate = Completer<FeatureResponse>();
     final school = FakeSchool();
     school.roomHandler = (params, token) => gate.future;
@@ -213,21 +213,38 @@ void main() {
     );
     expect(state.pageActive, isFalse);
     expect(state.searched, isFalse);
-    gate.complete(roomBody('迟到'));
-    await Future<void>.delayed(const Duration(milliseconds: 30));
-    expect(holder.state.searched, isFalse);
     expect(holder.state.rooms, isEmpty);
+    school.roomHandler = (params, token) async => roomBody('重新查询');
+    holder.setPageActive(true);
+    await until(
+      'query resumed',
+      () => holder.state,
+      (state) => state.searched && !state.busy,
+    );
+    gate.complete(roomBody('迟到'));
+    await Future<void>.delayed(Duration.zero);
+    expect(holder.state.rooms.single.name, '重新查询');
+    holder
+      ..setPageActive(false)
+      ..setPageActive(true);
+    expect(
+      school.asked.where((path) => path == ClassroomRepository.idlePath),
+      hasLength(2),
+    );
   });
 
-  test('anExternalRevisionWaitsForTheFiltersBeforeQuerying', () async {
+  test('重试筛选成功后自动执行首次查询', () async {
     final school = FakeSchool()..nodes = const {'data': <Object?>[]};
     final holder = open(school);
-    holder.applyQueryRevision(1);
+    await holder.ready;
+    expect(holder.state.filterError, isNotNull);
+    expect(school.asked, isNot(contains(ClassroomRepository.idlePath)));
     school.nodes = {
       'data': [
         {'nodeName': '1'},
       ],
     };
+    holder.reloadFilters();
     final state = await until(
       'query',
       () => holder.state,
@@ -242,32 +259,6 @@ void main() {
       school.asked.where((path) => path == ClassroomRepository.idlePath),
       hasLength(1),
     );
-  });
-
-  test('忙碌时合并版本，只用最后已应用的条件再查一次', () async {
-    final first = Completer<FeatureResponse>();
-    final followed = Completer<FeatureResponse>();
-    final snapshots = <Map<String, String>>[];
-    final school = FakeSchool()
-      ..roomHandler = (params, _) {
-        snapshots.add(params);
-        return snapshots.length == 1 ? first.future : followed.future;
-      };
-    final holder = open(school);
-    await until('首次查询', () => snapshots.length, (count) => count == 1);
-    holder.selectDate(day.addDays(1));
-    holder.applyQueryRevision(2);
-    holder.applyQueryRevision(3);
-    holder.applyQueryRevision(2);
-    expect(snapshots, hasLength(1));
-    first.complete(roomBody('首次'));
-    await until('补查', () => snapshots.length, (count) => count == 2);
-    expect(snapshots.last, snapshots.first);
-    holder.applyQueryRevision(3);
-    followed.complete(roomBody('更新'));
-    await until('补查完成', () => holder.state, (state) => !state.busy);
-    expect(snapshots, hasLength(2));
-    expect(holder.state.rooms.single.name, '更新');
   });
 
   test('过滤重载和查询分别维护忙碌状态', () async {
@@ -385,21 +376,24 @@ void main() {
   test('aNewIdleQueryDropsTheResultOfTheOneItReplaced', () async {
     final first = Completer<FeatureResponse>();
     final second = Completer<FeatureResponse>();
-    var calls = 0;
+    final calls = <({Map<String, String> params, CancelToken? token})>[];
     final school = FakeSchool();
     school.roomHandler = (params, token) {
-      calls++;
-      return calls == 1 ? first.future : second.future;
+      calls.add((params: params, token: token));
+      return calls.length == 1 ? first.future : second.future;
     };
     final holder = open(school);
     await until(
       'first rooms',
       () => holder.state,
-      (state) => state.busy && calls == 1,
+      (state) => state.busy && calls.length == 1,
     );
     holder.selectDate(day.addDays(1));
     holder.runQuery();
-    await until('second rooms', () => calls, (value) => value == 2);
+    await until('second rooms', () => calls.length, (value) => value == 2);
+    expect(calls.first.token?.isCancelled, isTrue);
+    expect(calls.last.params, holder.state.draft.parameters());
+    expect(calls.last.params, isNot(calls.first.params));
     first.complete(roomBody('旧教室'));
     await Future<void>.delayed(const Duration(milliseconds: 30));
     expect(holder.state.rooms, isEmpty);

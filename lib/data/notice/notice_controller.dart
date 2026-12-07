@@ -9,8 +9,7 @@ class NoticeController
   NoticeController(
     FeatureReader reader, {
     NoticeCategory initialQuery = NoticeCategory.unread,
-    int initialReloadVersion = 0,
-  }) : super(reader, initialQuery, initialReloadVersion) {
+  }) : super(reader, initialQuery) {
     initialize();
   }
   @override

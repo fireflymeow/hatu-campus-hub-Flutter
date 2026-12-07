@@ -49,7 +49,10 @@ class AiClientException implements Exception {
   String toDisplayMessage() {
     final detail = message?.trim();
     return switch (kind) {
-      AiClientErrorKind.invalidEndpoint => _l10n.aiErrorInvalidEndpoint,
+      AiClientErrorKind.invalidEndpoint =>
+        detail != null && detail.isNotEmpty
+            ? detail
+            : _l10n.aiErrorInvalidEndpoint,
       AiClientErrorKind.invalidModel => _l10n.aiErrorEmptyModelId,
       AiClientErrorKind.missingKey => _l10n.aiErrorMissingApiKey,
       AiClientErrorKind.rejectedKey =>
@@ -133,8 +136,16 @@ Uri resolveCompletionEndpoint({
   required AiProtocol protocol,
 }) {
   final override = customEndpoint?.trim();
-  final source = override != null && override.isNotEmpty ? override : baseUrl;
-  final uri = validateAiEndpointUri(source);
+  final base = validateAiEndpointUri(baseUrl);
+  final uri = override != null && override.isNotEmpty
+      ? validateAiEndpointUri(override)
+      : base;
+  if (uri.origin != base.origin) {
+    throw AiClientException(
+      AiClientErrorKind.invalidEndpoint,
+      message: _l10n.aiErrorEndpointOriginMismatch,
+    );
+  }
   final suffix = switch (protocol) {
     AiProtocol.chatCompletions => '/chat/completions',
     AiProtocol.responses => '/responses',
@@ -944,6 +955,7 @@ class AiClient {
     // Responses 非流式 JSON 兼容解析。
     final responseId = body['id'] as String?;
     final status = body['status'] as String?;
+    _requireResponsesComplete(status);
     final toolCalls = <AiToolCall>[];
     var emittedAnyText = false;
 
@@ -969,19 +981,12 @@ class AiClient {
             }
           }
         } else if (itemType == 'function_call') {
+          _requireResponsesComplete(item['status'] as String?);
           final callId =
               (item['call_id'] as String?) ??
               (item['id'] as String?) ??
               'call_$i';
-          final name = (item['name'] as String? ?? '').trim();
-          final args = item['arguments'] is String
-              ? item['arguments'] as String
-              : jsonEncode(item['arguments'] ?? const {});
-          if (name.isNotEmpty) {
-            toolCalls.add(
-              AiToolCall(id: callId, name: name, argumentsJson: args),
-            );
-          }
+          toolCalls.add(_validatedToolCall(callId, item));
         } else {
           if (item['content'] case final List contentParts) {
             for (final part in contentParts) {
@@ -1034,7 +1039,14 @@ class AiClient {
       );
     }
     final finishReason = first['finish_reason'] as String?;
+    _requireChatComplete(finishReason);
     final message = first['message'];
+    final rawTools = message is Map ? message['tool_calls'] : null;
+    if ((rawTools != null && rawTools is! List) ||
+        (finishReason == 'tool_calls' &&
+            (rawTools is! List || rawTools.isEmpty))) {
+      throw _incompleteAiResponse();
+    }
     if (message is Map) {
       final reasoning = message['reasoning_content'] ?? message['reasoning'];
       if (reasoning is String && reasoning.isNotEmpty) {
@@ -1050,25 +1062,18 @@ class AiClient {
           }
         }
       }
-      final rawTools = message['tool_calls'];
       if (rawTools is List && rawTools.isNotEmpty) {
         final parsedTools = <AiToolCall>[];
         for (var i = 0; i < rawTools.length; i++) {
           final tc = rawTools[i];
-          if (tc is! Map) continue;
+          if (tc is! Map) throw _incompleteAiResponse();
           final fn = tc['function'];
-          if (fn is! Map) continue;
-          final name = (fn['name'] as String? ?? '').trim();
-          if (name.isEmpty) continue;
+          if (fn is! Map) throw _incompleteAiResponse();
           final id = (tc['id'] as String?)?.trim();
-          final args = fn['arguments'] is String
-              ? fn['arguments'] as String
-              : jsonEncode(fn['arguments'] ?? const {});
           parsedTools.add(
-            AiToolCall(
-              id: id != null && id.isNotEmpty ? id : 'call_$i',
-              name: name,
-              argumentsJson: args,
+            _validatedToolCall(
+              id != null && id.isNotEmpty ? id : 'call_$i',
+              fn,
             ),
           );
         }
@@ -1163,15 +1168,6 @@ class AiClient {
     return const AiClientException(AiClientErrorKind.network);
   }
 
-  Object? _tryDecodeJson(String raw) {
-    if (raw.trim().isEmpty) return null;
-    try {
-      return jsonDecode(raw);
-    } on FormatException {
-      return null;
-    }
-  }
-
   Object? _decodeAndValidateResponse(Response<String> response) {
     final body = _tryDecodeJson(response.data ?? '');
     final status = response.statusCode ?? 0;
@@ -1202,6 +1198,15 @@ String _extractErrorMessage(Object? body) => switch (body) {
   _ => '',
 };
 
+Object? _tryDecodeJson(String raw) {
+  if (raw.trim().isEmpty) return null;
+  try {
+    return jsonDecode(raw);
+  } on FormatException {
+    return null;
+  }
+}
+
 class _ToolCallAccumulator {
   _ToolCallAccumulator(this.key);
 
@@ -1210,11 +1215,50 @@ class _ToolCallAccumulator {
   String name = '';
   final StringBuffer arguments = StringBuffer();
 
-  AiToolCall toToolCall(int fallbackIndex) => AiToolCall(
-    id: id.trim().isNotEmpty ? id.trim() : 'call_$fallbackIndex',
-    name: name.trim(),
-    argumentsJson: arguments.isEmpty ? '{}' : arguments.toString(),
-  );
+  AiToolCall toToolCall(int fallbackIndex) {
+    final argumentsJson = arguments.toString();
+    if (name.trim().isEmpty || _tryDecodeJson(argumentsJson) is! Map) {
+      throw _incompleteAiResponse();
+    }
+    return AiToolCall(
+      id: id.trim().isNotEmpty ? id.trim() : 'call_$fallbackIndex',
+      name: name.trim(),
+      argumentsJson: argumentsJson,
+    );
+  }
+}
+
+AiClientException _incompleteAiResponse() => AiClientException(
+  AiClientErrorKind.invalidResponse,
+  message: _l10n.aiErrorIncompleteResponse,
+);
+
+AiToolCall _validatedToolCall(String id, Map<dynamic, dynamic> fields) {
+  final name = fields['name'];
+  final arguments = fields['arguments'];
+  if (name is! String || name.trim().isEmpty) throw _incompleteAiResponse();
+  if (arguments is Map) {
+    return AiToolCall(
+      id: id,
+      name: name.trim(),
+      argumentsJson: jsonEncode(arguments),
+    );
+  }
+  if (arguments is! String || _tryDecodeJson(arguments) is! Map) {
+    throw _incompleteAiResponse();
+  }
+  return AiToolCall(id: id, name: name.trim(), argumentsJson: arguments);
+}
+
+void _requireChatComplete(String? finishReason) {
+  if (finishReason != null &&
+      !const ['stop', 'tool_calls', 'function_call'].contains(finishReason)) {
+    throw _incompleteAiResponse();
+  }
+}
+
+void _requireResponsesComplete(String? status) {
+  if (status != null && status != 'completed') throw _incompleteAiResponse();
 }
 
 class _SseStreamState {
@@ -1267,16 +1311,21 @@ class _SseStreamState {
   List<AiStreamEvent> finish() {
     final events = <AiStreamEvent>[..._flushEvent()];
     if (!_completed) {
-      events.addAll(_drainToolCalls());
-      events.add(
-        AiTurnCompleteEvent(
-          responseId: _responseId,
-          finishReason: _finishReason,
-        ),
-      );
-      _completed = true;
+      if (protocol != AiProtocol.chatCompletions || _finishReason == null) {
+        throw _incompleteAiResponse();
+      }
+      events.addAll(_complete());
     }
     return events;
+  }
+
+  List<AiStreamEvent> _complete() {
+    if (_completed) return const [];
+    _completed = true;
+    return [
+      ..._drainToolCalls(),
+      AiTurnCompleteEvent(responseId: _responseId, finishReason: _finishReason),
+    ];
   }
 
   bool _looksLikeCompleteFrame(List<String> lines) {
@@ -1295,26 +1344,19 @@ class _SseStreamState {
     _dataLines.clear();
     _eventName = null;
 
-    if (payload.isEmpty) return const [];
+    if (payload.isEmpty || _completed) return const [];
     if (payload == '[DONE]') {
-      final out = <AiStreamEvent>[..._drainToolCalls()];
-      if (!_completed) {
-        out.add(
-          AiTurnCompleteEvent(
-            responseId: _responseId,
-            finishReason: _finishReason,
-          ),
-        );
-        _completed = true;
+      if (protocol != AiProtocol.chatCompletions) {
+        throw _incompleteAiResponse();
       }
-      return out;
+      return _complete();
     }
 
     Object? decoded;
     try {
       decoded = jsonDecode(payload);
     } on FormatException {
-      return const [];
+      throw _incompleteAiResponse();
     }
     if (decoded is! Map) return const [];
     final json = decoded is Map<String, dynamic>
@@ -1394,10 +1436,8 @@ class _SseStreamState {
 
     final finishReason = first['finish_reason'];
     if (finishReason is String && finishReason.isNotEmpty) {
+      _requireChatComplete(finishReason);
       _finishReason = finishReason;
-      if (_chatTools.isNotEmpty) {
-        out.addAll(_drainToolCalls());
-      }
     }
     return out;
   }
@@ -1507,6 +1547,7 @@ class _SseStreamState {
         if (resp is Map) {
           final status = resp['status'];
           if (status is String && status.isNotEmpty) {
+            _requireResponsesComplete(status);
             _finishReason = status;
           }
           if (_responseTools.isEmpty && resp['output'] is List) {
@@ -1531,14 +1572,10 @@ class _SseStreamState {
             }
           }
         }
-        out.addAll(_drainToolCalls());
-        out.add(
-          AiTurnCompleteEvent(
-            responseId: _responseId,
-            finishReason: _finishReason ?? 'completed',
-          ),
-        );
-        _completed = true;
+        _finishReason ??= 'completed';
+        out.addAll(_complete());
+      case 'response.incomplete':
+        throw _incompleteAiResponse();
       case 'response.failed':
       case 'error':
         final respError = switch (json['response']) {
@@ -1582,8 +1619,7 @@ class _SseStreamState {
       final keys = _chatTools.keys.toList()..sort();
       final calls = <AiToolCall>[
         for (var i = 0; i < keys.length; i++)
-          if (_chatTools[keys[i]]!.name.trim().isNotEmpty)
-            _chatTools[keys[i]]!.toToolCall(keys[i]),
+          _chatTools[keys[i]]!.toToolCall(keys[i]),
       ];
       _chatTools.clear();
       return calls.isEmpty ? const [] : [AiToolCallsEvent(calls)];
@@ -1592,8 +1628,7 @@ class _SseStreamState {
     if (_responseTools.isEmpty) return const [];
     final calls = <AiToolCall>[
       for (var i = 0; i < _responseTools.length; i++)
-        if (_responseTools[i].name.trim().isNotEmpty)
-          _responseTools[i].toToolCall(i),
+        _responseTools[i].toToolCall(i),
     ];
     _responseTools.clear();
     _responseToolByKey.clear();

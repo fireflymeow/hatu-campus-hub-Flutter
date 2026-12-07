@@ -88,7 +88,6 @@ class ScheduleTaskTile extends StatefulWidget {
     this.onReschedule,
     this.onToggleSubtask,
     this.highlighted = false,
-    this.showQuadrantBadge = false,
     this.compact = false,
   });
 
@@ -100,7 +99,6 @@ class ScheduleTaskTile extends StatefulWidget {
   final VoidCallback? onReschedule;
   final ValueChanged<String>? onToggleSubtask;
   final bool highlighted;
-  final bool showQuadrantBadge;
   final bool compact;
 
   @override
@@ -270,7 +268,6 @@ class _ScheduleTaskTileState extends State<ScheduleTaskTile> {
           label:
               '${task.subtasks.where((s) => s.done).length}/${task.subtasks.length}',
         ),
-      if (widget.showQuadrantBadge) QuadrantBadge(quadrant: task.quadrant),
     ];
     final hasSubtasks = !widget.compact && task.subtasks.isNotEmpty;
     final hasSecondary = metaChips.isNotEmpty || hasSubtasks;

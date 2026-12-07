@@ -232,7 +232,7 @@ void main() {
     messenger.setMockMethodCallHandler(channel, (call) async {
       switch (call.method) {
         case 'ready':
-          await fromAndroid('reconcile');
+          await fromAndroid('reconcile', {'systemRecovery': true});
           return null;
         case 'requestNotificationPermission':
           return permission.future;
@@ -246,6 +246,7 @@ void main() {
       openReminder: (_) async => fail('广播不打开课表'),
     );
     final waitingPermission = platform.requestNotificationPermission();
+    await fromAndroid('reconcile');
     final course = {'accountKey': account, 'instanceKey': 'group'};
     await fromAndroid('onCourseAlarm', {
       'accountKey': account,
@@ -274,7 +275,8 @@ void main() {
       'atMillis': at,
     });
     expect(owner.calls, [
-      'reconcile',
+      ('reconcile', false),
+      ('reconcile', true),
       ('alarm', account),
       ('day', account),
       ('progress', account),
@@ -327,7 +329,7 @@ void main() {
     await platform.postRichScheduleNotice(
       ScheduleNoticePayload(
         accountKey: account,
-        taskId: 'hw:chaoxing:task-1',
+        taskId: 'hw:chaoxing:course-1:task-1',
         title: '完成实验报告',
         subtitle: '大学物理 · 20:00',
         dateText: '2026-11-25',
@@ -335,22 +337,25 @@ void main() {
         hideLockScreenDetails: true,
       ),
     );
-    await platform.cancelScheduleNotice('hw:chaoxing:task-1');
+    await platform.cancelScheduleNotice('hw:chaoxing:course-1:task-1');
+    await platform.protectScheduleNotices();
 
     expect(calls.map((c) => c.method), [
       'postScheduleNotice',
       'cancelScheduleNotice',
+      'protectScheduleNotices',
     ]);
     expect(calls.first.arguments, {
       'accountKey': account,
-      'taskId': 'hw:chaoxing:task-1',
+      'taskId': 'hw:chaoxing:course-1:task-1',
       'title': '完成实验报告',
       'subtitle': '大学物理 · 20:00',
       'date': '2026-11-25',
       'dueMillis': at,
       'hideLockScreenDetails': true,
     });
-    expect(calls.last.arguments, 'hw:chaoxing:task-1');
+    expect(calls[1].arguments, 'hw:chaoxing:course-1:task-1');
+    expect(calls.last.arguments, isNull);
   });
 
   test('openScheduleReminder 在冷启动与热启动均切到日程并写入聚焦目标，无效载荷不跳转', () async {
@@ -363,7 +368,7 @@ void main() {
     final secondPayload = <String, Object?>{
       'action': ScheduleFocusTarget.action,
       'schedule_account_key': account,
-      'schedule_task_id': 'hw:chaoxing:99',
+      'schedule_task_id': 'hw:chaoxing:course-1:99',
       'schedule_date': '2026-11-26',
     };
     final container = ProviderContainer();
@@ -419,7 +424,7 @@ void main() {
       container.read(scheduleFocusTargetProvider),
       ScheduleFocusTarget(
         accountKey: account,
-        itemId: 'hw:chaoxing:99',
+        itemId: 'hw:chaoxing:course-1:99',
         dateText: '2026-11-26',
         serial: 2,
       ),
@@ -460,7 +465,9 @@ class _RecordingController implements ReminderController {
   List<ReminderEvent> events = [];
 
   @override
-  Future<void> reconcile() async => calls.add('reconcile');
+  Future<void> reconcile({bool preserveDueScheduleAlarms = true}) async {
+    calls.add(('reconcile', preserveDueScheduleAlarms));
+  }
 
   @override
   Future<void> onCourseAlarm(String key, List<ReminderEvent> events) async {

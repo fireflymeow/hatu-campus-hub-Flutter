@@ -1057,7 +1057,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutFeatureAiBody.
   ///
   /// In zh, this message translates to:
-  /// **'自动执行仅限本地只读查询，课表与日程写入须人工确认'**
+  /// **'支持校园查询与日程管理，受控操作按助手权限设置审批'**
   String get settingsAboutFeatureAiBody;
 
   /// No description provided for @settingsAboutFeatureFooter.
@@ -1539,12 +1539,6 @@ abstract class AppLocalizations {
   /// **'显示与效果'**
   String get settingsAppearanceTitle;
 
-  /// strings_core.xml · settings_appearance_glass · settings：我的 → 设置及其二级页
-  ///
-  /// In zh, this message translates to:
-  /// **'调整玻璃效果'**
-  String get settingsAppearanceGlass;
-
   /// strings_core.xml · settings_sync_title · settings：我的 → 设置及其二级页
   ///
   /// In zh, this message translates to:
@@ -1754,12 +1748,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'前往'**
   String get loginAddressGo;
-
-  /// strings_core.xml · login_action · login：网页登录教务
-  ///
-  /// In zh, this message translates to:
-  /// **'登录'**
-  String get loginAction;
 
   /// strings_core.xml · login_hint_pending · login：网页登录教务
   ///
@@ -2186,12 +2174,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'湖南应用技术学院'**
   String get timetableSchoolFallback;
-
-  /// No description provided for @timetableViewSwitch.
-  ///
-  /// In zh, this message translates to:
-  /// **'视图切换'**
-  String get timetableViewSwitch;
 
   /// No description provided for @timetableViewSwitchCurrent.
   ///
@@ -4084,12 +4066,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'数据库这会儿给不了页面，等会儿再试。'**
   String get libraryDatabaseErrorHttpFailed;
-
-  /// No description provided for @homeworkCxLogin.
-  ///
-  /// In zh, this message translates to:
-  /// **'登录超星'**
-  String get homeworkCxLogin;
 
   /// No description provided for @homeworkItyxbLogin.
   ///
@@ -6632,12 +6608,6 @@ abstract class AppLocalizations {
   /// **'AI 设置'**
   String get aiHubOpenAiSettings;
 
-  /// No description provided for @aiHubOpenSettingsShort.
-  ///
-  /// In zh, this message translates to:
-  /// **'去配置'**
-  String get aiHubOpenSettingsShort;
-
   /// No description provided for @aiHubNoModelChipLabel.
   ///
   /// In zh, this message translates to:
@@ -6740,100 +6710,17 @@ abstract class AppLocalizations {
   /// **'今日校园动态'**
   String get aiHubPulseTitle;
 
-  /// No description provided for @aiHubBriefingTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'AI 今日简报'**
-  String get aiHubBriefingTitle;
-
-  /// No description provided for @aiHubBriefingPreviewTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'今天先看这里'**
-  String get aiHubBriefingPreviewTitle;
-
-  /// No description provided for @aiHubBriefingNowLabel.
-  ///
-  /// In zh, this message translates to:
-  /// **'现在'**
-  String get aiHubBriefingNowLabel;
-
-  /// No description provided for @aiHubBriefingSuggestLabel.
-  ///
-  /// In zh, this message translates to:
-  /// **'建议'**
-  String get aiHubBriefingSuggestLabel;
-
-  /// No description provided for @aiHubBriefingNextLabel.
-  ///
-  /// In zh, this message translates to:
-  /// **'接下来'**
-  String get aiHubBriefingNextLabel;
-
   /// No description provided for @aiHubBriefingNoEvents.
   ///
   /// In zh, this message translates to:
   /// **'今天没有需要特别留意的事项，可以按自己的节奏安排。'**
   String get aiHubBriefingNoEvents;
 
-  /// No description provided for @aiHubBriefingOpenChat.
-  ///
-  /// In zh, this message translates to:
-  /// **'进入对话'**
-  String get aiHubBriefingOpenChat;
-
-  /// No description provided for @aiHubBriefingConfiguredHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'配置模型后，我可以结合你的校园数据给出更具体的安排建议。'**
-  String get aiHubBriefingConfiguredHint;
-
   /// No description provided for @aiHubBriefingPromptHint.
   ///
   /// In zh, this message translates to:
   /// **'结合课表、作业、日程和通知，帮你安排今天'**
   String get aiHubBriefingPromptHint;
-
-  /// No description provided for @aiHubBriefingSummary.
-  ///
-  /// In zh, this message translates to:
-  /// **'今天有 {courseCount} 节课、{homeworkCount} 项待交作业和 {scheduleCount} 项日程。{focus}'**
-  String aiHubBriefingSummary(
-    int courseCount,
-    int homeworkCount,
-    int scheduleCount,
-    String focus,
-  );
-
-  /// No description provided for @aiHubBriefingFocusHomework.
-  ///
-  /// In zh, this message translates to:
-  /// **'优先留意「{title}」。'**
-  String aiHubBriefingFocusHomework(String title);
-
-  /// No description provided for @aiHubBriefingFocusCourse.
-  ///
-  /// In zh, this message translates to:
-  /// **'下一节是「{title}」，{subtitle}。'**
-  String aiHubBriefingFocusCourse(String title, String subtitle);
-
-  /// No description provided for @aiHubBriefingActionNow.
-  ///
-  /// In zh, this message translates to:
-  /// **'先处理「{title}」'**
-  String aiHubBriefingActionNow(String title);
-
-  /// No description provided for @aiHubBriefingActionSuggest.
-  ///
-  /// In zh, this message translates to:
-  /// **'去看看「{title}」'**
-  String aiHubBriefingActionSuggest(String title);
-
-  /// No description provided for @aiHubBriefingActionNext.
-  ///
-  /// In zh, this message translates to:
-  /// **'准备「{title}」'**
-  String aiHubBriefingActionNext(String title);
 
   /// No description provided for @aiHubPulseZeroTokenBadge.
   ///
@@ -6865,17 +6752,23 @@ abstract class AppLocalizations {
   /// **'今日课程已结束'**
   String get aiHubPulseNoMoreCourseToday;
 
-  /// No description provided for @aiHarnessAppearanceChange.
+  /// No description provided for @aiHarnessSetPreference.
   ///
   /// In zh, this message translates to:
-  /// **'修改外观或课表显示设置'**
-  String get aiHarnessAppearanceChange;
+  /// **'将「{setting}」设为「{value}」'**
+  String aiHarnessSetPreference(String setting, String value);
 
-  /// No description provided for @aiHarnessReminderChange.
+  /// No description provided for @aiHarnessSettingOn.
   ///
   /// In zh, this message translates to:
-  /// **'修改课程提醒设置'**
-  String get aiHarnessReminderChange;
+  /// **'开启'**
+  String get aiHarnessSettingOn;
+
+  /// No description provided for @aiHarnessTimetableView.
+  ///
+  /// In zh, this message translates to:
+  /// **'课表默认视图'**
+  String get aiHarnessTimetableView;
 
   /// No description provided for @aiHarnessHistory.
   ///
@@ -7111,23 +7004,11 @@ abstract class AppLocalizations {
   /// **'{pending} 项未完成日程'**
   String aiHubPulseScheduleSummary(int pending);
 
-  /// No description provided for @aiHubPulseAllClear.
-  ///
-  /// In zh, this message translates to:
-  /// **'今天很清净'**
-  String get aiHubPulseAllClear;
-
   /// No description provided for @aiHubGenerateBriefingButton.
   ///
   /// In zh, this message translates to:
   /// **'AI 生成今日行动简报'**
   String get aiHubGenerateBriefingButton;
-
-  /// No description provided for @aiHubGenerateBriefingPrompt.
-  ///
-  /// In zh, this message translates to:
-  /// **'请结合我今天的课表、未完成作业、日程和未读通知，生成一份简洁可执行的今日行动简报。'**
-  String get aiHubGenerateBriefingPrompt;
 
   /// No description provided for @aiHubSectionCourses.
   ///
@@ -7140,66 +7021,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'作业'**
   String get aiHubSectionHomework;
-
-  /// No description provided for @aiHubSectionSchedule.
-  ///
-  /// In zh, this message translates to:
-  /// **'日程'**
-  String get aiHubSectionSchedule;
-
-  /// No description provided for @aiHubSectionNotices.
-  ///
-  /// In zh, this message translates to:
-  /// **'消息'**
-  String get aiHubSectionNotices;
-
-  /// No description provided for @aiHubPulseCourseGroupCount.
-  ///
-  /// In zh, this message translates to:
-  /// **'今天 {count} 节'**
-  String aiHubPulseCourseGroupCount(int count);
-
-  /// No description provided for @aiHubPulseCourseGroupEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'今日暂无课程'**
-  String get aiHubPulseCourseGroupEmpty;
-
-  /// No description provided for @aiHubPulseCourseEndedTag.
-  ///
-  /// In zh, this message translates to:
-  /// **'已结束'**
-  String get aiHubPulseCourseEndedTag;
-
-  /// No description provided for @aiHubPulseHomeworkGroupCount.
-  ///
-  /// In zh, this message translates to:
-  /// **'{count} 项待交'**
-  String aiHubPulseHomeworkGroupCount(int count);
-
-  /// No description provided for @aiHubPulseHomeworkGroupEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'暂无待交作业'**
-  String get aiHubPulseHomeworkGroupEmpty;
-
-  /// No description provided for @aiHubPulseHomeworkUrgentTag.
-  ///
-  /// In zh, this message translates to:
-  /// **'临期'**
-  String get aiHubPulseHomeworkUrgentTag;
-
-  /// No description provided for @aiHubPulseScheduleGroupCount.
-  ///
-  /// In zh, this message translates to:
-  /// **'今天 {count} 项'**
-  String aiHubPulseScheduleGroupCount(int count);
-
-  /// No description provided for @aiHubPulseScheduleOverdueTag.
-  ///
-  /// In zh, this message translates to:
-  /// **'逾期'**
-  String get aiHubPulseScheduleOverdueTag;
 
   /// No description provided for @aiHubPulseOverdueDaysLabel.
   ///
@@ -7224,12 +7045,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'识图导日程'**
   String get aiHubCapScheduleImportTitle;
-
-  /// No description provided for @aiHubCapScheduleImportPrompt.
-  ///
-  /// In zh, this message translates to:
-  /// **'请帮我把图片或下面这段通知整理成个人日程：'**
-  String get aiHubCapScheduleImportPrompt;
 
   /// No description provided for @aiHubCapScheduleImportDesc.
   ///
@@ -7933,12 +7748,6 @@ abstract class AppLocalizations {
   /// **'分类'**
   String get aiHubMemoryCategoryLabel;
 
-  /// No description provided for @aiHubMemoryCategoryPreference.
-  ///
-  /// In zh, this message translates to:
-  /// **'个人偏好'**
-  String get aiHubMemoryCategoryPreference;
-
   /// No description provided for @aiHubMemoryCategoryHabit.
   ///
   /// In zh, this message translates to:
@@ -7968,12 +7777,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'校园生活'**
   String get aiHubMemoryCategoryLife;
-
-  /// No description provided for @aiHubMemoryCategoryGoal.
-  ///
-  /// In zh, this message translates to:
-  /// **'近期目标'**
-  String get aiHubMemoryCategoryGoal;
 
   /// No description provided for @aiHubMemoryCategoryOther.
   ///
@@ -8640,12 +8443,6 @@ abstract class AppLocalizations {
   /// **'已保存至个人记忆库'**
   String get aiHubMemorySavedToast;
 
-  /// No description provided for @aiHubMemoryDeletedToast.
-  ///
-  /// In zh, this message translates to:
-  /// **'已删除该条记忆'**
-  String get aiHubMemoryDeletedToast;
-
   /// No description provided for @aiHubMemoryClearedToast.
   ///
   /// In zh, this message translates to:
@@ -9264,12 +9061,6 @@ abstract class AppLocalizations {
   /// **'底色 {name}'**
   String aiHubPersonaAvatarColorSwatch(String name);
 
-  /// No description provided for @aiHubPersonaAvatarGallery.
-  ///
-  /// In zh, this message translates to:
-  /// **'从相册选择'**
-  String get aiHubPersonaAvatarGallery;
-
   /// No description provided for @aiHubPersonaAvatarPhoto.
   ///
   /// In zh, this message translates to:
@@ -9323,12 +9114,6 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'未知助手'**
   String get aiHubPersonaUnknown;
-
-  /// No description provided for @aiHubMemorySharedFrom.
-  ///
-  /// In zh, this message translates to:
-  /// **'来自「{name}」'**
-  String aiHubMemorySharedFrom(String name);
 
   /// No description provided for @aiHubMemoryCore.
   ///
@@ -9915,25 +9700,25 @@ abstract class AppLocalizations {
   /// No description provided for @aiHarnessRequireApprovalHint.
   ///
   /// In zh, this message translates to:
-  /// **'每次修改设置或变更日程等受控操作前，均弹出审批卡片请你确认。'**
+  /// **'每项受控操作执行前都请你确认。'**
   String get aiHarnessRequireApprovalHint;
 
   /// No description provided for @aiHarnessAutoReviewHint.
   ///
   /// In zh, this message translates to:
-  /// **'自动审查每项操作，遇到高风险操作或无法判断时请你确认。'**
+  /// **'自动审查受控操作，遇到高风险操作或无法判断时请你确认。'**
   String get aiHarnessAutoReviewHint;
 
   /// No description provided for @aiHarnessFullAccessHint.
   ///
   /// In zh, this message translates to:
-  /// **'所有操作均免确认，包括提交作业和发出借阅申请。密码和 Cookie 始终不会交给 AI。'**
+  /// **'直接执行受控操作，包括删除日程和修改课程提醒。'**
   String get aiHarnessFullAccessHint;
 
   /// No description provided for @aiHarnessFullAccessWarning.
   ///
   /// In zh, this message translates to:
-  /// **'AI 可能误删或改错日程、误提交作业或发出申请，也可能产生其他不可撤销的结果。开启后，这些操作将直接执行。'**
+  /// **'开启后，AI 可直接创建、修改或删除日程，也可直接修改应用设置与课程提醒。请确认是否开启。'**
   String get aiHarnessFullAccessWarning;
 
   /// No description provided for @aiHarnessFullAccessConfirm.
@@ -10092,6 +9877,12 @@ abstract class AppLocalizations {
   /// **'删除供应商'**
   String get aiSettingsDeleteProvider;
 
+  /// No description provided for @aiSettingsDeleteProviderFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除 AI 供应商失败'**
+  String get aiSettingsDeleteProviderFailed;
+
   /// No description provided for @aiSettingsCancel.
   ///
   /// In zh, this message translates to:
@@ -10211,6 +10002,18 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'服务商 ID 还没填'**
   String get aiSettingsNeedProviderId;
+
+  /// No description provided for @aiSettingsDuplicateProviderId.
+  ///
+  /// In zh, this message translates to:
+  /// **'该服务商 ID 已存在，请更换 ID 或编辑现有配置'**
+  String get aiSettingsDuplicateProviderId;
+
+  /// No description provided for @aiSettingsProviderChanged.
+  ///
+  /// In zh, this message translates to:
+  /// **'该服务商配置已变更，请重新打开编辑'**
+  String get aiSettingsProviderChanged;
 
   /// No description provided for @aiSettingsNeedKey.
   ///
@@ -10415,6 +10218,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'模型 ID 不能为空'**
   String get aiSettingsMissingModelId;
+
+  /// No description provided for @aiSettingsDuplicateModelId.
+  ///
+  /// In zh, this message translates to:
+  /// **'该供应商已存在此模型 ID'**
+  String get aiSettingsDuplicateModelId;
 
   /// No description provided for @aiSettingsBadInputContext.
   ///
@@ -10674,107 +10483,11 @@ abstract class AppLocalizations {
   /// **'讨论 · {title}'**
   String homeworkDiscussion(String title);
 
-  /// No description provided for @settingsSyncIntervalOnOpen.
-  ///
-  /// In zh, this message translates to:
-  /// **'每次打开应用'**
-  String get settingsSyncIntervalOnOpen;
-
-  /// No description provided for @settingsSyncIntervalOnOpenDesc.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开应用就检查更新'**
-  String get settingsSyncIntervalOnOpenDesc;
-
-  /// No description provided for @settingsSyncIntervalHour1.
-  ///
-  /// In zh, this message translates to:
-  /// **'每 1 小时'**
-  String get settingsSyncIntervalHour1;
-
-  /// No description provided for @settingsSyncIntervalHour1Desc.
-  ///
-  /// In zh, this message translates to:
-  /// **'距离上次同步超过 1 小时就自动更新'**
-  String get settingsSyncIntervalHour1Desc;
-
-  /// No description provided for @settingsSyncIntervalHour3.
-  ///
-  /// In zh, this message translates to:
-  /// **'每 3 小时'**
-  String get settingsSyncIntervalHour3;
-
-  /// No description provided for @settingsSyncIntervalHour3Desc.
-  ///
-  /// In zh, this message translates to:
-  /// **'推荐：兼顾课表更新和电量'**
-  String get settingsSyncIntervalHour3Desc;
-
-  /// No description provided for @settingsSyncIntervalHour6.
-  ///
-  /// In zh, this message translates to:
-  /// **'每 6 小时'**
-  String get settingsSyncIntervalHour6;
-
-  /// No description provided for @settingsSyncIntervalHour6Desc.
-  ///
-  /// In zh, this message translates to:
-  /// **'一天大约检查 4 次'**
-  String get settingsSyncIntervalHour6Desc;
-
-  /// No description provided for @settingsSyncIntervalHour12.
-  ///
-  /// In zh, this message translates to:
-  /// **'每 12 小时'**
-  String get settingsSyncIntervalHour12;
-
-  /// No description provided for @settingsSyncIntervalHour12Desc.
-  ///
-  /// In zh, this message translates to:
-  /// **'每半天检查一次课表变化'**
-  String get settingsSyncIntervalHour12Desc;
-
-  /// No description provided for @settingsSyncIntervalHour24.
-  ///
-  /// In zh, this message translates to:
-  /// **'每 24 小时'**
-  String get settingsSyncIntervalHour24;
-
-  /// No description provided for @settingsSyncIntervalHour24Desc.
-  ///
-  /// In zh, this message translates to:
-  /// **'一天最多检查一次'**
-  String get settingsSyncIntervalHour24Desc;
-
   /// No description provided for @settingsSyncIntervalManual.
   ///
   /// In zh, this message translates to:
   /// **'仅手动更新'**
   String get settingsSyncIntervalManual;
-
-  /// No description provided for @settingsSyncIntervalManualDesc.
-  ///
-  /// In zh, this message translates to:
-  /// **'不自动同步，需要时自己点同步'**
-  String get settingsSyncIntervalManualDesc;
-
-  /// No description provided for @settingsSyncIntervalUpdatedTemplate.
-  ///
-  /// In zh, this message translates to:
-  /// **'课表自动更新改成：{label}'**
-  String settingsSyncIntervalUpdatedTemplate(String label);
-
-  /// No description provided for @settingsSyncIntervalSaveFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'更新频率没保存上，再试一次。'**
-  String get settingsSyncIntervalSaveFailed;
-
-  /// No description provided for @settingsSyncIntervalTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'自动更新课表'**
-  String get settingsSyncIntervalTitle;
 
   /// No description provided for @profileNicknameUpdated.
   ///
@@ -11766,6 +11479,12 @@ abstract class AppLocalizations {
   /// **'接口地址必须是能打开的 HTTP 或 HTTPS 链接'**
   String get aiErrorInvalidEndpoint;
 
+  /// No description provided for @aiErrorEndpointOriginMismatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型端点必须与供应商地址使用相同的协议、主机和端口'**
+  String get aiErrorEndpointOriginMismatch;
+
   /// No description provided for @aiErrorEmptyModelId.
   ///
   /// In zh, this message translates to:
@@ -11891,6 +11610,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'模型没有返回响应流'**
   String get aiErrorMissingResponseStream;
+
+  /// No description provided for @aiErrorIncompleteResponse.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型响应未完整结束，请重试'**
+  String get aiErrorIncompleteResponse;
 
   /// No description provided for @aiErrorInvalidJsonObject.
   ///
