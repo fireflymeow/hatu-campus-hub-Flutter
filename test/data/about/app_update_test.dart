@@ -21,12 +21,16 @@ Map<String, Object?> _release({
   };
 }
 
-Map<String, Object?> _asset(String name, [String? downloadUrl]) {
+Map<String, Object?> _asset(
+  String name, [
+  String? downloadUrl,
+  String tag = 'v0.1.0',
+]) {
   return {
     'name': name,
     'browser_download_url':
         downloadUrl ??
-        'https://github.com/fireflymeow/hatu-campus-hub-Flutter/releases/download/v0.1.0/$name',
+        'https://github.com/fireflymeow/hatu-campus-hub-Flutter/releases/download/$tag/$name',
   };
 }
 
@@ -34,23 +38,33 @@ void main() {
   setUp(resetGithubEndpointPreferencesForTest);
   tearDown(resetGithubEndpointPreferencesForTest);
 
-  test('信任域名仅覆盖 GitHub 发布与资产域名', () {
+  test('信任链接严格锁定本仓库 GitHub Releases 路径', () {
     for (final url in [
-      'https://github.com/fireflymeow/hatu-campus-hub-Flutter/releases',
-      'https://api.github.com/repos/fireflymeow/hatu-campus-hub-Flutter',
-      'https://objects.githubusercontent.com/release-asset',
-      'https://release-assets.githubusercontent.com/release-asset',
+      'https://github.com/fireflymeow/hatu-campus-hub-Flutter/releases/tag/v0.1.0',
+      'https://github.com/fireflymeow/hatu-campus-hub-Flutter/releases/download/v0.1.0/app-arm64-v8a-release.apk',
     ]) {
-      expect(isTrustedGithubUrl(url), isTrue, reason: url);
+      expect(
+        isTrustedRepoReleaseUrl(url, tagName: 'v0.1.0'),
+        isTrue,
+        reason: url,
+      );
     }
     for (final url in [
-      'http://github.com/fireflymeow/hatu-campus-hub-Flutter',
+      'http://github.com/fireflymeow/hatu-campus-hub-Flutter/releases/tag/v0.1.0',
+      'https://github.com/attacker/fake-repo/releases/download/v0.1.0/app-arm64-v8a-release.apk',
+      'https://github.com/fireflymeow/hatu-campus-hub-Flutter/releases/download/v0.9.9/app-arm64-v8a-release.apk',
+      'https://objects.githubusercontent.com/release-asset',
+      'https://release-assets.githubusercontent.com/release-asset',
       'https://evilgithub.com/fireflymeow/hatu-campus-hub-Flutter',
       'https://github.com.evil.example/release.apk',
       'https://example.com/release.apk',
       'not-a-url',
     ]) {
-      expect(isTrustedGithubUrl(url), isFalse, reason: url);
+      expect(
+        isTrustedRepoReleaseUrl(url, tagName: 'v0.1.0'),
+        isFalse,
+        reason: url,
+      );
     }
   });
 
@@ -59,15 +73,15 @@ void main() {
       _release(
         tag: 'v0.2.0',
         draft: true,
-        assets: [_asset('app-arm64-v8a-release.apk')],
+        assets: [_asset('app-arm64-v8a-release.apk', null, 'v0.2.0')],
       ),
       _release(tag: 'v0.1.0-preview'),
       _release(
         tag: 'v0.1.1-preview.2',
         assets: [
-          _asset('app-x86_64-release.apk'),
-          _asset('app-arm64-v8a-release.apk'),
-          _asset('app-armeabi-v7a-release.apk'),
+          _asset('app-x86_64-release.apk', null, 'v0.1.1-preview.2'),
+          _asset('app-arm64-v8a-release.apk', null, 'v0.1.1-preview.2'),
+          _asset('app-armeabi-v7a-release.apk', null, 'v0.1.1-preview.2'),
         ],
       ),
       _release(tag: 'not-a-version'),

@@ -11,15 +11,28 @@ val isNightly = flutter.versionName.startsWith("0.0.0-dev.")
 
 val keystorePropertiesFile = rootProject.file("key.properties")
 val keystoreProperties = Properties()
-if (keystorePropertiesFile.exists()) {
+val hasReleaseSigning = if (keystorePropertiesFile.exists()) {
     FileInputStream(keystorePropertiesFile).use { input ->
         keystoreProperties.load(input)
     }
-}
-val hasReleaseSigning = keystorePropertiesFile.exists() &&
-    listOf("storeFile", "storePassword", "keyAlias", "keyPassword").all { key ->
-        !keystoreProperties.getProperty(key).isNullOrBlank()
+    val missingKeys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword").filter { key ->
+        keystoreProperties.getProperty(key).isNullOrBlank()
     }
+    if (missingKeys.isNotEmpty()) {
+        throw org.gradle.api.GradleException(
+            "android/key.properties 存在但缺少必填字段: ${missingKeys.joinToString(", ")}",
+        )
+    }
+    val resolvedStoreFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+    if (!resolvedStoreFile.exists()) {
+        throw org.gradle.api.GradleException(
+            "android/key.properties 指定的密钥库文件不存在: ${keystoreProperties.getProperty("storeFile")}",
+        )
+    }
+    true
+} else {
+    false
+}
 
 android {
     namespace = "com.fireflyneko.hatucampushub"

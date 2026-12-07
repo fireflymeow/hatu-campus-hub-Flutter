@@ -18,7 +18,7 @@ const appUpdateAcceleratedMirrors = <String>[
 ];
 
 List<String> appUpdateAcceleratedUrlsFor(String officialUrl) {
-  if (!isTrustedGithubUrl(officialUrl)) return const <String>[];
+  if (!isTrustedRepoReleaseUrl(officialUrl)) return const <String>[];
   return List<String>.unmodifiable([
     for (final mirror in appUpdateAcceleratedMirrors) '$mirror$officialUrl',
   ]);
@@ -26,14 +26,47 @@ List<String> appUpdateAcceleratedUrlsFor(String officialUrl) {
 
 bool isTrustedGithubUrl(String raw) {
   final uri = Uri.tryParse(raw.trim());
-  if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
+  if (uri == null ||
+      uri.scheme != 'https' ||
+      uri.host.isEmpty ||
+      uri.userInfo.isNotEmpty) {
     return false;
   }
-  final host = uri.host.toLowerCase();
-  bool matches(String domain) => host == domain || host.endsWith('.$domain');
-  return matches('github.com') ||
-      matches('objects.githubusercontent.com') ||
-      matches('release-assets.githubusercontent.com');
+  return uri.host.toLowerCase() == 'github.com';
+}
+
+bool isTrustedRepoReleaseUrl(String raw, {String? tagName}) {
+  if (!isTrustedGithubUrl(raw)) return false;
+  final uri = Uri.parse(raw.trim());
+  final segments = uri.pathSegments;
+  if (segments.length < 5) return false;
+  if (segments[0].toLowerCase() != githubRepoOwner.toLowerCase() ||
+      segments[1].toLowerCase() != githubRepoName.toLowerCase() ||
+      segments[2] != 'releases') {
+    return false;
+  }
+  final kind = segments[3];
+  if (kind == 'tag') {
+    if (segments.length != 5) return false;
+    final tag = segments[4];
+    if (tag.isEmpty || tag == '.' || tag == '..') return false;
+    return tagName == null || tag == tagName;
+  }
+  if (kind == 'download') {
+    if (segments.length != 6) return false;
+    final tag = segments[4];
+    final fileName = segments[5];
+    if (tag.isEmpty ||
+        fileName.isEmpty ||
+        tag == '.' ||
+        tag == '..' ||
+        fileName == '.' ||
+        fileName == '..') {
+      return false;
+    }
+    return tagName == null || tag == tagName;
+  }
+  return false;
 }
 
 @immutable
@@ -43,11 +76,16 @@ class GithubReleaseAsset {
   final String name;
   final String downloadUrl;
 
-  static GithubReleaseAsset? tryParse(Object? raw) {
+  static GithubReleaseAsset? tryParse(Object? raw, {String? tagName}) {
     if (raw is! Map) return null;
     final name = raw['name']?.toString().trim() ?? '';
     final downloadUrl = raw['browser_download_url']?.toString().trim() ?? '';
-    if (name.isEmpty || !isTrustedGithubUrl(downloadUrl)) return null;
+    if (name.isEmpty ||
+        !isTrustedRepoReleaseUrl(downloadUrl, tagName: tagName)) {
+      return null;
+    }
+    final segments = Uri.parse(downloadUrl).pathSegments;
+    if (segments.length != 6 || segments[3] != 'download') return null;
     return GithubReleaseAsset(name: name, downloadUrl: downloadUrl);
   }
 
@@ -87,11 +125,13 @@ class GithubRelease {
     return GithubRelease(
       tagName: tagName,
       version: version,
-      htmlUrl: isTrustedGithubUrl(htmlUrl) ? htmlUrl : '',
+      htmlUrl: isTrustedRepoReleaseUrl(htmlUrl, tagName: tagName)
+          ? htmlUrl
+          : '',
       isDraft: raw['draft'] == true,
       assets: List<GithubReleaseAsset>.unmodifiable([
         for (final item in raw['assets'] as List? ?? const <Object?>[])
-          ?GithubReleaseAsset.tryParse(item),
+          ?GithubReleaseAsset.tryParse(item, tagName: tagName),
       ]),
     );
   }

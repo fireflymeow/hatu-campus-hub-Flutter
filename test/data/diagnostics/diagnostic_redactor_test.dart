@@ -31,6 +31,30 @@ void main() {
       }
     });
 
+    test('遮蔽带下划线前缀的环境变量、无前缀认证头及更多 Android 路径', () {
+      final redacted = redactText(
+        'OPENAI_API_KEY=sk_env_123 GITHUB_TOKEN=gh_env_456 MYSECRET=sec_789\n'
+        'Authorization: raw-auth-val\n'
+        'Proxy-Authorization: proxy-auth-val\n'
+        '/data/data/com.fireflyneko.hatucampushub/files/db.sqlite /sdcard/Download/a.txt',
+      );
+
+      for (final leaked in [
+        'sk_env_123',
+        'gh_env_456',
+        'sec_789',
+        'raw-auth-val',
+        'proxy-auth-val',
+        'com.fireflyneko.hatucampushub',
+        '/sdcard/Download/a.txt',
+      ]) {
+        expect(redacted, isNot(contains(leaked)));
+      }
+      expect(redacted, contains('Authorization: <redacted>'));
+      expect(redacted, contains('Proxy-Authorization: <redacted>'));
+      expect(redacted, contains('<redacted-path>'));
+    });
+
     test('遮蔽常见供应商 token 与 JWT', () {
       const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signature';
       final redacted = redactText(

@@ -30,7 +30,12 @@ final _userInfoUrlPattern = RegExp(
 );
 
 final _authorizationHeaderPattern = RegExp(
-  r'\b(authorization)(\s*:\s*)(bearer|basic)\s+([^\s,;\r\n]+)',
+  r'\b(proxy-authorization|authorization)(\s*:\s*)(bearer|basic)\s+([^\s,;\r\n]+)',
+  caseSensitive: false,
+);
+
+final _rawAuthorizationHeaderPattern = RegExp(
+  r'\b(proxy-authorization|authorization)([ \t]*:[ \t]*)(?![ \t]*(?:bearer|basic)\s+)([^\r\n]+)',
   caseSensitive: false,
 );
 
@@ -52,7 +57,7 @@ final _sensitiveJsonValuePattern = RegExp(
 );
 
 final _sensitiveKeyValuePattern = RegExp(
-  "\\b($_sensitiveKeyAlternation)(\\s*[:=]\\s*)([\"']?)([^\\s&;,\"'\\r\\n]+)",
+  "(?<![A-Za-z0-9])([A-Za-z0-9_-]*(?:$_sensitiveKeyAlternation))(\\s*[:=]\\s*)([\"']?)([^\\s&;,\"'\\r\\n]+)",
   caseSensitive: false,
 );
 
@@ -82,7 +87,7 @@ final _unixUserPathPattern = RegExp(
   r'/(?:Users|home)/[^/\s"<>|]+(?:/[^\s"<>|]+)?',
 );
 final _androidUserPathPattern = RegExp(
-  r'/(?:data/user|storage/emulated)/\d+(?:/[^\s"<>|]+)?',
+  r'(?:/(?:data/user|storage/emulated)/\d+|/data/data/[^/\s"<>|]+|/sdcard)(?:/[^\s"<>|]+)?',
 );
 
 /// 诊断报告中检测到残留敏感模式时抛出的 fail-closed 异常。
@@ -107,6 +112,10 @@ String redactText(String text) {
   redacted = redacted.replaceAllMapped(
     _authorizationHeaderPattern,
     (match) => '${match.group(1)}${match.group(2)}${match.group(3)} $_redacted',
+  );
+  redacted = redacted.replaceAllMapped(
+    _rawAuthorizationHeaderPattern,
+    (match) => '${match.group(1)}${match.group(2)}$_redacted',
   );
   redacted = redacted.replaceAllMapped(
     _bearerTokenPattern,
