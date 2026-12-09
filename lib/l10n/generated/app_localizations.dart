@@ -12781,6 +12781,12 @@ abstract class AppLocalizations {
   /// **'扩展动作类型 extension.action 不对'**
   String get pluginPackageExtensionActionInvalid;
 
+  /// No description provided for @pluginPackageExtensionIdMissing.
+  ///
+  /// In zh, this message translates to:
+  /// **'扩展项缺少 id'**
+  String get pluginPackageExtensionIdMissing;
+
   /// No description provided for @pluginPackageExtensionIdInvalidFormat.
   ///
   /// In zh, this message translates to:
@@ -13105,7 +13111,7 @@ abstract class AppLocalizations {
   /// No description provided for @pluginRepoEntrySha256Invalid.
   ///
   /// In zh, this message translates to:
-  /// **'插件 {id} 的 sha256 格式不对'**
+  /// **'插件 {id} 缺少 sha256 或 sha256 格式不对（须为 64 位十六进制）'**
   String pluginRepoEntrySha256Invalid(String id);
 
   /// No description provided for @pluginRepoIndexMustBeObject.
@@ -13113,6 +13119,15 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'仓库索引根节点必须是 JSON 对象'**
   String get pluginRepoIndexMustBeObject;
+
+  /// No description provided for @pluginRepoIndexSchemaVersionUnsupported.
+  ///
+  /// In zh, this message translates to:
+  /// **'不支持的仓库索引 schemaVersion：{schemaVersion}（仅支持 schemaVersion: {supportedSchemaVersion}）'**
+  String pluginRepoIndexSchemaVersionUnsupported(
+    String schemaVersion,
+    String supportedSchemaVersion,
+  );
 
   /// No description provided for @pluginRepoIndexMissingPlugins.
   ///
@@ -14234,6 +14249,1104 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'以下为本应用使用的主要第三方组件与许可范围；完整清单随安装包由系统许可登记表提供。'**
   String get settingsAboutThirdPartyNote;
+
+  /// No description provided for @featureEntryExam.
+  ///
+  /// In zh, this message translates to:
+  /// **'考试安排'**
+  String get featureEntryExam;
+
+  /// No description provided for @featureEntryLevelExam.
+  ///
+  /// In zh, this message translates to:
+  /// **'等级考试'**
+  String get featureEntryLevelExam;
+
+  /// No description provided for @featureEntryResitRelearn.
+  ///
+  /// In zh, this message translates to:
+  /// **'重修查询'**
+  String get featureEntryResitRelearn;
+
+  /// No description provided for @featureEntryGradeRanking.
+  ///
+  /// In zh, this message translates to:
+  /// **'成绩排名与加分'**
+  String get featureEntryGradeRanking;
+
+  /// No description provided for @featureRestoreFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'数据恢复失败，请重试'**
+  String get featureRestoreFailed;
+
+  /// No description provided for @featureRefreshAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'同步数据'**
+  String get featureRefreshAction;
+
+  /// No description provided for @featureSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索关键词'**
+  String get featureSearchHint;
+
+  /// No description provided for @featureSearchEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的结果'**
+  String get featureSearchEmpty;
+
+  /// No description provided for @featureCountTemplate.
+  ///
+  /// In zh, this message translates to:
+  /// **'共 {count} 条'**
+  String featureCountTemplate(int count);
+
+  /// No description provided for @featureDetailLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'详情加载失败，请重试'**
+  String get featureDetailLoadFailed;
+
+  /// No description provided for @featureDetailEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无明细数据'**
+  String get featureDetailEmpty;
+
+  /// No description provided for @examScheduleReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'考试安排读取失败，请重试'**
+  String get examScheduleReadFailed;
+
+  /// No description provided for @examScheduleEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无考试安排'**
+  String get examScheduleEmpty;
+
+  /// No description provided for @examScheduleSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索课程名、考场或时间'**
+  String get examScheduleSearchHint;
+
+  /// No description provided for @examFieldPlace.
+  ///
+  /// In zh, this message translates to:
+  /// **'考试地点'**
+  String get examFieldPlace;
+
+  /// No description provided for @examFieldTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'考试时间'**
+  String get examFieldTime;
+
+  /// No description provided for @examFieldTeacher.
+  ///
+  /// In zh, this message translates to:
+  /// **'任课教师'**
+  String get examFieldTeacher;
+
+  /// No description provided for @levelExamScoresTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'考试成绩'**
+  String get levelExamScoresTab;
+
+  /// No description provided for @levelExamAppsTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的报名'**
+  String get levelExamAppsTab;
+
+  /// No description provided for @levelExamScoresReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'等级考试成绩读取失败，请重试'**
+  String get levelExamScoresReadFailed;
+
+  /// No description provided for @levelExamAppsReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'等级考试报名记录读取失败，请重试'**
+  String get levelExamAppsReadFailed;
+
+  /// No description provided for @levelExamScoresEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无等级考试成绩'**
+  String get levelExamScoresEmpty;
+
+  /// No description provided for @levelExamAppsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无等级考试报名记录'**
+  String get levelExamAppsEmpty;
+
+  /// No description provided for @levelExamSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索考试名称、等级或准考证号'**
+  String get levelExamSearchHint;
+
+  /// No description provided for @levelExamFieldOverall.
+  ///
+  /// In zh, this message translates to:
+  /// **'总成绩'**
+  String get levelExamFieldOverall;
+
+  /// No description provided for @levelExamFieldWritten.
+  ///
+  /// In zh, this message translates to:
+  /// **'笔试成绩'**
+  String get levelExamFieldWritten;
+
+  /// No description provided for @levelExamFieldPractice.
+  ///
+  /// In zh, this message translates to:
+  /// **'机试成绩'**
+  String get levelExamFieldPractice;
+
+  /// No description provided for @levelExamFieldDate.
+  ///
+  /// In zh, this message translates to:
+  /// **'考试时间'**
+  String get levelExamFieldDate;
+
+  /// No description provided for @levelExamFieldTicket.
+  ///
+  /// In zh, this message translates to:
+  /// **'准考证号'**
+  String get levelExamFieldTicket;
+
+  /// No description provided for @levelExamFieldDeadline.
+  ///
+  /// In zh, this message translates to:
+  /// **'截止时间'**
+  String get levelExamFieldDeadline;
+
+  /// No description provided for @levelExamFieldStatus.
+  ///
+  /// In zh, this message translates to:
+  /// **'审核状态'**
+  String get levelExamFieldStatus;
+
+  /// No description provided for @levelExamDetailTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'等级考试成绩详情'**
+  String get levelExamDetailTitle;
+
+  /// No description provided for @relearnReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'重修信息读取失败，请重试'**
+  String get relearnReadFailed;
+
+  /// No description provided for @relearnEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无重修记录'**
+  String get relearnEmpty;
+
+  /// No description provided for @relearnFieldSemester.
+  ///
+  /// In zh, this message translates to:
+  /// **'学年学期'**
+  String get relearnFieldSemester;
+
+  /// No description provided for @relearnFieldOpenSemester.
+  ///
+  /// In zh, this message translates to:
+  /// **'开课学期'**
+  String get relearnFieldOpenSemester;
+
+  /// No description provided for @relearnFieldHours.
+  ///
+  /// In zh, this message translates to:
+  /// **'学时'**
+  String get relearnFieldHours;
+
+  /// No description provided for @relearnFieldBestScore.
+  ///
+  /// In zh, this message translates to:
+  /// **'最好成绩'**
+  String get relearnFieldBestScore;
+
+  /// No description provided for @relearnFieldEnrolled.
+  ///
+  /// In zh, this message translates to:
+  /// **'是否报名'**
+  String get relearnFieldEnrolled;
+
+  /// No description provided for @relearnFieldPaid.
+  ///
+  /// In zh, this message translates to:
+  /// **'是否缴费'**
+  String get relearnFieldPaid;
+
+  /// No description provided for @relearnFieldSelected.
+  ///
+  /// In zh, this message translates to:
+  /// **'是否选课'**
+  String get relearnFieldSelected;
+
+  /// No description provided for @gradeRankingDetailTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'成绩明细'**
+  String get gradeRankingDetailTab;
+
+  /// No description provided for @gradeRankingPointsTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'附加分'**
+  String get gradeRankingPointsTab;
+
+  /// No description provided for @gradeRankingReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'成绩排名明细读取失败，请重试'**
+  String get gradeRankingReadFailed;
+
+  /// No description provided for @gradeRankingPointsReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'附加分读取失败，请重试'**
+  String get gradeRankingPointsReadFailed;
+
+  /// No description provided for @gradeRankingEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无排名明细'**
+  String get gradeRankingEmpty;
+
+  /// No description provided for @gradeRankingPointsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无附加分记录'**
+  String get gradeRankingPointsEmpty;
+
+  /// No description provided for @gradeRankingSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索课程名称或编号'**
+  String get gradeRankingSearchHint;
+
+  /// No description provided for @gradeRankingFieldFirstScore.
+  ///
+  /// In zh, this message translates to:
+  /// **'首次成绩'**
+  String get gradeRankingFieldFirstScore;
+
+  /// No description provided for @gradeRankingFieldParticipates.
+  ///
+  /// In zh, this message translates to:
+  /// **'是否参与'**
+  String get gradeRankingFieldParticipates;
+
+  /// No description provided for @gradeRankingFieldExempt.
+  ///
+  /// In zh, this message translates to:
+  /// **'免修'**
+  String get gradeRankingFieldExempt;
+
+  /// No description provided for @gradeRankingFieldGroup.
+  ///
+  /// In zh, this message translates to:
+  /// **'选课组'**
+  String get gradeRankingFieldGroup;
+
+  /// No description provided for @gradeRankingFieldEffectiveScore.
+  ///
+  /// In zh, this message translates to:
+  /// **'参与计算分值'**
+  String get gradeRankingFieldEffectiveScore;
+
+  /// No description provided for @gradeRankingFieldRemark.
+  ///
+  /// In zh, this message translates to:
+  /// **'备注'**
+  String get gradeRankingFieldRemark;
+
+  /// No description provided for @gradeRankingFieldPoints.
+  ///
+  /// In zh, this message translates to:
+  /// **'附加分'**
+  String get gradeRankingFieldPoints;
+
+  /// No description provided for @gradeRankingDetailTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'排名课程详情'**
+  String get gradeRankingDetailTitle;
+
+  /// No description provided for @featureEntryStudentStatus.
+  ///
+  /// In zh, this message translates to:
+  /// **'学籍信息'**
+  String get featureEntryStudentStatus;
+
+  /// No description provided for @featureEntryStatusAlerts.
+  ///
+  /// In zh, this message translates to:
+  /// **'预警与异动'**
+  String get featureEntryStatusAlerts;
+
+  /// No description provided for @studentRollReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'学籍信息读取失败，请重试'**
+  String get studentRollReadFailed;
+
+  /// No description provided for @studentRollEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无学籍信息'**
+  String get studentRollEmpty;
+
+  /// No description provided for @studentRollFieldId.
+  ///
+  /// In zh, this message translates to:
+  /// **'学号'**
+  String get studentRollFieldId;
+
+  /// No description provided for @studentRollFieldName.
+  ///
+  /// In zh, this message translates to:
+  /// **'姓名'**
+  String get studentRollFieldName;
+
+  /// No description provided for @studentRollFieldGender.
+  ///
+  /// In zh, this message translates to:
+  /// **'性别'**
+  String get studentRollFieldGender;
+
+  /// No description provided for @studentRollFieldDepartment.
+  ///
+  /// In zh, this message translates to:
+  /// **'院系'**
+  String get studentRollFieldDepartment;
+
+  /// No description provided for @studentRollFieldMajor.
+  ///
+  /// In zh, this message translates to:
+  /// **'专业'**
+  String get studentRollFieldMajor;
+
+  /// No description provided for @studentRollFieldClass.
+  ///
+  /// In zh, this message translates to:
+  /// **'班级'**
+  String get studentRollFieldClass;
+
+  /// No description provided for @studentRollFieldEthnicity.
+  ///
+  /// In zh, this message translates to:
+  /// **'民族'**
+  String get studentRollFieldEthnicity;
+
+  /// No description provided for @studentRollFieldBirthday.
+  ///
+  /// In zh, this message translates to:
+  /// **'出生日期'**
+  String get studentRollFieldBirthday;
+
+  /// No description provided for @studentRollFieldIdNumber.
+  ///
+  /// In zh, this message translates to:
+  /// **'身份证件号'**
+  String get studentRollFieldIdNumber;
+
+  /// No description provided for @studentRollRevealSensitiveHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击显示完整证件号'**
+  String get studentRollRevealSensitiveHint;
+
+  /// No description provided for @studentRollHideSensitiveHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击隐藏证件号'**
+  String get studentRollHideSensitiveHint;
+
+  /// No description provided for @statusAlertsWarningsTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'学籍预警'**
+  String get statusAlertsWarningsTab;
+
+  /// No description provided for @statusAlertsAlienationsTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'学籍异动'**
+  String get statusAlertsAlienationsTab;
+
+  /// No description provided for @statusWarningsScopeCurrent.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前预警'**
+  String get statusWarningsScopeCurrent;
+
+  /// No description provided for @statusWarningsScopeAll.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部预警'**
+  String get statusWarningsScopeAll;
+
+  /// No description provided for @statusWarningsReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'学籍预警读取失败，请重试'**
+  String get statusWarningsReadFailed;
+
+  /// No description provided for @statusWarningsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无学籍预警'**
+  String get statusWarningsEmpty;
+
+  /// No description provided for @statusWarningFieldMajor.
+  ///
+  /// In zh, this message translates to:
+  /// **'上课专业'**
+  String get statusWarningFieldMajor;
+
+  /// No description provided for @statusWarningFieldResult.
+  ///
+  /// In zh, this message translates to:
+  /// **'处理结果'**
+  String get statusWarningFieldResult;
+
+  /// No description provided for @statusWarningFieldTime.
+  ///
+  /// In zh, this message translates to:
+  /// **'预警时间'**
+  String get statusWarningFieldTime;
+
+  /// No description provided for @statusWarningFieldName.
+  ///
+  /// In zh, this message translates to:
+  /// **'预警名称'**
+  String get statusWarningFieldName;
+
+  /// No description provided for @statusWarningDetailTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'学籍预警详情'**
+  String get statusWarningDetailTitle;
+
+  /// No description provided for @statusAlienationsReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'学籍异动读取失败，请重试'**
+  String get statusAlienationsReadFailed;
+
+  /// No description provided for @statusAlienationsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无学籍异动记录'**
+  String get statusAlienationsEmpty;
+
+  /// No description provided for @statusAlienationFieldType.
+  ///
+  /// In zh, this message translates to:
+  /// **'异动类别'**
+  String get statusAlienationFieldType;
+
+  /// No description provided for @statusAlienationFieldState.
+  ///
+  /// In zh, this message translates to:
+  /// **'审核状态'**
+  String get statusAlienationFieldState;
+
+  /// No description provided for @statusAlienationFieldReason.
+  ///
+  /// In zh, this message translates to:
+  /// **'异动原因'**
+  String get statusAlienationFieldReason;
+
+  /// No description provided for @statusAlienationFieldNewAcademy.
+  ///
+  /// In zh, this message translates to:
+  /// **'新学院'**
+  String get statusAlienationFieldNewAcademy;
+
+  /// No description provided for @statusAlienationFieldNewMajor.
+  ///
+  /// In zh, this message translates to:
+  /// **'新专业'**
+  String get statusAlienationFieldNewMajor;
+
+  /// No description provided for @statusAlienationFieldNewClass.
+  ///
+  /// In zh, this message translates to:
+  /// **'新班级'**
+  String get statusAlienationFieldNewClass;
+
+  /// No description provided for @statusAlienationFieldNewStatus.
+  ///
+  /// In zh, this message translates to:
+  /// **'新学籍'**
+  String get statusAlienationFieldNewStatus;
+
+  /// No description provided for @statusAlienationFieldNewInSchool.
+  ///
+  /// In zh, this message translates to:
+  /// **'新在校状态'**
+  String get statusAlienationFieldNewInSchool;
+
+  /// No description provided for @statusAlienationFieldOldAcademy.
+  ///
+  /// In zh, this message translates to:
+  /// **'原学院'**
+  String get statusAlienationFieldOldAcademy;
+
+  /// No description provided for @statusAlienationFieldOldMajor.
+  ///
+  /// In zh, this message translates to:
+  /// **'原专业'**
+  String get statusAlienationFieldOldMajor;
+
+  /// No description provided for @statusAlienationFieldOldClass.
+  ///
+  /// In zh, this message translates to:
+  /// **'原班级'**
+  String get statusAlienationFieldOldClass;
+
+  /// No description provided for @statusAlienationFieldOldStatus.
+  ///
+  /// In zh, this message translates to:
+  /// **'原学籍'**
+  String get statusAlienationFieldOldStatus;
+
+  /// No description provided for @statusAlienationFieldOldInSchool.
+  ///
+  /// In zh, this message translates to:
+  /// **'原在校状态'**
+  String get statusAlienationFieldOldInSchool;
+
+  /// No description provided for @statusAlienationDetailTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'学籍异动详情'**
+  String get statusAlienationDetailTitle;
+
+  /// No description provided for @featureEntryCultivatePlan.
+  ///
+  /// In zh, this message translates to:
+  /// **'培养方案'**
+  String get featureEntryCultivatePlan;
+
+  /// No description provided for @featureEntryAcademicProgress.
+  ///
+  /// In zh, this message translates to:
+  /// **'学业进度'**
+  String get featureEntryAcademicProgress;
+
+  /// No description provided for @featureEntrySyllabus.
+  ///
+  /// In zh, this message translates to:
+  /// **'教学进度'**
+  String get featureEntrySyllabus;
+
+  /// No description provided for @featureEntryTextbook.
+  ///
+  /// In zh, this message translates to:
+  /// **'教材查询'**
+  String get featureEntryTextbook;
+
+  /// No description provided for @cultivateCoursesTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'课程设置总表'**
+  String get cultivateCoursesTab;
+
+  /// No description provided for @cultivateOverviewTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'培养目标与说明'**
+  String get cultivateOverviewTab;
+
+  /// No description provided for @cultivateCoursesReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'培养方案课程读取失败，请重试'**
+  String get cultivateCoursesReadFailed;
+
+  /// No description provided for @cultivateOverviewReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'培养目标与说明读取失败，请重试'**
+  String get cultivateOverviewReadFailed;
+
+  /// No description provided for @cultivateCoursesEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无培养方案课程'**
+  String get cultivateCoursesEmpty;
+
+  /// No description provided for @cultivateOverviewEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无培养目标与说明'**
+  String get cultivateOverviewEmpty;
+
+  /// No description provided for @cultivateTargetTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'培养目标'**
+  String get cultivateTargetTitle;
+
+  /// No description provided for @cultivateExplainTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'详细说明'**
+  String get cultivateExplainTitle;
+
+  /// No description provided for @cultivateCourseDetailTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'培养方案课程详情'**
+  String get cultivateCourseDetailTitle;
+
+  /// No description provided for @cultivateFieldTotalHours.
+  ///
+  /// In zh, this message translates to:
+  /// **'总学时'**
+  String get cultivateFieldTotalHours;
+
+  /// No description provided for @cultivateFieldOpenSemester.
+  ///
+  /// In zh, this message translates to:
+  /// **'开设学期'**
+  String get cultivateFieldOpenSemester;
+
+  /// No description provided for @cultivateHoursBreakdownTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'学时分类'**
+  String get cultivateHoursBreakdownTitle;
+
+  /// No description provided for @academicProgressOverviewTab.
+  ///
+  /// In zh, this message translates to:
+  /// **'学习完成情况'**
+  String get academicProgressOverviewTab;
+
+  /// No description provided for @academicProgressReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'学习完成情况读取失败，请重试'**
+  String get academicProgressReadFailed;
+
+  /// No description provided for @academicProgressEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无学习完成情况'**
+  String get academicProgressEmpty;
+
+  /// No description provided for @academicProgressAllCategories.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部'**
+  String get academicProgressAllCategories;
+
+  /// No description provided for @academicProgressEarnedCredits.
+  ///
+  /// In zh, this message translates to:
+  /// **'已修学分'**
+  String get academicProgressEarnedCredits;
+
+  /// No description provided for @academicProgressInProgressCredits.
+  ///
+  /// In zh, this message translates to:
+  /// **'正修读学分'**
+  String get academicProgressInProgressCredits;
+
+  /// No description provided for @syllabusReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'教学进度读取失败，请重试'**
+  String get syllabusReadFailed;
+
+  /// No description provided for @syllabusEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无教学进度'**
+  String get syllabusEmpty;
+
+  /// No description provided for @syllabusWeekTitleTemplate.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {week} 周'**
+  String syllabusWeekTitleTemplate(int week);
+
+  /// No description provided for @textbookReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'教材信息读取失败，请重试'**
+  String get textbookReadFailed;
+
+  /// No description provided for @textbookEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无教材信息'**
+  String get textbookEmpty;
+
+  /// No description provided for @textbookSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索教材名、作者、出版社或 ISBN'**
+  String get textbookSearchHint;
+
+  /// No description provided for @textbookFilterCourse.
+  ///
+  /// In zh, this message translates to:
+  /// **'课程'**
+  String get textbookFilterCourse;
+
+  /// No description provided for @textbookAllCourses.
+  ///
+  /// In zh, this message translates to:
+  /// **'全部课程'**
+  String get textbookAllCourses;
+
+  /// No description provided for @textbookFieldAuthor.
+  ///
+  /// In zh, this message translates to:
+  /// **'作者'**
+  String get textbookFieldAuthor;
+
+  /// No description provided for @textbookFieldPublisher.
+  ///
+  /// In zh, this message translates to:
+  /// **'出版社'**
+  String get textbookFieldPublisher;
+
+  /// No description provided for @textbookFieldIsbn.
+  ///
+  /// In zh, this message translates to:
+  /// **'ISBN 书号'**
+  String get textbookFieldIsbn;
+
+  /// No description provided for @textbookFieldEdition.
+  ///
+  /// In zh, this message translates to:
+  /// **'版次'**
+  String get textbookFieldEdition;
+
+  /// No description provided for @textbookFieldUnitPrice.
+  ///
+  /// In zh, this message translates to:
+  /// **'单价'**
+  String get textbookFieldUnitPrice;
+
+  /// No description provided for @textbookDetailTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'教材详情'**
+  String get textbookDetailTitle;
+
+  /// No description provided for @featureEntryLabTimetable.
+  ///
+  /// In zh, this message translates to:
+  /// **'实验课表'**
+  String get featureEntryLabTimetable;
+
+  /// No description provided for @featureEntryClassTimetable.
+  ///
+  /// In zh, this message translates to:
+  /// **'班级课表'**
+  String get featureEntryClassTimetable;
+
+  /// No description provided for @featureEntryAnnouncement.
+  ///
+  /// In zh, this message translates to:
+  /// **'教务公告'**
+  String get featureEntryAnnouncement;
+
+  /// No description provided for @featureWeekdayMon.
+  ///
+  /// In zh, this message translates to:
+  /// **'周一'**
+  String get featureWeekdayMon;
+
+  /// No description provided for @featureWeekdayTue.
+  ///
+  /// In zh, this message translates to:
+  /// **'周二'**
+  String get featureWeekdayTue;
+
+  /// No description provided for @featureWeekdayWed.
+  ///
+  /// In zh, this message translates to:
+  /// **'周三'**
+  String get featureWeekdayWed;
+
+  /// No description provided for @featureWeekdayThu.
+  ///
+  /// In zh, this message translates to:
+  /// **'周四'**
+  String get featureWeekdayThu;
+
+  /// No description provided for @featureWeekdayFri.
+  ///
+  /// In zh, this message translates to:
+  /// **'周五'**
+  String get featureWeekdayFri;
+
+  /// No description provided for @featureWeekdaySat.
+  ///
+  /// In zh, this message translates to:
+  /// **'周六'**
+  String get featureWeekdaySat;
+
+  /// No description provided for @featureWeekdaySun.
+  ///
+  /// In zh, this message translates to:
+  /// **'周日'**
+  String get featureWeekdaySun;
+
+  /// No description provided for @featureWeekDefault.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前周'**
+  String get featureWeekDefault;
+
+  /// No description provided for @featureTimeModeFilter.
+  ///
+  /// In zh, this message translates to:
+  /// **'时间模式'**
+  String get featureTimeModeFilter;
+
+  /// No description provided for @featureTimeModeDefault.
+  ///
+  /// In zh, this message translates to:
+  /// **'默认节次模式'**
+  String get featureTimeModeDefault;
+
+  /// No description provided for @featureWeekFilter.
+  ///
+  /// In zh, this message translates to:
+  /// **'教学周'**
+  String get featureWeekFilter;
+
+  /// No description provided for @featureWeekOptionTemplate.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {week} 周'**
+  String featureWeekOptionTemplate(String week);
+
+  /// No description provided for @featureFieldPeriods.
+  ///
+  /// In zh, this message translates to:
+  /// **'节次'**
+  String get featureFieldPeriods;
+
+  /// No description provided for @featureFieldClassGroup.
+  ///
+  /// In zh, this message translates to:
+  /// **'课堂/班级'**
+  String get featureFieldClassGroup;
+
+  /// No description provided for @featureFieldTimeSpan.
+  ///
+  /// In zh, this message translates to:
+  /// **'上课时间'**
+  String get featureFieldTimeSpan;
+
+  /// No description provided for @labTimetableReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'实验课表读取失败，请重试'**
+  String get labTimetableReadFailed;
+
+  /// No description provided for @labTimetableEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'本周暂无实验课安排'**
+  String get labTimetableEmpty;
+
+  /// No description provided for @labTimetableRemarkTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'备注'**
+  String get labTimetableRemarkTitle;
+
+  /// No description provided for @classTimetableReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'班级课表读取失败，请重试'**
+  String get classTimetableReadFailed;
+
+  /// No description provided for @classTimetableFilterAcademy.
+  ///
+  /// In zh, this message translates to:
+  /// **'上课院系'**
+  String get classTimetableFilterAcademy;
+
+  /// No description provided for @classTimetableFilterGrade.
+  ///
+  /// In zh, this message translates to:
+  /// **'上课年级'**
+  String get classTimetableFilterGrade;
+
+  /// No description provided for @classTimetableFilterMajor.
+  ///
+  /// In zh, this message translates to:
+  /// **'上课专业'**
+  String get classTimetableFilterMajor;
+
+  /// No description provided for @classTimetableFilterClass.
+  ///
+  /// In zh, this message translates to:
+  /// **'上课班级'**
+  String get classTimetableFilterClass;
+
+  /// No description provided for @classTimetableSelectHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'请选择'**
+  String get classTimetableSelectHint;
+
+  /// No description provided for @classTimetablePromptBeforeQuery.
+  ///
+  /// In zh, this message translates to:
+  /// **'选好院系、年级、专业和班级后，点「查询」查看班级课表。'**
+  String get classTimetablePromptBeforeQuery;
+
+  /// No description provided for @classTimetableEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'本周暂无班级课程'**
+  String get classTimetableEmpty;
+
+  /// No description provided for @announcementTabList.
+  ///
+  /// In zh, this message translates to:
+  /// **'教务公告'**
+  String get announcementTabList;
+
+  /// No description provided for @announcementTabSummary.
+  ///
+  /// In zh, this message translates to:
+  /// **'消息汇总'**
+  String get announcementTabSummary;
+
+  /// No description provided for @announcementsReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'教务公告读取失败，请重试'**
+  String get announcementsReadFailed;
+
+  /// No description provided for @messageSummaryReadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'消息汇总读取失败，请重试'**
+  String get messageSummaryReadFailed;
+
+  /// No description provided for @announcementsEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无教务公告'**
+  String get announcementsEmpty;
+
+  /// No description provided for @messageSummaryEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'暂无消息汇总'**
+  String get messageSummaryEmpty;
+
+  /// No description provided for @announcementBadgePinned.
+  ///
+  /// In zh, this message translates to:
+  /// **'置顶'**
+  String get announcementBadgePinned;
+
+  /// No description provided for @announcementBadgeUnread.
+  ///
+  /// In zh, this message translates to:
+  /// **'未读'**
+  String get announcementBadgeUnread;
+
+  /// No description provided for @announcementFieldCategory.
+  ///
+  /// In zh, this message translates to:
+  /// **'公告类别'**
+  String get announcementFieldCategory;
+
+  /// No description provided for @announcementFieldPublisher.
+  ///
+  /// In zh, this message translates to:
+  /// **'发布人'**
+  String get announcementFieldPublisher;
+
+  /// No description provided for @announcementFieldPublishedAt.
+  ///
+  /// In zh, this message translates to:
+  /// **'发布时间'**
+  String get announcementFieldPublishedAt;
+
+  /// No description provided for @announcementFieldValidity.
+  ///
+  /// In zh, this message translates to:
+  /// **'有效期'**
+  String get announcementFieldValidity;
+
+  /// No description provided for @announcementFieldAttachment.
+  ///
+  /// In zh, this message translates to:
+  /// **'附件'**
+  String get announcementFieldAttachment;
+
+  /// No description provided for @announcementDetailTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'公告详情'**
+  String get announcementDetailTitle;
+
+  /// No description provided for @messageSummaryPending.
+  ///
+  /// In zh, this message translates to:
+  /// **'待处理消息'**
+  String get messageSummaryPending;
+
+  /// No description provided for @messageSummaryUnread.
+  ///
+  /// In zh, this message translates to:
+  /// **'未读消息'**
+  String get messageSummaryUnread;
+
+  /// No description provided for @messageSummaryRead.
+  ///
+  /// In zh, this message translates to:
+  /// **'已读消息'**
+  String get messageSummaryRead;
+
+  /// No description provided for @messageSummaryUnreadNotices.
+  ///
+  /// In zh, this message translates to:
+  /// **'未读通知数'**
+  String get messageSummaryUnreadNotices;
+
+  /// No description provided for @messageSummaryUnreadAnnouncements.
+  ///
+  /// In zh, this message translates to:
+  /// **'未读公告数'**
+  String get messageSummaryUnreadAnnouncements;
+
+  /// No description provided for @messageSummaryWarnings.
+  ///
+  /// In zh, this message translates to:
+  /// **'学籍预警数'**
+  String get messageSummaryWarnings;
 }
 
 class _AppLocalizationsDelegate

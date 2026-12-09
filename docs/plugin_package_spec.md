@@ -60,6 +60,8 @@
 
 ## 3. 套组贡献字段
 
+套组包不声明子能力的初始开关状态：安装后各子能力默认启用，只能在安装后加入禁用列表。
+
 ### 3.1 `contributes.timetable`（课表与校级核心数据驱动）
 
 用于向客户端空白课表容器注册学校课表、作息时间表及可选的课表顶栏通知铃铛。
@@ -109,7 +111,6 @@
 | `driver` | `string` | 否 | `null` | 内置业务驱动标识，例如 `qiangzhi_grades`。静态模板可按配置渲染，模板与驱动仍须满足宿主的可渲染条件。 |
 | `requiresAuth` | `bool` | 否 | `false` | 是否依赖当前激活教务账号登录态。 |
 | `badgeKind` | `string` | 否 | `null` | 可选状态提示角标类型（如 `"borrowPending"`）。 |
-| `defaultEnabled` | `bool` | 否 | `true` | 安装后的初始子开关状态。 |
 | `config` | `object` | 否 | `{}` | 模板声明参数：如 `webview` 的 `url`（须 `https://`）、`externalLink` 的 `fallbackUrl`（须 `https://`）、`guidePage` 的 `summary`/`blocks`、`queryList` 的 `items` 等。 |
 
 ### 3.3 `contributes.homeworkProviders`（作业聚合数据源）
@@ -135,7 +136,6 @@
 | `sessionCookies` | `string[]` | 否 | `[]` | 判定登录成功的关键 Cookie 名列表。 |
 | `capabilities` | `string[]` | 否 | `[]` | 能力标签，如 `courseList`、`courseCover`、`singleCourseRefresh`、`autoRelogin`、`saveCredentials`、`webviewDetail`。 |
 | `defaultViewMode` | `string` | 否 | `"todo"` | 默认视图模式：`todo` 或 `courses`。 |
-| `defaultEnabled` | `bool` | 否 | `true` | 安装后的初始子开关状态。 |
 | JSON 路径映射字段 | `string` | 否 | 见右列 | `declarative` 模式可用：`courseListPath` (`"data"`)、`courseIdField` (`"id"`)、`courseTitleField` (`"title"`)、`courseTeacherField` (`"teacher"`)、`taskListPath` (`"tasks"`)、`taskIdField` (`"id"`)、`taskTitleField` (`"title"`)、`taskDeadlineField` (`"deadline"`)、`taskStatusField` (`"status"`)、`taskUrlField` (`"url"`)。 |
 
 ### 3.4 `contributes.extensions`（宿主安全软件拓展）
@@ -152,7 +152,6 @@
 | `fileNamePrefix` | `string` | 否 | 动作默认值 | 导出文件名前缀（生成 `<prefix>_yyyyMMdd_HHmm.<ext>`）。 |
 | `target` | `string` | 条件必填 | `null` | `quickJump` 必填。页面目标：`timetable` / `schedule` / `features` / `homework` / `profile` / `settings`；稳定目标：`host:schedule:add`（宿主开放入口）与 `plugin:<suiteId>:node:<nodeId>`（插件功能节点，与 Hook 目标语法一致）。 |
 | `webUrl` | `string` | 条件必填 | `null` | 当 `action == "openWebPage"` 时必填，须为合法 `https://` URL。 |
-| `defaultEnabled` | `bool` | 否 | `true` | 安装后的初始子开关状态。 |
 
 ---
 
@@ -207,7 +206,7 @@
 
 下载 URL 可为绝对 HTTPS，或相对于索引的路径（如 `./campus.hatuplugin.json`），解析结果必须仍是 HTTPS。
 
-当前 [索引与下载实现](../lib/data/plugins/plugin_repo_client.dart) 不读取索引的 `schemaVersion`，允许 `suites` 作为索引数组字段的历史别名，并允许条目省略摘要。缺失摘要时当前实现不能独立核对索引声明和下载内容，仓库发布和订阅仍必须提供并验证摘要。摘要缺失的强制处理、索引版本和别名收敛由协议维护方确认。直接 HTTPS 套组 URL 的预期摘要由用户选填，与仓库索引条目分开。
+[索引与下载实现](../lib/data/plugins/plugin_repo_client.dart) 按上表强制执行：索引 `schemaVersion` 缺失或不为 `1` 时拒绝整个索引；仅识别 `plugins` 数组字段；条目缺失 `sha256` 或摘要格式非法时拒绝该条目并中止整个索引解析。从仓库条目发起的下载始终携带索引声明的摘要并逐字节比对，失配即中止。直接 HTTPS 套组 URL 的预期摘要由用户选填，与仓库索引条目分开。
 
 仓库内 [示例索引](../plugins/index.json) 的七个条目均通过本地文件大小和 SHA-256 校验。下载地址使用 `example/hatu-plugins` 占位，部署时填实际 HTTPS 地址。
 

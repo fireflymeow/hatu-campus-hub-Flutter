@@ -43,7 +43,7 @@ void main() {
 
   tearDown(() => database.close());
 
-  test('五类分类映射与旧序列化值读取', () {
+  test('五类分类映射与未知序列化值回退', () {
     expect(AiMemoryCategory.fromWire('profile'), AiMemoryCategory.profile);
     expect(AiMemoryCategory.fromWire('study'), AiMemoryCategory.study);
     expect(AiMemoryCategory.fromWire('life'), AiMemoryCategory.life);
@@ -52,8 +52,10 @@ void main() {
       AiMemoryCategory.fromWire('assistantHabit'),
       AiMemoryCategory.assistantHabit,
     );
+    // 旧别名不再映射，统一按未知值回退到画像分类。
     expect(AiMemoryCategory.fromWire('preference'), AiMemoryCategory.profile);
-    expect(AiMemoryCategory.fromWire('habit'), AiMemoryCategory.life);
+    expect(AiMemoryCategory.fromWire('habit'), AiMemoryCategory.profile);
+    expect(AiMemoryCategory.fromWire('unknown'), AiMemoryCategory.profile);
     expect(AiMemoryCategory.fromWire('学习'), AiMemoryCategory.study);
     expect(AiMemoryCategory.profile.defaultScope, AiMemoryScope.sharedProfile);
     expect(AiMemoryCategory.task.defaultScope, AiMemoryScope.personaPrivate);

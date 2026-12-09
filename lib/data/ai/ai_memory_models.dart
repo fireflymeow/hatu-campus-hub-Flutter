@@ -29,12 +29,7 @@ enum AiMemoryCategory {
         return item;
       }
     }
-    // 旧版序列化值只做读取映射，不产生新的写入别名。
-    return switch (normalized) {
-      'preference' => AiMemoryCategory.profile,
-      'habit' => AiMemoryCategory.life,
-      _ => AiMemoryCategory.profile,
-    };
+    return AiMemoryCategory.profile;
   }
 }
 

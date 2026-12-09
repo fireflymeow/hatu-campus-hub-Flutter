@@ -45,7 +45,7 @@ class _WebLoginViewState extends State<WebLoginView> {
   late final StreamSubscription<AppState> _appChanges;
   late final Widget _browser = _buildWebView();
   WebLoginUserAgentStore? _agentStore;
-  WebLoginUserAgent _preset = WebLoginUserAgent.system;
+  WebLoginUserAgent _preset = WebLoginUserAgent.dingTalk;
   String _custom = '';
   InAppWebViewController? _webView;
   ModalRoute<dynamic>? _pageRoute;

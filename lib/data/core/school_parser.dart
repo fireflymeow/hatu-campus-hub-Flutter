@@ -28,22 +28,30 @@ abstract final class SchoolParser {
   static String message(JsonObject value) =>
       value['Msg']?.toString() ?? text(value, 'msg');
 
+  static bool isDirectAuthenticationMessage(String message) =>
+      message.contains('登录') ||
+      message.contains('会话') ||
+      message.toLowerCase().contains('token');
+
+  static bool isUnauthorizedMessage(String message) => message.contains('未授权');
+
   static bool isAuthenticationMessage(
     String message, {
     bool submission = false,
   }) =>
-      message.contains('登录') ||
-      message.contains('会话') ||
-      message.toLowerCase().contains('token') ||
-      (!submission && message.contains('未授权'));
+      isDirectAuthenticationMessage(message) ||
+      (!submission && isUnauthorizedMessage(message));
 
   static JsonObject envelope(String raw, {bool login = false}) {
     final value = jsonObject(raw);
     if (isSuccess(value)) return value;
     final detail = message(value);
     if (login) throw SchoolLoginException(needsCaptcha: detail.contains('验证码'));
-    if (isAuthenticationMessage(detail)) {
+    if (isDirectAuthenticationMessage(detail)) {
       throw const SchoolAuthenticationException();
+    }
+    if (isUnauthorizedMessage(detail)) {
+      throw const SchoolAuthenticationException(requiresSessionProbe: true);
     }
     throw const SchoolResponseException.unavailable();
   }

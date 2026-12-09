@@ -4,8 +4,12 @@ import '../core/school_parser.dart';
 
 List<Object?> featureArray(JsonObject response) {
   if (!SchoolParser.isSuccess(response)) {
-    if (SchoolParser.isAuthenticationMessage(SchoolParser.message(response))) {
+    final detail = SchoolParser.message(response);
+    if (SchoolParser.isDirectAuthenticationMessage(detail)) {
       throw const SchoolAuthenticationException();
+    }
+    if (SchoolParser.isUnauthorizedMessage(detail)) {
+      throw const SchoolAuthenticationException(requiresSessionProbe: true);
     }
     throw const SchoolResponseException.unavailable();
   }

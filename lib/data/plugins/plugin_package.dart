@@ -148,9 +148,9 @@ enum PluginPreferenceType {
 
   static PluginPreferenceType? fromWire(Object? raw) => switch (raw) {
     'text' => PluginPreferenceType.text,
-    'number' || 'int' || 'double' => PluginPreferenceType.number,
+    'number' => PluginPreferenceType.number,
     'select' => PluginPreferenceType.select,
-    'boolean' || 'bool' => PluginPreferenceType.boolean,
+    'boolean' => PluginPreferenceType.boolean,
     _ => null,
   };
 }
@@ -346,7 +346,7 @@ class PluginPreferenceField {
 /// 功能增强扩展插件规格。
 class FeatureExtensionPluginSpec {
   const FeatureExtensionPluginSpec({
-    String? id,
+    required this.id,
     required this.mount,
     required this.label,
     this.iconName = 'sparkle',
@@ -356,7 +356,7 @@ class FeatureExtensionPluginSpec {
     this.title,
     this.fileNamePrefix,
     this.allowedHosts = const [],
-  }) : _explicitId = id;
+  });
 
   factory FeatureExtensionPluginSpec.fromMap(Object? raw) {
     final parsed = tryParse(raw);
@@ -368,7 +368,7 @@ class FeatureExtensionPluginSpec {
     return parsed.spec!;
   }
 
-  final String? _explicitId;
+  final String id;
   final ExtensionMountPoint mount;
   final String label;
   final String iconName;
@@ -378,10 +378,6 @@ class FeatureExtensionPluginSpec {
   final String? title;
   final String? fileNamePrefix;
   final List<String> allowedHosts;
-
-  String get id => (_explicitId != null && _explicitId.isNotEmpty)
-      ? _explicitId
-      : 'ext_${mount.name}_${action.name}';
 
   static const supportedJumpTargets = {
     'timetable',
@@ -407,9 +403,8 @@ class FeatureExtensionPluginSpec {
   };
 
   static ({FeatureExtensionPluginSpec? spec, String? error}) tryParse(
-    Object? raw, {
-    String? fallbackId,
-  }) {
+    Object? raw,
+  ) {
     if (raw is! Map) {
       return (spec: null, error: _l10n.pluginPackageExtensionMissing);
     }
@@ -421,10 +416,10 @@ class FeatureExtensionPluginSpec {
     if (action == null) {
       return (spec: null, error: _l10n.pluginPackageExtensionActionInvalid);
     }
-    final rawId = (raw['id'] as String?)?.trim() ?? '';
-    final id = rawId.isNotEmpty
-        ? rawId
-        : (fallbackId ?? 'ext_${mount.name}_${action.name}');
+    final id = (raw['id'] as String?)?.trim() ?? '';
+    if (id.isEmpty) {
+      return (spec: null, error: _l10n.pluginPackageExtensionIdMissing);
+    }
     if (!_extIdPattern.hasMatch(id)) {
       return (
         spec: null,
@@ -791,43 +786,17 @@ class PluginContributes {
           error: _l10n.pluginPackageExtensionsContributesMustBeArray,
         );
       }
-      final rawList = raw['extensions'] as List;
       final seenExtIds = <String>{};
-      for (var i = 0; i < rawList.length; i++) {
-        final item = rawList[i];
-        final explicitRawId = item is Map
-            ? (item['id'] as String?)?.trim() ?? ''
-            : '';
+      for (final item in raw['extensions'] as List) {
         final parsedExt = FeatureExtensionPluginSpec.tryParse(item);
         if (parsedExt.error != null || parsedExt.spec == null) {
           return (contributes: null, error: parsedExt.error);
         }
-        var spec = parsedExt.spec!;
+        final spec = parsedExt.spec!;
         if (!seenExtIds.add(spec.id)) {
-          if (explicitRawId.isNotEmpty) {
-            return (
-              contributes: null,
-              error: _l10n.pluginPackageExtensionsContributesDuplicate(spec.id),
-            );
-          }
-          final autoId = '${spec.id}_${i + 1}';
-          if (!seenExtIds.add(autoId)) {
-            return (
-              contributes: null,
-              error: _l10n.pluginPackageExtensionsContributesDuplicate(autoId),
-            );
-          }
-          spec = FeatureExtensionPluginSpec(
-            id: autoId,
-            mount: spec.mount,
-            label: spec.label,
-            iconName: spec.iconName,
-            action: spec.action,
-            target: spec.target,
-            webUrl: spec.webUrl,
-            title: spec.title,
-            fileNamePrefix: spec.fileNamePrefix,
-            allowedHosts: spec.allowedHosts,
+          return (
+            contributes: null,
+            error: _l10n.pluginPackageExtensionsContributesDuplicate(spec.id),
           );
         }
         extensions.add(spec);

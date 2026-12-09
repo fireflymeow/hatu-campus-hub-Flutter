@@ -491,6 +491,10 @@ void main() {
       200,
       scrollable: featuresScrollable,
     );
+    await Scrollable.ensureVisible(
+      tester.element(find.text(_dingtalkNightTitle)),
+      alignment: 0.4,
+    );
     await _settle(tester);
 
     // 首次点击发起请求，通过底部 Toast 提示「已发起钉钉打开请求」。

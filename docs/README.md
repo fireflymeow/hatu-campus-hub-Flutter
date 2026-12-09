@@ -6,7 +6,7 @@
 
 | 文档 | 内容 |
 | --- | --- |
-| [foundation/project-map.md](foundation/project-map.md) | 项目全景：目录职责、高频任务定位表、`lib/` 分层与 20 个数据子域清单。 |
+| [foundation/project-map.md](foundation/project-map.md) | 项目全景：目录职责、高频任务定位表、`lib/` 分层与 22 个数据子域清单。 |
 | [foundation/ui-ux-guidelines.md](foundation/ui-ux-guidelines.md) | UI/UX 权威规范：设计 Token、`prism_ui` 落地、组件选型、12 条 UI 红线与本地化要求。 |
 | [foundation/architecture-and-native.md](foundation/architecture-and-native.md) | 分层依赖、Riverpod、三层存储、WebView、安全、4 条 `MethodChannel` 契约与避坑清单。 |
 | [foundation/plugin-and-extension-rules.md](foundation/plugin-and-extension-rules.md) | 微内核空白容器与贡献域边界、导入校验与安装确认流程。 |

@@ -4,9 +4,11 @@ import 'package:hatucampushub/data/plugins/plugin_package.dart';
 Map<String, Object?> _extension({
   required String mount,
   required String action,
+  String? id = 'com.test.ext.entry',
   String? target,
   String? webUrl,
 }) => {
+  'id': ?id,
   'mount': mount,
   'action': action,
   'label': '打开入口',
@@ -15,6 +17,19 @@ Map<String, Object?> _extension({
 };
 
 void main() {
+  test('缺失 id 的拓展项被 Schema 门禁拒绝', () {
+    for (final raw in [
+      _extension(mount: 'manualOnly', action: 'exportScheduleIcs', id: null),
+      _extension(mount: 'manualOnly', action: 'exportScheduleIcs', id: '  '),
+    ]) {
+      expect(
+        () => FeatureExtensionPluginSpec.fromMap(raw),
+        throwsFormatException,
+        reason: 'id=${raw['id']}',
+      );
+    }
+  });
+
   test('quickJump 接受页面 ID 与 Hook 稳定目标并保留序列化值', () {
     for (final target in [
       'schedule',

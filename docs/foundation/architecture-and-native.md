@@ -117,7 +117,7 @@
   - `detach(activity)` 时仅当 `!activity.isChangingConfigurations` 才取消正在等待的权限或选择器 `Result`，保证屏幕旋转/配置变更不中断用户操作。
 - **备份隔离与混淆规则**：
   - `AndroidManifest.xml` 设置 `android:allowBackup="false"` 与 `android:dataExtractionRules="@xml/data_extraction_rules"`（排除 `file:school-data/` 与全部 `sharedpref`）。
-  - Release 开启 `isMinifyEnabled = true` 与 `isShrinkResources = true`，`android/app/proguard-rules.pro` 保留了 `com.fireflyneko.hatucampushub.**`、`io.flutter.**`、`com.pichillilorenzo.flutter_inappwebview_android.**`、`@JavascriptInterface`、`com.it_nomads.fluttersecurestorage.**`、`com.google.crypto.tink.**`、`androidx.security.crypto.**`、`dev.fluttercommunity.plus.**`、`com.github.dart_lang.jni.**`、`eu.simonbinder.sqlite3_flutter_libs.**`。（注：当前 `build.gradle.kts` 中 `buildTypes.release` 仍暂用 `debug` 签名配置，正式对外发布前须替换为正式签名。）
+  - Release 开启 `isMinifyEnabled = true` 与 `isShrinkResources = true`，`android/app/proguard-rules.pro` 保留了 `com.fireflyneko.hatucampushub.**`、`io.flutter.**`、`com.pichillilorenzo.flutter_inappwebview_android.**`、`@JavascriptInterface`、`com.it_nomads.fluttersecurestorage.**`、`com.google.crypto.tink.**`、`androidx.security.crypto.**`、`dev.fluttercommunity.plus.**`、`com.github.dart_lang.jni.**`、`eu.simonbinder.sqlite3_flutter_libs.**`。（注：`build.gradle.kts` 已支持通过未入库的签名属性文件与密钥库创建正式 `release` 签名；在干净源码 checkout 或签名属性文件缺失时，`release` 回退到 `debug` 签名；签名属性文件存在但缺少必填字段或指向的密钥库不存在时，构建直接失败。）
 - **核心工具链版本锁定（严禁降级）**：
   - AGP `9.3.1`、Kotlin `2.4.20`（`android/settings.gradle.kts`）、Gradle `9.5.0`（`gradle-wrapper.properties`）、`minSdk = 26`、`compileOptions / jvmTarget = 17`、`androidx.core:core:1.17.0`。
   - `flutter_inappwebview: 6.2.0-beta.3`（`6.1.x` 仍引用 AGP 9 已移除的 `proguard-android.txt`，禁止降级）。
@@ -131,19 +131,26 @@
 | `pickAvatarImage` | Dart → Android | 无 | `String?`（拷贝至 `filesDir/profile_avatars/avatar_<ts>.<ext>` 的绝对路径，取消返回 `null`）；错误：`file_too_large` / `copy_failed` | `REQUEST_AVATAR = 911`；上限 `MAX_AVATAR_BYTES = 16 MiB`；覆盖写入前清空旧头像文件 |
 | `pickFontFile` | Dart → Android | 无 | `Map<String, String>?`（`{"family": displayFamily, "path": targetPath}`）；错误：`file_too_large` / `invalid_font` / `copy_failed` | `REQUEST_FONT = 912`；上限 `MAX_FONT_BYTES = 40 MiB`；**魔数校验**前 4 字节必须为 `00 01 00 00`（TTF）、`OTTO`（OTF CFF）、`true` 或 `ttcf`；只保留最新一份 |
 | `listSystemFonts` | Dart → Android | 无 | `List<Map<String, String>>`（`[{"family": ..., "path": ...}]`） | 扫描 `/system/fonts`、`/product/fonts`、`/system_ext/fonts`、`/odm/fonts`、`/vendor/fonts`、`/data/system/theme/fonts`，解析 sfnt `name` 表（Name ID 1/16）并按国产品牌/CJK/Roboto 优先级排序 |
+| `listSupportedAbis` | Dart → Android | 无 | `List<String>`（按 Android `Build.SUPPORTED_ABIS` 优先顺序返回设备支持 ABI） | 供应用内更新检查匹配 Release APK 资产；Dart 侧通道异常时安全回退为空列表 |
+| `getDeviceDiagnostics` | Dart → Android | 无 | `Map`：`manufacturer`、`brand`、`model`、`release`、`sdkInt`、`supportedAbis` | 诊断专用白名单设备字段；原生实现明确禁止加入 `fingerprint`、`serial` 等可标识信息 |
 | `pickPluginFile` | Dart → Android | 无 | `String?`（UTF-8 解码后的插件文本内容，取消返回 `null`）；错误：`file_too_large` / `read_failed` | `REQUEST_PLUGIN_FILE = 913`；上限 `MAX_PLUGIN_BYTES = 2 MiB` |
 | `pickSoulFile` | Dart → Android | 无 | `String?`（SOUL Markdown 原文，取消返回 `null`）；错误：`not_markdown` / `file_too_large` / `invalid_encoding` / `read_failed` | `REQUEST_SOUL_FILE = 917`；仅 `.md` 和 `.markdown`，严格 UTF-8，读取上限 64 KiB |
+| `pickMemoryBackupFile` | Dart → Android | 无 | `String?`（UTF-8 备份文本，取消返回 `null`）；错误：`not_backup` / `file_too_large` / `invalid_encoding` / `read_failed` | `REQUEST_MEMORY_BACKUP = 919`；仅 `.hatubackup`、`.hatubackup.txt`、`.json`，读取上限 `MAX_MEMORY_BACKUP_BYTES = 8 MiB` |
 | `saveTextFile` | Dart → Android | `{"fileName": String, "content": String}` | `bool`（通过系统 SAF `ACTION_CREATE_DOCUMENT` 写出 UTF-8 文本是否成功） | `REQUEST_SAVE_FILE = 914` |
+| `saveBackupFile` | Dart → Android | `{"fileName": String, "content": String}` | `bool`（通过系统 SAF `ACTION_CREATE_DOCUMENT` 以 `application/octet-stream` 写出 UTF-8 备份内容是否成功） | 与文本导出共享 `REQUEST_SAVE_FILE = 914`；供加密记忆备份导出使用 |
 | `launchPackage` | Dart → Android | `String packageName` | `bool`（`PackageManager.getLaunchIntentForPackage` 加 `FLAG_ACTIVITY_NEW_TASK` 拉起外部应用） | — |
 | `pickAiImage` | Dart → Android | 无 | `Map?`（`path` 拷贝至 `cacheDir/ai_attachments/ai_<ts>_<uuid8>.<ext>`、`mimeType`、`name`、`sizeBytes`；取消返回 `null`）；错误：`file_too_large` / `copy_failed` | `REQUEST_AI_IMAGE = 915`；上限 `MAX_AI_IMAGE_BYTES = 8 MiB`；写入前清理超过 `24 小时`（`MAX_AI_CACHE_AGE_MILLIS`）的过期缓存 |
 | `pickAiFiles` | Dart → Android | 无 | 多选文件的 `path`、`name`、`sizeBytes` 列表，Dart 将取消归一为空列表。错误包括 `picker_failed`、`file_too_large`、`copy_failed` | 请求码 918，单文件 20 MiB 上限，暂存在 `cacheDir/ai_document_input` |
 | `savePngFile` | Dart → Android | `fileName`、`bytes` | `bool`，空字节、取消或保存失败返回 `false` | 与文本导出共享 SAF 请求码 914，MIME 类型为 `image/png` |
 | `pickAssistantAvatar` | Dart → Android | 无 | `String?`（缩小后的 JPEG data URL，取消返回 `null`）；错误：`invalid_avatar` | 与 `pickAiImage` 共用选择器，请求处理在内存中，最长边 192 px |
+| `readClipboardAvatar` | Dart → Android | 无 | `String?`（系统剪贴板照片的 JPEG data URL，最长边 192 px；无图片、读取失败或不支持时返回 `null`） | 使用 `ClipboardManager` 读取 `image/*` URI，在内存中解码压缩，不写入持久化文件 |
 | `requestMicrophonePermission` | Dart → Android | 无 | `bool`（申请 `RECORD_AUDIO`，并发请求入队统一结算） | `REQUEST_RECORD_AUDIO = 806`；非配置变更 `detach` 时结束挂起队列为 `false` |
 | `startSpeechRecognition` | Dart → Android | `{"locale": String}`（默认 `'zh-CN'`） | `bool`；错误：`permission_denied` / `speech_unavailable` | `SpeechRecognizer` 优先（支持 `EXTRA_PARTIAL_RESULTS` 与 RMS 回调），不可用或启动异常时回退 `RecognizerIntent.ACTION_RECOGNIZE_SPEECH`（`REQUEST_SPEECH_INTENT = 916`） |
 | `stopSpeechRecognition` | Dart → Android | 无 | `null`（触发 `speechRecognizer?.stopListening()` 结算终态结果） | — |
 | `cancelSpeechRecognition` | Dart → Android | 无 | `null`（递增 `speechSessionToken` 并取消销毁 `SpeechRecognizer`） | — |
 | `onSpeechEvent` | Android → Dart | `{"kind": "ready" \| "rms" \| "partial" \| "final" \| "error", "rms"?: double, "text"?: String, "errorCode"?: String}` | `null`（由 `NativeBridge.speechEvents` 广播流分发 `AiSpeechEvent`） | 受 `speechSessionToken` 代际与 `speechFinalSent` 幂等保护，避免旧会话迟到事件串流 |
+| `shareReady` | Dart → Android | 无 | `null`；标记 Dart 分享事件处理器就绪，并立即冲刷 `waitingShares` 队列 | 引擎重启或销毁时复位为 `false`；`NativeBridge.markSystemShareReady()` 在订阅系统分享前调用 |
+| `onSystemShare` | Android → Dart | `{"text": String, "files": [{"path", "mimeType", "name", "sizeBytes"}], "failedCount": int, "tooLargeCount": int, "excessCount": int}` | `null`（由 `NativeBridge.systemShareEvents` 广播 `SystemSharePayload`） | 系统分享文件复制到 `cacheDir/ai_shared_input`；最多 `MAX_SHARE_ITEMS = 5` 个，单文件上限 `MAX_SHARED_DOCUMENT_BYTES = 20 MiB`，并清理超过 24 小时的缓存 |
 
 #### 2) `hatucampushub/reminders`（`ReminderHost.kt` ↔ `lib/data/reminder/android_reminder_platform.dart`）
 
@@ -247,6 +254,14 @@
 - **微信拉起与 `<queries>`**：
   - `AndroidManifest.xml` `<queries>` 声明 `<package android:name="com.tencent.mm" />` 与 `weixin` scheme。
   - `requestWeChat` 优先调用 `NativeBridge.launchAndroidPackage('com.tencent.mm')` 拉起微信主入口，失败后回退 `AndroidIntent(action: 'action_view', data: 'weixin://')`。
+
+### 4.5 应用内更新检查、GitHub 关于页数据与脱敏诊断导出
+
+- **应用内更新检查（非自动安装）**：`lib/data/about/app_update.dart` 的 `checkAppUpdate` 先经 `NativeBridge.listSupportedAbis()` 读取设备 ABI 优先顺序，再通过 `github_api.dart` 请求 `/repos/fireflymeow/hatu-campus-hub-Flutter/releases?per_page=10`；解析语义化版本号、跳过草稿并选择最高版本后，按设备 ABI 顺序寻找文件名包含对应 ABI 且以 `.apk` 结尾的资产，找不到资产时回退到可信 Release 页面。
+- **Release URL 可信校验**：`isTrustedRepoReleaseUrl` 只接受 `https://github.com/fireflymeow/hatu-campus-hub-Flutter/releases/tag/<tag>` 或 `.../releases/download/<tag>/<file>` 形态，拒绝非 HTTPS、非 `github.com`、带 userInfo、路径段越界或与 Release tag 不一致的链接；`appUpdateAcceleratedUrlsFor` 仅在校验通过后为官方直链生成 `https://ghfast.top/` 与 `https://gh-proxy.com/` 前缀镜像。`AboutUpdateTile` 让用户选择镜像或官方链接，并统一交给系统外部浏览器打开，应用本身不下载或安装 APK。
+- **GitHub 数据多端点竞速**：`github_api.dart` 对 `api.github.com` 与若干公共反代、CDN 入口做并发竞速，校验 HTTP 200、非 HTML、合法 JSON 与 API 限流响应，并在内存中记住优选端点；`github_contributors.dart` 拉取公开贡献者并过滤非 User 与非 HTTPS 资料链接，`github_sponsors.dart` 优先读取仓库 `main` 分支 `docs/meta/sponsors.json`，失败时回退到随包 `assets/about/sponsors.json`。
+- **脱敏诊断报告**：`lib/data/diagnostics/diagnostic_report_builder.dart` 生成 `schemaVersion: 1`、`kind: hatu_diagnostic_report` 的 JSON，字段限于应用版本/构建号/包名、设备白名单信息（`operatingSystem`、`manufacturer`、`brand`、`model`、`release`、`sdkInt`、`supportedAbis`）、插件 ID/版本/启停状态、账号与 AI/提醒的布尔或计数状态，以及 `DiagnosticEventLog` 最近 50 条预脱敏结构化事件；不导出账号名、凭据、会话、AI Key 或提醒正文。
+- **fail-closed 脱敏边界**：`diagnostic_redactor.dart` 对 Authorization/Cookie/敏感键值、常见 API Token、JWT、邮箱、手机号、身份证号、学号样式数字与 Windows/Unix/Android 用户路径做不可逆替换；`assertNoSensitivePayload` 在出口递归校验 JSON，命中敏感键、敏感文本、8–14 位整数或非 JSON 对象时直接抛出不含命中内容的 `DiagnosticRedactionException`，宁可拒绝导出也不带出疑似隐私。设置页 `DiagnosticReportTile` 先弹确认，再把内存字节作为 `hatu-diagnostic-report.json` 交给系统分享面板。
 
 ---
 

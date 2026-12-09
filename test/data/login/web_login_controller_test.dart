@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hatucampushub/data/core/school_endpoints.dart';
 import 'package:hatucampushub/data/login/scanned_credentials.dart';
 import 'package:hatucampushub/data/login/web_login_controller.dart';
 import 'package:hatucampushub/data/login/web_login_ua_store.dart';
@@ -138,12 +139,17 @@ void main() {
     await controller.scanNow();
   });
 
-  test('未知及空白自定义 UA 回退系统值', () {
-    expect(WebLoginUserAgent.fromStored('unknown'), WebLoginUserAgent.system);
+  test('未知 UA 默认回退钉钉预设，自定义空白回退空值', () {
+    expect(WebLoginUserAgent.fromStored(null), WebLoginUserAgent.dingTalk);
+    expect(WebLoginUserAgent.fromStored('unknown'), WebLoginUserAgent.dingTalk);
     expect(WebLoginUserAgent.system.resolve('ignored'), isNull);
     expect(WebLoginUserAgent.custom.resolve(' \n '), isNull);
     expect(WebLoginUserAgent.custom.resolve('Custom-UA'), 'Custom-UA');
-    expect(WebLoginUserAgent.dingTalk.resolve(''), contains('DingTalk/7.6.0'));
+    expect(WebLoginUserAgent.dingTalk.resolve(''), SchoolEndpoints.userAgent);
+    expect(
+      WebLoginUserAgent.dingTalk.resolve(''),
+      contains('AliApp(DingTalk/7.6.0)'),
+    );
   });
 
   test('关闭页面后丢弃仍在执行的扫描', () async {

@@ -23,6 +23,9 @@ String sha256Hex(List<int> bytes) {
 /// 计算 UTF-8 字符串的 lowercase SHA-256 十六进制摘要。
 String sha256StringHex(String text) => sha256Hex(utf8.encode(text));
 
+/// 仓库索引格式版本号（与套组包 Schema 各自独立版本化）。
+const int hatuPluginRepoIndexVersion = 1;
+
 final _sha256HexPattern = RegExp(r'^[0-9a-fA-F]{64}$');
 
 AppLocalizations get _l10n => lookupAppLocalizations(const Locale('zh'));
@@ -36,7 +39,7 @@ class PluginRepoIndexEntry {
     required this.version,
     required this.description,
     required this.downloadUrl,
-    this.sha256,
+    required this.sha256,
     this.category,
     this.summary,
     this.contributesSummary = const [],
@@ -50,7 +53,7 @@ class PluginRepoIndexEntry {
   final String version;
   final String description;
   final String downloadUrl;
-  final String? sha256;
+  final String sha256;
   final String? category;
   final String? summary;
   final List<String> contributesSummary;
@@ -64,7 +67,7 @@ class PluginRepoIndexEntry {
     'version': version,
     'description': description,
     'downloadUrl': downloadUrl,
-    if (sha256 != null && sha256!.isNotEmpty) 'sha256': sha256,
+    'sha256': sha256,
     if (category != null && category!.isNotEmpty) 'category': category,
     if (summary != null && summary!.isNotEmpty) 'summary': summary,
     if (contributesSummary.isNotEmpty) 'contributesSummary': contributesSummary,
@@ -117,10 +120,8 @@ class PluginRepoIndexEntry {
     }
 
     final shaRaw = raw['sha256'];
-    final sha256 = shaRaw is String && shaRaw.trim().isNotEmpty
-        ? shaRaw.trim().toLowerCase()
-        : null;
-    if (sha256 != null && !_sha256HexPattern.hasMatch(sha256)) {
+    final sha256 = shaRaw is String ? shaRaw.trim().toLowerCase() : '';
+    if (!_sha256HexPattern.hasMatch(sha256)) {
       return (entry: null, error: _l10n.pluginRepoEntrySha256Invalid(id));
     }
 
@@ -213,9 +214,19 @@ class PluginRepoIndex {
     if (raw is! Map) {
       return (index: null, error: _l10n.pluginRepoIndexMustBeObject);
     }
+    final schemaVersion = raw['schemaVersion'];
+    if (schemaVersion is! int || schemaVersion != hatuPluginRepoIndexVersion) {
+      return (
+        index: null,
+        error: _l10n.pluginRepoIndexSchemaVersionUnsupported(
+          '$schemaVersion',
+          '$hatuPluginRepoIndexVersion',
+        ),
+      );
+    }
     final name = (raw['name'] as String?)?.trim();
     final updatedAt = (raw['updatedAt'] as String?)?.trim();
-    final rawPlugins = raw['plugins'] ?? raw['suites'];
+    final rawPlugins = raw['plugins'];
     if (rawPlugins is! List) {
       return (index: null, error: _l10n.pluginRepoIndexMissingPlugins);
     }

@@ -7030,6 +7030,9 @@ class AppLocalizationsZh extends AppLocalizations {
       '扩展动作类型 extension.action 不对';
 
   @override
+  String get pluginPackageExtensionIdMissing => '扩展项缺少 id';
+
+  @override
   String pluginPackageExtensionIdInvalidFormat(String id) {
     return '扩展项 id 格式不对：$id';
   }
@@ -7246,11 +7249,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String pluginRepoEntrySha256Invalid(String id) {
-    return '插件 $id 的 sha256 格式不对';
+    return '插件 $id 缺少 sha256 或 sha256 格式不对（须为 64 位十六进制）';
   }
 
   @override
   String get pluginRepoIndexMustBeObject => '仓库索引根节点必须是 JSON 对象';
+
+  @override
+  String pluginRepoIndexSchemaVersionUnsupported(
+    String schemaVersion,
+    String supportedSchemaVersion,
+  ) {
+    return '不支持的仓库索引 schemaVersion：$schemaVersion（仅支持 schemaVersion: $supportedSchemaVersion）';
+  }
 
   @override
   String get pluginRepoIndexMissingPlugins => '仓库索引缺少 plugins 数组';
@@ -8018,4 +8029,559 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get settingsAboutThirdPartyNote =>
       '以下为本应用使用的主要第三方组件与许可范围；完整清单随安装包由系统许可登记表提供。';
+
+  @override
+  String get featureEntryExam => '考试安排';
+
+  @override
+  String get featureEntryLevelExam => '等级考试';
+
+  @override
+  String get featureEntryResitRelearn => '重修查询';
+
+  @override
+  String get featureEntryGradeRanking => '成绩排名与加分';
+
+  @override
+  String get featureRestoreFailed => '数据恢复失败，请重试';
+
+  @override
+  String get featureRefreshAction => '同步数据';
+
+  @override
+  String get featureSearchHint => '搜索关键词';
+
+  @override
+  String get featureSearchEmpty => '没有匹配的结果';
+
+  @override
+  String featureCountTemplate(int count) {
+    return '共 $count 条';
+  }
+
+  @override
+  String get featureDetailLoadFailed => '详情加载失败，请重试';
+
+  @override
+  String get featureDetailEmpty => '暂无明细数据';
+
+  @override
+  String get examScheduleReadFailed => '考试安排读取失败，请重试';
+
+  @override
+  String get examScheduleEmpty => '暂无考试安排';
+
+  @override
+  String get examScheduleSearchHint => '搜索课程名、考场或时间';
+
+  @override
+  String get examFieldPlace => '考试地点';
+
+  @override
+  String get examFieldTime => '考试时间';
+
+  @override
+  String get examFieldTeacher => '任课教师';
+
+  @override
+  String get levelExamScoresTab => '考试成绩';
+
+  @override
+  String get levelExamAppsTab => '我的报名';
+
+  @override
+  String get levelExamScoresReadFailed => '等级考试成绩读取失败，请重试';
+
+  @override
+  String get levelExamAppsReadFailed => '等级考试报名记录读取失败，请重试';
+
+  @override
+  String get levelExamScoresEmpty => '暂无等级考试成绩';
+
+  @override
+  String get levelExamAppsEmpty => '暂无等级考试报名记录';
+
+  @override
+  String get levelExamSearchHint => '搜索考试名称、等级或准考证号';
+
+  @override
+  String get levelExamFieldOverall => '总成绩';
+
+  @override
+  String get levelExamFieldWritten => '笔试成绩';
+
+  @override
+  String get levelExamFieldPractice => '机试成绩';
+
+  @override
+  String get levelExamFieldDate => '考试时间';
+
+  @override
+  String get levelExamFieldTicket => '准考证号';
+
+  @override
+  String get levelExamFieldDeadline => '截止时间';
+
+  @override
+  String get levelExamFieldStatus => '审核状态';
+
+  @override
+  String get levelExamDetailTitle => '等级考试成绩详情';
+
+  @override
+  String get relearnReadFailed => '重修信息读取失败，请重试';
+
+  @override
+  String get relearnEmpty => '暂无重修记录';
+
+  @override
+  String get relearnFieldSemester => '学年学期';
+
+  @override
+  String get relearnFieldOpenSemester => '开课学期';
+
+  @override
+  String get relearnFieldHours => '学时';
+
+  @override
+  String get relearnFieldBestScore => '最好成绩';
+
+  @override
+  String get relearnFieldEnrolled => '是否报名';
+
+  @override
+  String get relearnFieldPaid => '是否缴费';
+
+  @override
+  String get relearnFieldSelected => '是否选课';
+
+  @override
+  String get gradeRankingDetailTab => '成绩明细';
+
+  @override
+  String get gradeRankingPointsTab => '附加分';
+
+  @override
+  String get gradeRankingReadFailed => '成绩排名明细读取失败，请重试';
+
+  @override
+  String get gradeRankingPointsReadFailed => '附加分读取失败，请重试';
+
+  @override
+  String get gradeRankingEmpty => '暂无排名明细';
+
+  @override
+  String get gradeRankingPointsEmpty => '暂无附加分记录';
+
+  @override
+  String get gradeRankingSearchHint => '搜索课程名称或编号';
+
+  @override
+  String get gradeRankingFieldFirstScore => '首次成绩';
+
+  @override
+  String get gradeRankingFieldParticipates => '是否参与';
+
+  @override
+  String get gradeRankingFieldExempt => '免修';
+
+  @override
+  String get gradeRankingFieldGroup => '选课组';
+
+  @override
+  String get gradeRankingFieldEffectiveScore => '参与计算分值';
+
+  @override
+  String get gradeRankingFieldRemark => '备注';
+
+  @override
+  String get gradeRankingFieldPoints => '附加分';
+
+  @override
+  String get gradeRankingDetailTitle => '排名课程详情';
+
+  @override
+  String get featureEntryStudentStatus => '学籍信息';
+
+  @override
+  String get featureEntryStatusAlerts => '预警与异动';
+
+  @override
+  String get studentRollReadFailed => '学籍信息读取失败，请重试';
+
+  @override
+  String get studentRollEmpty => '暂无学籍信息';
+
+  @override
+  String get studentRollFieldId => '学号';
+
+  @override
+  String get studentRollFieldName => '姓名';
+
+  @override
+  String get studentRollFieldGender => '性别';
+
+  @override
+  String get studentRollFieldDepartment => '院系';
+
+  @override
+  String get studentRollFieldMajor => '专业';
+
+  @override
+  String get studentRollFieldClass => '班级';
+
+  @override
+  String get studentRollFieldEthnicity => '民族';
+
+  @override
+  String get studentRollFieldBirthday => '出生日期';
+
+  @override
+  String get studentRollFieldIdNumber => '身份证件号';
+
+  @override
+  String get studentRollRevealSensitiveHint => '点击显示完整证件号';
+
+  @override
+  String get studentRollHideSensitiveHint => '点击隐藏证件号';
+
+  @override
+  String get statusAlertsWarningsTab => '学籍预警';
+
+  @override
+  String get statusAlertsAlienationsTab => '学籍异动';
+
+  @override
+  String get statusWarningsScopeCurrent => '当前预警';
+
+  @override
+  String get statusWarningsScopeAll => '全部预警';
+
+  @override
+  String get statusWarningsReadFailed => '学籍预警读取失败，请重试';
+
+  @override
+  String get statusWarningsEmpty => '暂无学籍预警';
+
+  @override
+  String get statusWarningFieldMajor => '上课专业';
+
+  @override
+  String get statusWarningFieldResult => '处理结果';
+
+  @override
+  String get statusWarningFieldTime => '预警时间';
+
+  @override
+  String get statusWarningFieldName => '预警名称';
+
+  @override
+  String get statusWarningDetailTitle => '学籍预警详情';
+
+  @override
+  String get statusAlienationsReadFailed => '学籍异动读取失败，请重试';
+
+  @override
+  String get statusAlienationsEmpty => '暂无学籍异动记录';
+
+  @override
+  String get statusAlienationFieldType => '异动类别';
+
+  @override
+  String get statusAlienationFieldState => '审核状态';
+
+  @override
+  String get statusAlienationFieldReason => '异动原因';
+
+  @override
+  String get statusAlienationFieldNewAcademy => '新学院';
+
+  @override
+  String get statusAlienationFieldNewMajor => '新专业';
+
+  @override
+  String get statusAlienationFieldNewClass => '新班级';
+
+  @override
+  String get statusAlienationFieldNewStatus => '新学籍';
+
+  @override
+  String get statusAlienationFieldNewInSchool => '新在校状态';
+
+  @override
+  String get statusAlienationFieldOldAcademy => '原学院';
+
+  @override
+  String get statusAlienationFieldOldMajor => '原专业';
+
+  @override
+  String get statusAlienationFieldOldClass => '原班级';
+
+  @override
+  String get statusAlienationFieldOldStatus => '原学籍';
+
+  @override
+  String get statusAlienationFieldOldInSchool => '原在校状态';
+
+  @override
+  String get statusAlienationDetailTitle => '学籍异动详情';
+
+  @override
+  String get featureEntryCultivatePlan => '培养方案';
+
+  @override
+  String get featureEntryAcademicProgress => '学业进度';
+
+  @override
+  String get featureEntrySyllabus => '教学进度';
+
+  @override
+  String get featureEntryTextbook => '教材查询';
+
+  @override
+  String get cultivateCoursesTab => '课程设置总表';
+
+  @override
+  String get cultivateOverviewTab => '培养目标与说明';
+
+  @override
+  String get cultivateCoursesReadFailed => '培养方案课程读取失败，请重试';
+
+  @override
+  String get cultivateOverviewReadFailed => '培养目标与说明读取失败，请重试';
+
+  @override
+  String get cultivateCoursesEmpty => '暂无培养方案课程';
+
+  @override
+  String get cultivateOverviewEmpty => '暂无培养目标与说明';
+
+  @override
+  String get cultivateTargetTitle => '培养目标';
+
+  @override
+  String get cultivateExplainTitle => '详细说明';
+
+  @override
+  String get cultivateCourseDetailTitle => '培养方案课程详情';
+
+  @override
+  String get cultivateFieldTotalHours => '总学时';
+
+  @override
+  String get cultivateFieldOpenSemester => '开设学期';
+
+  @override
+  String get cultivateHoursBreakdownTitle => '学时分类';
+
+  @override
+  String get academicProgressOverviewTab => '学习完成情况';
+
+  @override
+  String get academicProgressReadFailed => '学习完成情况读取失败，请重试';
+
+  @override
+  String get academicProgressEmpty => '暂无学习完成情况';
+
+  @override
+  String get academicProgressAllCategories => '全部';
+
+  @override
+  String get academicProgressEarnedCredits => '已修学分';
+
+  @override
+  String get academicProgressInProgressCredits => '正修读学分';
+
+  @override
+  String get syllabusReadFailed => '教学进度读取失败，请重试';
+
+  @override
+  String get syllabusEmpty => '暂无教学进度';
+
+  @override
+  String syllabusWeekTitleTemplate(int week) {
+    return '第 $week 周';
+  }
+
+  @override
+  String get textbookReadFailed => '教材信息读取失败，请重试';
+
+  @override
+  String get textbookEmpty => '暂无教材信息';
+
+  @override
+  String get textbookSearchHint => '搜索教材名、作者、出版社或 ISBN';
+
+  @override
+  String get textbookFilterCourse => '课程';
+
+  @override
+  String get textbookAllCourses => '全部课程';
+
+  @override
+  String get textbookFieldAuthor => '作者';
+
+  @override
+  String get textbookFieldPublisher => '出版社';
+
+  @override
+  String get textbookFieldIsbn => 'ISBN 书号';
+
+  @override
+  String get textbookFieldEdition => '版次';
+
+  @override
+  String get textbookFieldUnitPrice => '单价';
+
+  @override
+  String get textbookDetailTitle => '教材详情';
+
+  @override
+  String get featureEntryLabTimetable => '实验课表';
+
+  @override
+  String get featureEntryClassTimetable => '班级课表';
+
+  @override
+  String get featureEntryAnnouncement => '教务公告';
+
+  @override
+  String get featureWeekdayMon => '周一';
+
+  @override
+  String get featureWeekdayTue => '周二';
+
+  @override
+  String get featureWeekdayWed => '周三';
+
+  @override
+  String get featureWeekdayThu => '周四';
+
+  @override
+  String get featureWeekdayFri => '周五';
+
+  @override
+  String get featureWeekdaySat => '周六';
+
+  @override
+  String get featureWeekdaySun => '周日';
+
+  @override
+  String get featureWeekDefault => '当前周';
+
+  @override
+  String get featureTimeModeFilter => '时间模式';
+
+  @override
+  String get featureTimeModeDefault => '默认节次模式';
+
+  @override
+  String get featureWeekFilter => '教学周';
+
+  @override
+  String featureWeekOptionTemplate(String week) {
+    return '第 $week 周';
+  }
+
+  @override
+  String get featureFieldPeriods => '节次';
+
+  @override
+  String get featureFieldClassGroup => '课堂/班级';
+
+  @override
+  String get featureFieldTimeSpan => '上课时间';
+
+  @override
+  String get labTimetableReadFailed => '实验课表读取失败，请重试';
+
+  @override
+  String get labTimetableEmpty => '本周暂无实验课安排';
+
+  @override
+  String get labTimetableRemarkTitle => '备注';
+
+  @override
+  String get classTimetableReadFailed => '班级课表读取失败，请重试';
+
+  @override
+  String get classTimetableFilterAcademy => '上课院系';
+
+  @override
+  String get classTimetableFilterGrade => '上课年级';
+
+  @override
+  String get classTimetableFilterMajor => '上课专业';
+
+  @override
+  String get classTimetableFilterClass => '上课班级';
+
+  @override
+  String get classTimetableSelectHint => '请选择';
+
+  @override
+  String get classTimetablePromptBeforeQuery => '选好院系、年级、专业和班级后，点「查询」查看班级课表。';
+
+  @override
+  String get classTimetableEmpty => '本周暂无班级课程';
+
+  @override
+  String get announcementTabList => '教务公告';
+
+  @override
+  String get announcementTabSummary => '消息汇总';
+
+  @override
+  String get announcementsReadFailed => '教务公告读取失败，请重试';
+
+  @override
+  String get messageSummaryReadFailed => '消息汇总读取失败，请重试';
+
+  @override
+  String get announcementsEmpty => '暂无教务公告';
+
+  @override
+  String get messageSummaryEmpty => '暂无消息汇总';
+
+  @override
+  String get announcementBadgePinned => '置顶';
+
+  @override
+  String get announcementBadgeUnread => '未读';
+
+  @override
+  String get announcementFieldCategory => '公告类别';
+
+  @override
+  String get announcementFieldPublisher => '发布人';
+
+  @override
+  String get announcementFieldPublishedAt => '发布时间';
+
+  @override
+  String get announcementFieldValidity => '有效期';
+
+  @override
+  String get announcementFieldAttachment => '附件';
+
+  @override
+  String get announcementDetailTitle => '公告详情';
+
+  @override
+  String get messageSummaryPending => '待处理消息';
+
+  @override
+  String get messageSummaryUnread => '未读消息';
+
+  @override
+  String get messageSummaryRead => '已读消息';
+
+  @override
+  String get messageSummaryUnreadNotices => '未读通知数';
+
+  @override
+  String get messageSummaryUnreadAnnouncements => '未读公告数';
+
+  @override
+  String get messageSummaryWarnings => '学籍预警数';
 }

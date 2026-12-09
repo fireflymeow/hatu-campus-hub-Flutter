@@ -17,7 +17,10 @@ final class SchoolResponseException implements Exception {
 }
 
 final class SchoolAuthenticationException implements Exception {
-  const SchoolAuthenticationException();
+  const SchoolAuthenticationException({this.requiresSessionProbe = false});
+
+  /// 服务端仅返回“未授权”类消息时，需探测控制端点以区分会话失效与单接口未开放。
+  final bool requiresSessionProbe;
 }
 
 final class SchoolLoginException implements Exception {

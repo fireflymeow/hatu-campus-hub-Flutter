@@ -8,6 +8,7 @@ import '../core/response_meta.dart';
 import '../core/school_api.dart';
 import '../core/school_endpoints.dart';
 import '../core/school_errors.dart';
+import '../core/school_parser.dart';
 import '../core/school_session.dart';
 import '../core/semester_importer.dart';
 import '../core/student_profile.dart';
@@ -121,6 +122,8 @@ class AppController implements FeatureReader {
   Future<bool>? _renewal;
   Future<void>? _profileWork;
   Future<void>? _transition;
+  SchoolSession? _sessionProbeSession;
+  Future<Exception>? _sessionProbe;
 
   _Scope get _scope => (
     account: state.account,
@@ -684,6 +687,8 @@ class AppController implements FeatureReader {
       await _serialize(() async {
         if (!_active(scope, session) || !(isCurrent?.call() ?? true)) return;
         _session = null;
+        _sessionProbe = null;
+        _sessionProbeSession = null;
         _profileToken?.cancel();
         _pendingPassword = null;
         _emit(
@@ -825,6 +830,8 @@ class AppController implements FeatureReader {
     _work = null;
     _profileWork = null;
     _renewal = null;
+    _sessionProbe = null;
+    _sessionProbeSession = null;
     _retryWeeks = const {};
     _lastAutoLoginAttemptAt = null;
     _pendingPassword = null;
@@ -1040,15 +1047,26 @@ class AppController implements FeatureReader {
         return response;
       } on Exception catch (error) {
         _check(!token.isCancelled && _current(scope));
-        if (error is SchoolAuthenticationException) {
+        var resolvedError = error;
+        if (error is SchoolAuthenticationException &&
+            error.requiresSessionProbe &&
+            path != SchoolEndpoints.sessionProbePath) {
+          resolvedError = await _verifySessionAfterUnauthorized(
+            scope,
+            session,
+            token,
+          );
+          _check(!token.isCancelled && _current(scope));
+        }
+        if (resolvedError is SchoolAuthenticationException) {
           await _expire(scope, session, isCurrent: () => !token.isCancelled);
         }
         _check(!token.isCancelled && _current(scope));
         if (allowFallback &&
             path != '/student/termGPA' &&
-            (error is SchoolAuthenticationException ||
-                error is SchoolRateLimitException ||
-                error is SchoolNetworkException)) {
+            (resolvedError is SchoolAuthenticationException ||
+                resolvedError is SchoolRateLimitException ||
+                resolvedError is SchoolNetworkException)) {
           final cached = await _store.features.load(key, validate: validate);
           _check(!token.isCancelled && _current(scope));
           if (cached != null) {
@@ -1056,16 +1074,84 @@ class AppController implements FeatureReader {
               cached.body,
               meta: ResponseMeta(
                 cachedAt: cached.meta.cachedAt,
-                authenticationFailed: error is SchoolAuthenticationException,
+                authenticationFailed:
+                    resolvedError is SchoolAuthenticationException,
                 refreshFailed: true,
               ),
             );
           }
         }
-        rethrow;
+        throw resolvedError;
       }
     } finally {
       _featureTokens.remove(token);
+    }
+  }
+
+  Future<Exception> _verifySessionAfterUnauthorized(
+    _Scope scope,
+    SchoolSession session,
+    CancelToken token,
+  ) async {
+    if (!_active(scope, session)) {
+      if (_current(scope) && _session == null) {
+        return const SchoolAuthenticationException();
+      }
+      throw const SchoolRequestCancelled();
+    }
+    Future<Exception> probe;
+    if (_sessionProbe != null && identical(_sessionProbeSession, session)) {
+      probe = _sessionProbe!;
+    } else {
+      late final Future<Exception> created;
+      created = _runSessionProbe(scope, session).whenComplete(() {
+        if (identical(_sessionProbe, created)) {
+          _sessionProbe = null;
+          _sessionProbeSession = null;
+        }
+      });
+      _sessionProbeSession = session;
+      _sessionProbe = created;
+      probe = created;
+    }
+    final resolved = await _request(token, () => probe);
+    if (!_active(scope, session)) {
+      if (_current(scope) && !identical(_session, session)) {
+        return const SchoolAuthenticationException();
+      }
+      throw const SchoolRequestCancelled();
+    }
+    return resolved;
+  }
+
+  Future<Exception> _runSessionProbe(
+    _Scope scope,
+    SchoolSession session,
+  ) async {
+    try {
+      // 直接调用底层 _readFeature，禁止再经 requestFeature 递归触发探测。
+      final response = await _request(
+        scope.token,
+        () => _readFeature(
+          SchoolEndpoints.sessionProbePath,
+          session,
+          params: const {},
+          cancelToken: scope.token,
+        ),
+      );
+      if (!SchoolParser.isSuccess(response.body)) {
+        final detail = SchoolParser.message(response.body);
+        if (SchoolParser.isAuthenticationMessage(detail)) {
+          return const SchoolAuthenticationException();
+        }
+      }
+      return const SchoolResponseException.unavailable();
+    } on SchoolAuthenticationException {
+      return const SchoolAuthenticationException();
+    } on SchoolRequestCancelled {
+      return const SchoolRequestCancelled();
+    } on Exception catch (error) {
+      return error;
     }
   }
 
@@ -1103,6 +1189,8 @@ class AppController implements FeatureReader {
       token.cancel();
     }
     _featureTokens.clear();
+    _sessionProbe = null;
+    _sessionProbeSession = null;
     _profileToken?.cancel();
     await Future.wait(
       [_transition, _work, _profileWork, _renewal, _startup].nonNulls,

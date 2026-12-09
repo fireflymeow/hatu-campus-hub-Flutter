@@ -19,10 +19,23 @@ import 'package:hatucampushub/ui/icons/icons.dart';
 import 'package:hatucampushub/ui/page/page_scaffold.dart';
 import 'package:hatucampushub/ui/page/web_view_bootstrap.dart';
 import 'package:hatucampushub/ui/page/web_view_open_in_browser.dart';
+import 'package:hatucampushub/views/features/academic_progress_view.dart';
+import 'package:hatucampushub/views/features/announcement_view.dart';
+import 'package:hatucampushub/views/features/class_timetable_view.dart';
 import 'package:hatucampushub/views/features/classroom_query_view.dart';
+import 'package:hatucampushub/views/features/cultivate_plan_view.dart';
+import 'package:hatucampushub/views/features/exam_schedule_view.dart';
 import 'package:hatucampushub/views/features/execution_plan_view.dart';
 import 'package:hatucampushub/views/features/feature_common.dart';
+import 'package:hatucampushub/views/features/grade_ranking_view.dart';
 import 'package:hatucampushub/views/features/grades_view.dart';
+import 'package:hatucampushub/views/features/lab_timetable_view.dart';
+import 'package:hatucampushub/views/features/level_exam_view.dart';
+import 'package:hatucampushub/views/features/resit_relearn_view.dart';
+import 'package:hatucampushub/views/features/status_alerts_view.dart';
+import 'package:hatucampushub/views/features/student_status_view.dart';
+import 'package:hatucampushub/views/features/syllabus_view.dart';
+import 'package:hatucampushub/views/features/textbook_view.dart';
 import 'package:hatucampushub/views/library/library_about_view.dart';
 import 'package:hatucampushub/views/library/library_databases_view.dart';
 import 'package:hatucampushub/views/library/library_seat_view.dart';
@@ -117,8 +130,34 @@ Future<void> openPluginFeatureNode(
   switch (driver) {
     case 'qiangzhi_grades':
       return push(const GradesView());
+    case 'qiangzhi_grade_ranking':
+      return push(const GradeRankingView());
+    case 'qiangzhi_exam_schedule':
+      return push(const ExamScheduleView());
+    case 'qiangzhi_level_exam':
+      return push(const LevelExamView());
+    case 'qiangzhi_resit_relearn':
+      return push(const ResitRelearnView());
     case 'qiangzhi_execution_plan':
       return push(const ExecutionPlanView());
+    case 'qiangzhi_cultivate_plan':
+      return push(const CultivatePlanView());
+    case 'qiangzhi_academic_progress':
+      return push(const AcademicProgressView());
+    case 'qiangzhi_syllabus':
+      return push(const SyllabusView());
+    case 'qiangzhi_textbook':
+      return push(const TextbookView());
+    case 'qiangzhi_student_status':
+      return push(const StudentStatusView());
+    case 'qiangzhi_status_alerts':
+      return push(const StatusAlertsView());
+    case 'qiangzhi_lab_timetable':
+      return push(const LabTimetableView());
+    case 'qiangzhi_class_timetable':
+      return push(const ClassTimetableView());
+    case 'qiangzhi_announcement':
+      return push(const AnnouncementView());
     case 'qiangzhi_classroom_borrow':
       return push(const ClassroomQueryView());
     case 'hatu_library_web':
