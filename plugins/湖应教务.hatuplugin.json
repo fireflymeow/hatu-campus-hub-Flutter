@@ -3,8 +3,8 @@
   "id": "edu.hatu.campus.suite",
   "name": "湖应教务",
   "author": "湖应通官方",
-  "version": "1.1.0",
-  "description": "湖应的课表、成绩、空闲教室、图书馆和钉钉校园服务都在这；装好后每项都能单独开关。",
+  "version": "1.2.0",
+  "description": "湖应的课表、成绩、考试、学籍培养、空闲教室、图书馆和钉钉校园服务都在这；装好后每项都能单独开关。",
   "category": "academic",
   "permissions": [
     "network:*.hatu.edu.cn",
@@ -44,7 +44,12 @@
         "课表",
         "个人信息",
         "成绩与绩点",
-        "培养方案",
+        "考试与等级考试",
+        "重修与成绩排名",
+        "学籍与培养方案",
+        "学业进度与教材",
+        "班级与实验课表",
+        "教务公告与消息",
         "站内通知",
         "空闲教室",
         "教室借用"
@@ -223,6 +228,137 @@
             "config": {
               "fallbackUrl": "https://zhxg.hatu.edu.cn/wise/pages/index/index"
             },
+            "openHook": true
+          }
+        ]
+      },
+      {
+        "id": "academic_exam",
+        "title": "考务与课表",
+        "order": 40,
+        "nodes": [
+          {
+            "id": "hatu.grade_ranking",
+            "title": "成绩排名与加分",
+            "glyph": "chart",
+            "template": "queryList",
+            "driver": "qiangzhi_grade_ranking",
+            "requiresAuth": true,
+            "openHook": true
+          },
+          {
+            "id": "hatu.exam_schedule",
+            "title": "考试安排",
+            "glyph": "calendar",
+            "template": "queryList",
+            "driver": "qiangzhi_exam_schedule",
+            "requiresAuth": true,
+            "openHook": true
+          },
+          {
+            "id": "hatu.level_exam",
+            "title": "等级考试",
+            "glyph": "clipboard",
+            "template": "queryList",
+            "driver": "qiangzhi_level_exam",
+            "requiresAuth": true,
+            "openHook": true
+          },
+          {
+            "id": "hatu.resit_relearn",
+            "title": "重修查询",
+            "glyph": "doc",
+            "template": "queryList",
+            "driver": "qiangzhi_resit_relearn",
+            "requiresAuth": true,
+            "openHook": true
+          },
+          {
+            "id": "hatu.class_timetable",
+            "title": "班级课表",
+            "glyph": "timetable",
+            "template": "filterAction",
+            "driver": "qiangzhi_class_timetable",
+            "requiresAuth": true,
+            "openHook": true
+          },
+          {
+            "id": "hatu.lab_timetable",
+            "title": "实验课表",
+            "glyph": "dashboard",
+            "template": "filterAction",
+            "driver": "qiangzhi_lab_timetable",
+            "requiresAuth": true,
+            "openHook": true
+          }
+        ]
+      },
+      {
+        "id": "academic_plan",
+        "title": "学籍与培养",
+        "order": 50,
+        "nodes": [
+          {
+            "id": "hatu.cultivate_plan",
+            "title": "培养方案",
+            "glyph": "book",
+            "template": "queryList",
+            "driver": "qiangzhi_cultivate_plan",
+            "requiresAuth": true,
+            "openHook": true
+          },
+          {
+            "id": "hatu.academic_progress",
+            "title": "学业进度",
+            "glyph": "chart",
+            "template": "queryList",
+            "driver": "qiangzhi_academic_progress",
+            "requiresAuth": true,
+            "openHook": true
+          },
+          {
+            "id": "hatu.syllabus",
+            "title": "教学进度",
+            "glyph": "calendar",
+            "template": "queryList",
+            "driver": "qiangzhi_syllabus",
+            "requiresAuth": true,
+            "openHook": true
+          },
+          {
+            "id": "hatu.textbook",
+            "title": "教材查询",
+            "glyph": "book",
+            "template": "queryList",
+            "driver": "qiangzhi_textbook",
+            "requiresAuth": true,
+            "openHook": true
+          },
+          {
+            "id": "hatu.student_status",
+            "title": "学籍信息",
+            "glyph": "graduation",
+            "template": "queryList",
+            "driver": "qiangzhi_student_status",
+            "requiresAuth": true,
+            "openHook": true
+          },
+          {
+            "id": "hatu.status_alerts",
+            "title": "预警与异动",
+            "glyph": "bell",
+            "template": "queryList",
+            "driver": "qiangzhi_status_alerts",
+            "requiresAuth": true,
+            "openHook": true
+          },
+          {
+            "id": "hatu.announcement",
+            "title": "教务公告",
+            "glyph": "notice",
+            "template": "queryList",
+            "driver": "qiangzhi_announcement",
+            "requiresAuth": true,
             "openHook": true
           }
         ]

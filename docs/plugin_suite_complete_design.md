@@ -114,7 +114,7 @@ flowchart LR
 
 数据合规结果由 `TimetableSpecValidator` 计算，有 `rejected`（拒绝）、`staticOnly`（只展示）、`fullLive`（满足时间相关能力要求）三级。静态数据可能缺少学期起点或完整作息，仍可展示，但不能用于课程提醒或 ICS 导出。字段、驱动与必填条件见[包规范](plugin_package_spec.md)，覆盖见[课表合规测试](../test/data/plugins/timetable_spec_test.dart)。
 
-### 4.2 `FeatureNodesSpec` 与 5 套 `prism_ui` 原生模板
+### 4.2 `FeatureSectionSpec` / `FeatureNodeSpec` 与 5 套 `prism_ui` 原生模板
 
 功能页（`FeaturesView`）自身不包含任何业务硬编码，完全由已启用套组的 `contributes.featureSections` 渲染。支持列表视图（`generateSection` + `DecorationListItem`）与 4 列网格视图（`Card` + `AppCorner.lg`）无缝切换。
 
@@ -130,7 +130,7 @@ flowchart LR
 
 > **图标语义约束**：节点 `glyph` 只能命中宿主注册的 `AppGlyphs` / `HatuGlyphs` 语义名白名单（如 `chart`、`plan`、`classroom`、`library`、`seat`、`info`、`dashboard`、`homework`、`graduation`、`calendar`、`web`、`phone`、`link`、`sparkle`），未匹配项安全回退为 `AppGlyphs.sparkle`。
 
-### 4.3 `HomeworkSpec` 增强抓取管线
+### 4.3 `HomeworkProviderPluginSpec` 增强抓取管线
 
 `contributes.homeworkProviders` 统一输出 `UnifiedHomeworkCourse` 与 `UnifiedHomeworkTask` 至 `HomeworkAggregator`：
 
@@ -174,7 +174,7 @@ flowchart LR
 
 - 仅接受合法 `https://` 仓库索引 URL（如 `plugins/index.json`）；
 - 拉取索引后在客户端展示已安装和版本状态；
-- 下载 `.hatuplugin.json` 时**先校验实际文件字节流的小写 SHA-256 与索引声明完全一致**，再解析套组并弹出安装确认。当前实现对缺失摘要的处理以及发布方强制要求见[索引规范](plugin_package_spec.md)。
+- 下载 `.hatuplugin.json` 时**先校验实际文件字节流的小写 SHA-256 与索引声明完全一致**，再解析套组并弹出安装确认；索引条目缺失或摘要非法即拒绝整个索引，详见[索引规范](plugin_package_spec.md)。
 
 ### 6.3 套组自检诊断面板
 

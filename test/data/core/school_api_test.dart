@@ -158,23 +158,22 @@ void main() {
   test('classifiesRedirectsAndRateLimitsWithoutFollowingRedirect', () async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => server.close(force: true));
+    var nextStatus = 200;
+    String? nextTarget;
     final listener = server.listen((request) async {
-      final status = int.parse(request.uri.queryParameters['status']!);
-      request.response.statusCode = status;
-      request.response.headers.set(
-        'Location',
-        request.uri.queryParameters['target'] ?? '/',
-      );
+      request.response.statusCode = nextStatus;
+      request.response.headers.set('Location', nextTarget ?? '/');
       request.response.headers.set('Retry-After', '9');
       await request.response.close();
     });
     addTearDown(listener.cancel);
     final api = SchoolApi(baseUrl: 'http://127.0.0.1:${server.port}');
-    Future<void> read(int status, [String? target]) => api.readFeature(
-      '/semesterList',
-      _session,
-      params: {'status': '$status', 'target': ?target},
-    );
+    Future<void> read(int status, [String? target]) {
+      nextStatus = status;
+      nextTarget = target;
+      return api.readFeature('/semesterList', _session);
+    }
+
     await expectLater(
       read(302, 'login'),
       throwsA(isA<SchoolAuthenticationException>()),
@@ -227,6 +226,7 @@ void main() {
       request.response.write(switch (requests) {
         1 => '{"code":"1"}',
         2 => '{"code":0,"Msg":"已拒绝"}',
+        3 => '{"code":"0","Msg":"未授权访问：/teacher/saveborrowingClassrooms"}',
         _ => '<html>broken</html>',
       });
       await request.response.close();
@@ -246,9 +246,22 @@ void main() {
     expect(requests, 2);
     await expectLater(
       api.submitBorrow(_session, payload),
-      throwsA(isA<BorrowSubmissionUnknownException>()),
+      throwsA(
+        isA<BorrowRejectedException>()
+            .having((error) => error.authentication, 'authentication', isFalse)
+            .having(
+              (error) => error.reason,
+              'reason',
+              '未授权访问：/teacher/saveborrowingClassrooms',
+            ),
+      ),
     );
     expect(requests, 3);
+    await expectLater(
+      api.submitBorrow(_session, payload),
+      throwsA(isA<BorrowSubmissionUnknownException>()),
+    );
+    expect(requests, 4);
   });
 
   test('parsesLargePayloadOverIsolateThreshold', () async {

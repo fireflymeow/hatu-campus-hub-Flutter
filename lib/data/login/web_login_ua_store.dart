@@ -1,4 +1,5 @@
 import '../app/app_store.dart';
+import '../core/school_endpoints.dart';
 
 enum WebLoginUserAgent {
   system('系统默认'),
@@ -12,11 +13,7 @@ enum WebLoginUserAgent {
     'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 '
         '(KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',
   ),
-  dingTalk(
-    '钉钉',
-    'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131.0 '
-        'Mobile Safari/537.36 DingTalk/7.6.0',
-  ),
+  dingTalk('钉钉', SchoolEndpoints.userAgent),
   custom('自定义');
 
   const WebLoginUserAgent(this.storedName, [this.value]);
@@ -30,7 +27,8 @@ enum WebLoginUserAgent {
   }
 
   static WebLoginUserAgent fromStored(String? name) =>
-      values.where((preset) => preset.storedName == name).firstOrNull ?? system;
+      values.where((preset) => preset.storedName == name).firstOrNull ??
+      dingTalk;
 }
 
 class WebLoginUserAgentStore {

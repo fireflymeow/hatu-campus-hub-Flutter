@@ -125,12 +125,14 @@ void main() {
 
   test('prohibitsCacheForRealtimeEndpoints', () async {
     final response = FeatureResponse({'code': 1, 'data': []});
-    for (final endpoint in [
-      '/student/getIdleClassroom',
-      '/nodeLIst',
-      '/selectReviewer',
-    ]) {
-      final key = FeatureCacheKey(_account, endpoint);
+    const endpoints = <(String, Map<String, String>)>[
+      ('/student/getIdleClassroom', {'date': '2099-01-01', 'nodeId': '12'}),
+      ('/nodeLIst', {}),
+      ('/selectReviewer', {'jsbh': 'TEST-ROOM-01', 'ywcode': '007'}),
+      ('/student/xsXjxx_ck', {}),
+    ];
+    for (final (endpoint, params) in endpoints) {
+      final key = FeatureCacheKey(_account, endpoint, params);
       expect(await cache.version(key), isNull);
       expect(
         await cache.save(

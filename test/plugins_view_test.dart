@@ -536,11 +536,11 @@ void main() {
     expect(find.text('湖应教务'), findsOneWidget);
     expect(find.text('edu.hatu.campus.suite'), findsOneWidget);
     expect(find.text('湖应通官方'), findsOneWidget);
-    expect(find.text('v1.1.0'), findsOneWidget);
+    expect(find.text('v1.2.0'), findsOneWidget);
     expect(find.text('装好后，它能做这些事'), findsOneWidget);
     expect(find.text('课表和教务：湖南应用技术学院'), findsOneWidget);
     expect(find.text('课表顶栏通知铃铛：站内通知'), findsOneWidget);
-    expect(find.textContaining('功能页节点：9 个'), findsOneWidget);
+    expect(find.textContaining('功能页节点：22 个'), findsOneWidget);
     expect(find.textContaining('拓展入口：'), findsNothing);
     expect(find.textContaining('将成为主教务'), findsOneWidget);
     expect(find.text('允许访问域名'), findsOneWidget);

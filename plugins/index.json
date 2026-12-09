@@ -2,24 +2,24 @@
   "schemaVersion": 1,
   "name": "湖应通官方插件仓库",
   "description": "湖应通官方及社区示范插件静态索引仓库（零后端静态托管，强制 HTTPS 下载并校验文件 SHA-256）。",
-  "updatedAt": "2026-11-29T05:54:34Z",
+  "updatedAt": "2026-12-07T10:15:00Z",
   "plugins": [
     {
       "id": "edu.hatu.campus.suite",
       "schemaVersion": 2,
       "name": "湖应教务",
       "author": "湖应通官方",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "category": "academic",
-      "description": "湖应的课表、成绩、空闲教室、图书馆和钉钉校园服务都在这；装好后每项都能单独开关。",
+      "description": "湖应的课表、成绩、考试、学籍培养、空闲教室、图书馆和钉钉校园服务都在这；装好后每项都能单独开关。",
       "downloadUrl": "https://raw.githubusercontent.com/example/hatu-plugins/main/%E6%B9%96%E5%BA%94%E6%95%99%E5%8A%A1.hatuplugin.json",
-      "sha256": "805514d66fba52cc560520a2284e6ee08b94530d297a4964b10d1ca589648020",
-      "sizeBytes": 6039,
+      "sha256": "bbb912f76036851d7f015e7863032d2891749f9e5f54da64d9b6e99eef42dbb4",
+      "sizeBytes": 10168,
       "contributesSummary": [
         "课表和通知",
-        "成绩查询、执行计划与空闲教室",
-        "个人图书馆、座位预约与电子资源",
-        "钉钉晚归打卡与学工主页"
+        "成绩、排名、考试与重修查询",
+        "培养方案、学业进度、学籍预警、教材与班级/实验课表",
+        "空闲教室、个人图书馆、座位预约与钉钉校园服务"
       ]
     },
     {

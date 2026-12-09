@@ -52,7 +52,46 @@ void main() {
   test('separatesExpiredSessionFromInvalidResponse', () {
     expect(
       () => SchoolParser.envelope('{"code":"0","Msg":"请重新登录"}'),
-      throwsA(isA<SchoolAuthenticationException>()),
+      throwsA(
+        isA<SchoolAuthenticationException>().having(
+          (e) => e.requiresSessionProbe,
+          'requiresSessionProbe',
+          isFalse,
+        ),
+      ),
+    );
+    expect(
+      () => SchoolParser.envelope('{"code":"0","Msg":"未授权访问：/currentTerm"}'),
+      throwsA(
+        isA<SchoolAuthenticationException>().having(
+          (e) => e.requiresSessionProbe,
+          'requiresSessionProbe',
+          isTrue,
+        ),
+      ),
+    );
+    expect(
+      () => SchoolParser.envelope('{"code":"0","Msg":"未授权访问：/student/my"}'),
+      throwsA(
+        isA<SchoolAuthenticationException>().having(
+          (e) => e.requiresSessionProbe,
+          'requiresSessionProbe',
+          isTrue,
+        ),
+      ),
+    );
+    expect(
+      SchoolParser.isAuthenticationMessage(
+        '未授权访问:/student/getAcademicProgress',
+      ),
+      isTrue,
+    );
+    expect(
+      SchoolParser.isAuthenticationMessage(
+        '未授权访问：/teacher/saveborrowingClassrooms',
+        submission: true,
+      ),
+      isFalse,
     );
     expect(() => SchoolParser.envelope('{"code":"0","Msg":"查询失败"}'), invalid);
   });

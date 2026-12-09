@@ -530,6 +530,8 @@ void main() {
         'academic',
         'library',
         'dingtalk',
+        'academic_exam',
+        'academic_plan',
       ]);
 
       expect(suite.contributes.extensions, isEmpty);
@@ -539,6 +541,8 @@ void main() {
         'academic',
         'library',
         'dingtalk',
+        'academic_exam',
+        'academic_plan',
       ]);
       expect(
         sections.every((resolved) => resolved.suiteId == suite.id),
@@ -559,6 +563,19 @@ void main() {
           'hatu.lib.databases',
           'hatu.dingtalk.night',
           'hatu.dingtalk.affairs',
+          'hatu.grade_ranking',
+          'hatu.exam_schedule',
+          'hatu.level_exam',
+          'hatu.resit_relearn',
+          'hatu.class_timetable',
+          'hatu.lab_timetable',
+          'hatu.cultivate_plan',
+          'hatu.academic_progress',
+          'hatu.syllabus',
+          'hatu.textbook',
+          'hatu.student_status',
+          'hatu.status_alerts',
+          'hatu.announcement',
         ],
       );
     });
@@ -585,6 +602,7 @@ void main() {
         if (options.uri.path.endsWith('/index.json')) {
           return body(
             jsonEncode({
+              'schemaVersion': 1,
               'name': '测试仓库',
               'plugins': [
                 {
@@ -673,6 +691,55 @@ void main() {
         PluginRepoClient.hasNewerVersion('2.1.0-alpha.2', '2.1.0-beta.1'),
         isTrue,
       );
+    });
+
+    test('仓库索引收紧：schemaVersion 须为 1、仅认 plugins 键、条目 sha256 必填', () {
+      Map<String, Object?> indexEntry({
+        Object? sha256 =
+            'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      }) => {
+        'id': 'com.demo.suite',
+        'name': '演示套组',
+        'version': '1.0.0',
+        'downloadUrl': 'https://example.com/demo.hatuplugin.json',
+        'sha256': ?sha256,
+      };
+      const indexUrl = 'https://example.com/index.json';
+
+      final validIndex = PluginRepoIndex.tryParse({
+        'schemaVersion': 1,
+        'plugins': [indexEntry()],
+      }, indexUrl: indexUrl);
+      expect(validIndex.error, isNull);
+      expect(validIndex.index!.plugins.single.sha256, 'a' * 64);
+
+      // 索引 schemaVersion 缺失或不为 1 时拒绝整个索引。
+      for (final badVersion in [null, 0, 2, '1']) {
+        final parsed = PluginRepoIndex.tryParse({
+          'schemaVersion': ?badVersion,
+          'plugins': [indexEntry()],
+        }, indexUrl: indexUrl);
+        expect(parsed.index, isNull, reason: 'schemaVersion=$badVersion');
+        expect(parsed.error, isNotNull);
+      }
+
+      // 历史别名 suites 不再识别为索引数组。
+      final aliasOnly = PluginRepoIndex.tryParse({
+        'schemaVersion': 1,
+        'suites': [indexEntry()],
+      }, indexUrl: indexUrl);
+      expect(aliasOnly.index, isNull);
+      expect(aliasOnly.error, isNotNull);
+
+      // 条目缺失或非法 sha256 时拒绝整个索引。
+      for (final badSha in [null, '', 'not-a-sha']) {
+        final parsed = PluginRepoIndex.tryParse({
+          'schemaVersion': 1,
+          'plugins': [indexEntry(sha256: badSha)],
+        }, indexUrl: indexUrl);
+        expect(parsed.index, isNull, reason: 'sha256=$badSha');
+        expect(parsed.error, isNotNull);
+      }
     });
   });
 

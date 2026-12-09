@@ -153,6 +153,7 @@ void main() {
       ActiveExtensionItem(
         suite: installed.snapshot.findById('owner')!,
         spec: const FeatureExtensionPluginSpec(
+          id: 'test.ext.jump',
           mount: ExtensionMountPoint.floatingBall,
           label: '打开',
           action: ExtensionActionType.quickJump,

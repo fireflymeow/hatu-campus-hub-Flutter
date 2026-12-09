@@ -62,7 +62,7 @@
 - **从文件导入**：调用 `NativeBridge.pickPluginFile()` 选择本地 `.hatuplugin.json` / `.hatuplugin` / `.json` 文件（UTF-8 编码，体积上限 **2 MB**）。
 - **粘贴 JSON 导入**：在 `showFormSheet` 表单中支持从剪贴板一键粘贴并校验格式。
 - **直接 HTTPS 套组 URL**。可填预期 SHA-256，填写后必须匹配实际下载内容。
-- **HTTPS 静态仓库订阅**。仓库发布与订阅必须提供并验证实际套组字节流的 SHA-256，失配即拒绝。当前实现允许索引条目缺失摘要，处理策略待协议维护方确认，详见[插件包规范](../plugin_package_spec.md)。
+- **HTTPS 静态仓库订阅**。仓库发布与订阅必须提供并验证实际套组字节流的 SHA-256：索引须声明 `schemaVersion: 1`，条目缺少摘要或摘要失配即拒绝，详见[插件包规范](../plugin_package_spec.md)。
 
 ### 3.2 Schema v2 解析强制门禁
 

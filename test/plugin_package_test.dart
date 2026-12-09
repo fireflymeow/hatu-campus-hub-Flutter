@@ -578,15 +578,16 @@ void main() {
       expect(validInt.field!.type, PluginPreferenceType.number);
       expect(validInt.field!.defaultValue, 48);
 
-      final validDouble = PluginPreferenceField.tryParse({
-        'key': 'scale',
-        'label': '缩放比例',
-        'type': 'double',
-        'defaultValue': 1.5,
-      });
-      expect(validDouble.error, isNull);
-      expect(validDouble.field!.type, PluginPreferenceType.number);
-      expect(validDouble.field!.defaultValue, 1.5);
+      // 旧类型别名 int / double / bool 不再映射，按未知类型拒绝。
+      for (final aliasType in ['int', 'double', 'bool']) {
+        final rejected = PluginPreferenceField.tryParse({
+          'key': 'oldPref',
+          'label': '旧类型别名',
+          'type': aliasType,
+        });
+        expect(rejected.field, isNull, reason: 'type=$aliasType');
+        expect(rejected.error, isNotNull);
+      }
 
       for (final badDefault in ['48', true, []]) {
         final bad = PluginPreferenceField.tryParse({
@@ -741,6 +742,19 @@ void main() {
       );
       expect(badLabel.suite, isNull);
       expect(badLabel.error, contains('label'));
+
+      // 缺失 id 不再自动生成 ext_<mount>_<action>，直接拒绝。
+      for (final missing in [null, '']) {
+        final parsed = _parse(
+          _suiteJson(
+            contributes: _extensionsDomain(
+              extensions: [_extensionEntry(id: missing)],
+            ),
+          ),
+        );
+        expect(parsed.suite, isNull, reason: 'id=$missing');
+        expect(parsed.error, contains('id'));
+      }
     });
 
     test('重复的功能节点与拓展 id 被拒绝', () {

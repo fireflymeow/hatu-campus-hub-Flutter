@@ -23,7 +23,9 @@ import 'package:hatucampushub/data/app/app_store.dart';
 import 'package:hatucampushub/data/core/feature_response.dart';
 import 'package:hatucampushub/data/core/school_api.dart';
 import 'package:hatucampushub/data/core/school_cache_database.dart';
+import 'package:hatucampushub/data/core/school_endpoints.dart';
 import 'package:hatucampushub/data/core/school_errors.dart';
+import 'package:hatucampushub/data/core/school_parser.dart';
 import 'package:hatucampushub/data/core/school_session.dart';
 import 'package:hatucampushub/data/core/semester_importer.dart';
 import 'package:hatucampushub/data/core/student_profile.dart';
@@ -97,6 +99,8 @@ class _School implements SchoolDataSource {
   final calls = <(String, int)>[];
   Future<SchoolSession> Function(String)? nextLogin;
   Future<FeatureResponse> Function(SchoolSession, CancelToken)? feature;
+  Future<FeatureResponse> Function(String, SchoolSession, CancelToken)?
+  featureByPath;
   Future<void> Function(int? week, CancelToken? cancelToken)? beforeTimetable;
   int loginCount = 0;
 
@@ -114,8 +118,13 @@ class _School implements SchoolDataSource {
     SchoolSession session, {
     Map<String, String> params = const {},
     CancelToken? cancelToken,
-  }) async =>
-      feature?.call(session, cancelToken!) ?? FeatureResponse({'code': '1'});
+  }) async {
+    if (featureByPath != null) {
+      return featureByPath!(path, session, cancelToken!);
+    }
+    return feature?.call(session, cancelToken!) ??
+        FeatureResponse({'code': '1'});
+  }
 
   @override
   Future<StudentProfile> profile(
@@ -1026,6 +1035,200 @@ void main() {
     expect(school.loginCount, 2);
     expect(featureReads, 2);
     expect(app.state.authenticated, isTrue);
+  });
+
+  test('未授权访问且控制端点探测失败时使全局会话失效且不递归探测', () async {
+    await app.initialize();
+    await app.importFromWeb('first', 'password');
+    await app.resolveSaveCredentials(true);
+    var probeCalls = 0;
+    String? probedToken;
+    school.featureByPath = (path, session, _) async {
+      if (path == SchoolEndpoints.sessionProbePath) {
+        probeCalls++;
+        probedToken = session.token;
+        SchoolParser.envelope('{"code":"0","Msg":"未授权访问：/currentTerm"}');
+      }
+      SchoolParser.envelope(
+        '{"code":"0","Msg":"未授权访问：/student/getAcademicProgress"}',
+      );
+      return FeatureResponse({'code': '1'});
+    };
+
+    await expectLater(
+      app.requestFeature(
+        '/student/getAcademicProgress',
+        const {},
+        validate: _validate,
+      ),
+      throwsA(isA<SchoolAuthenticationException>()),
+    );
+    expect(probeCalls, 1);
+    expect(probedToken, 'initial');
+    expect(app.state.authenticated, isFalse);
+    expect(app.state.requiresLogin, isTrue);
+    expect(await sessions.load('first'), isNull);
+    expect(school.loginCount, 1);
+  });
+
+  test('未授权访问但控制端点探测成功时仅抛不可用异常且保持会话有效', () async {
+    await app.initialize();
+    await app.importFromWeb('first', 'password');
+    await app.resolveSaveCredentials(true);
+    var probeCalls = 0;
+    school.featureByPath = (path, session, _) async {
+      if (path == SchoolEndpoints.sessionProbePath) {
+        probeCalls++;
+        expect(session.token, 'initial');
+        return FeatureResponse({
+          'code': '1',
+          'data': [
+            {'semesterId': '2099-2100-1'},
+          ],
+        });
+      }
+      SchoolParser.envelope(
+        '{"code":"0","Msg":"未授权访问：/student/getAcademicProgress"}',
+      );
+      return FeatureResponse({'code': '1'});
+    };
+
+    await expectLater(
+      app.requestFeature(
+        '/student/getAcademicProgress',
+        const {},
+        validate: _validate,
+      ),
+      throwsA(
+        isA<SchoolResponseException>().having(
+          (error) => error.problem,
+          'problem',
+          SchoolResponseProblem.unavailable,
+        ),
+      ),
+    );
+    expect(probeCalls, 1);
+    expect(app.state.authenticated, isTrue);
+    expect(app.state.requiresLogin, isFalse);
+    expect(await sessions.load('first'), 'initial');
+    expect(school.loginCount, 1);
+  });
+
+  test('多个并发请求同时遇到未授权访问时仅触发一次控制端点探测', () async {
+    await app.initialize();
+    await app.importFromWeb('first', 'password');
+    var probeCalls = 0;
+    final probeGate = Completer<FeatureResponse>();
+    school.featureByPath = (path, session, _) async {
+      if (path == SchoolEndpoints.sessionProbePath) {
+        probeCalls++;
+        return probeGate.future;
+      }
+      SchoolParser.envelope('{"code":"0","Msg":"未授权访问：$path"}');
+      return FeatureResponse({'code': '1'});
+    };
+
+    final futures = [
+      app.requestFeature(
+        '/student/getAcademicProgress',
+        const {},
+        validate: _validate,
+      ),
+      app.requestFeature('/student/getRelearn', const {}, validate: _validate),
+      app.requestFeature(
+        '/student/ScoreRanking',
+        const {},
+        validate: _validate,
+      ),
+    ];
+    final checks = [
+      for (final future in futures)
+        expectLater(
+          future,
+          throwsA(
+            isA<SchoolResponseException>().having(
+              (error) => error.problem,
+              'problem',
+              SchoolResponseProblem.unavailable,
+            ),
+          ),
+        ),
+    ];
+
+    // 等待全部并发请求进入共享探测阶段。
+    for (var i = 0; i < 6; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(probeCalls, 1);
+
+    probeGate.complete(FeatureResponse({'code': '1', 'data': const []}));
+    await Future.wait(checks);
+    expect(probeCalls, 1);
+    expect(app.state.authenticated, isTrue);
+    expect(app.state.requiresLogin, isFalse);
+  });
+
+  test('并发请求中会话已失效时迟到的成功探测仍按认证失效处理', () async {
+    await app.initialize();
+    await app.importFromWeb('first', 'password');
+    final probeStarted = Completer<void>();
+    final probeGate = Completer<FeatureResponse>();
+    school.featureByPath = (path, session, _) async {
+      if (path == SchoolEndpoints.sessionProbePath) {
+        probeStarted.complete();
+        return probeGate.future;
+      }
+      if (path == '/student/getRelearn') {
+        throw const SchoolAuthenticationException();
+      }
+      SchoolParser.envelope('{"code":"0","Msg":"未授权访问：$path"}');
+      return FeatureResponse({'code': '1'});
+    };
+
+    final waiting = expectLater(
+      app.requestFeature(
+        '/student/getAcademicProgress',
+        const {},
+        validate: _validate,
+      ),
+      throwsA(isA<SchoolAuthenticationException>()),
+    );
+    await probeStarted.future;
+
+    await expectLater(
+      app.requestFeature('/student/getRelearn', const {}, validate: _validate),
+      throwsA(isA<SchoolAuthenticationException>()),
+    );
+    expect(app.state.authenticated, isFalse);
+    expect(app.state.requiresLogin, isTrue);
+
+    probeGate.complete(FeatureResponse({'code': '1', 'data': const []}));
+    await waiting;
+  });
+
+  test('直接请求控制端点 /currentTerm 返回未授权时不递归探测并直接失效会话', () async {
+    await app.initialize();
+    await app.importFromWeb('first', 'password');
+    var probeCalls = 0;
+    school.featureByPath = (path, session, _) async {
+      if (path == SchoolEndpoints.sessionProbePath) {
+        probeCalls++;
+        SchoolParser.envelope('{"code":"0","Msg":"未授权访问：/currentTerm"}');
+      }
+      return FeatureResponse({'code': '1'});
+    };
+
+    await expectLater(
+      app.requestFeature(
+        SchoolEndpoints.sessionProbePath,
+        const {},
+        validate: _validate,
+      ),
+      throwsA(isA<SchoolAuthenticationException>()),
+    );
+    expect(probeCalls, 1);
+    expect(app.state.authenticated, isFalse);
+    expect(app.state.requiresLogin, isTrue);
   });
 
   test('Riverpod publishes the restored state and completed login', () async {

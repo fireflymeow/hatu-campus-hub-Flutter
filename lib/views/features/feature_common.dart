@@ -231,10 +231,18 @@ class FeatureStatusCard extends StatelessWidget {
 }
 
 class FeatureDetailRow extends StatelessWidget {
-  const FeatureDetailRow({super.key, required this.label, required this.value});
+  const FeatureDetailRow({
+    super.key,
+    required this.label,
+    required this.value,
+    this.trailing,
+    this.onPressed,
+  });
 
   final String label;
   final String value;
+  final Widget? trailing;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
@@ -252,6 +260,137 @@ class FeatureDetailRow extends StatelessWidget {
             .of(context)
             .copyWith(color: colorScheme.onSurface),
       ),
+      trailing: trailing,
+      onPressed: onPressed,
+    );
+  }
+}
+
+void listenSchoolAuthRecovery(WidgetRef ref, VoidCallback onRecovered) {
+  ref.listen<(bool, String)?>(
+    appStateProvider.select((s) {
+      final a = s.value;
+      return a == null ? null : (a.authenticated, a.account);
+    }),
+    (previous, next) {
+      if (previous != null &&
+          next != null &&
+          !previous.$1 &&
+          next.$1 &&
+          previous.$2 == next.$2 &&
+          next.$2.isNotEmpty) {
+        onRecovered();
+      }
+    },
+  );
+}
+
+String featureValueOrDash(AppLocalizations l10n, String value) =>
+    value.trim().isEmpty ? l10n.featureFieldDash : value.trim();
+
+class FeatureInfoCard extends StatelessWidget {
+  const FeatureInfoCard({
+    super.key,
+    required this.title,
+    this.badge,
+    this.badgeColor,
+    this.fields = const [],
+    this.onPressed,
+    this.footer,
+  });
+
+  final String title;
+  final String? badge;
+  final Color? badgeColor;
+  final List<(String, String)> fields;
+  final VoidCallback? onPressed;
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final colorScheme = context.colorScheme;
+    final hasBadge = badge != null && badge!.trim().isNotEmpty;
+    return Card(
+      radius: AppCorner.lg,
+      inert: onPressed == null,
+      padding: figureCardPadding,
+      onPressed: onPressed,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 6,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Expanded(
+                child: Text(
+                  title.trim().isEmpty ? l10n.featureFieldDash : title.trim(),
+                  style: AppTextStyle.headline
+                      .of(context)
+                      .copyWith(color: colorScheme.onSurface),
+                ),
+              ),
+              if (hasBadge)
+                Text(
+                  badge!.trim(),
+                  style: AppTextStyle.subheadline
+                      .of(context, emphasized: true)
+                      .toTabular
+                      .copyWith(color: badgeColor ?? colorScheme.primary),
+                ),
+            ],
+          ),
+          for (final (label, value) in fields)
+            Text(
+              l10n.executionFieldPairTemplate(
+                label,
+                featureValueOrDash(l10n, value),
+              ),
+              style: AppTextStyle.footnote
+                  .of(context)
+                  .toTabular
+                  .copyWith(color: colorScheme.onSurfaceVariant),
+            ),
+          if (footer != null) ...[const SizedBox(height: 4), footer!],
+        ],
+      ),
+    );
+  }
+}
+
+class FeatureErrorStatus extends StatelessWidget {
+  const FeatureErrorStatus({
+    super.key,
+    required this.glyph,
+    required this.label,
+    required this.authFailure,
+    required this.onRetry,
+    required this.onRelogin,
+  });
+
+  final Glyph glyph;
+  final String label;
+  final bool authFailure;
+  final VoidCallback onRetry;
+  final VoidCallback onRelogin;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return NullStatus(
+      label: label,
+      illustration: FeatureIllustration(glyph, isError: true),
+      action: authFailure
+          ? FilledButton(
+              onPressed: onRelogin,
+              child: Text(l10n.coreActionRelogin),
+            )
+          : FilledButton(
+              onPressed: onRetry,
+              child: Text(l10n.featureRetrySync),
+            ),
     );
   }
 }

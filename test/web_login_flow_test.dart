@@ -237,18 +237,23 @@ void main() {
       await _settle(tester);
     }
 
-    await select(_l10n.loginUaSystemDefault);
+    expect(
+      view.params.initialSettings?.userAgent,
+      WebLoginUserAgent.dingTalk.value,
+    );
+    await select(_l10n.loginUaDingtalk);
     expect(view.controller.reloads, 0);
+    await select(_l10n.loginUaSystemDefault);
+    expect((await ua.read()).preset, WebLoginUserAgent.system);
+    expect(view.controller.settings?.userAgent, 'test-system-agent');
+    expect(view.controller.settings?.allowFileAccess, isFalse);
+    expect(view.controller.reloads, 1);
     await select(_l10n.loginUaDingtalk);
     expect((await ua.read()).preset, WebLoginUserAgent.dingTalk);
     expect(
       view.controller.settings?.userAgent,
       WebLoginUserAgent.dingTalk.value,
     );
-    expect(view.controller.settings?.allowFileAccess, isFalse);
-    expect(view.controller.reloads, 1);
-    await select(_l10n.loginUaSystemDefault);
-    expect(view.controller.settings?.userAgent, 'test-system-agent');
     expect(view.controller.reloads, 2);
 
     await select(_l10n.loginUaCustom);
@@ -291,20 +296,20 @@ void main() {
         ..failReload = !failSettings;
       await tester.tap(find.byTooltip(_l10n.loginUaTitle));
       await _settle(tester);
-      await tester.tap(find.text(_l10n.loginUaDingtalk));
+      await tester.tap(find.text(_l10n.loginUaSystemDefault));
       await _settle(tester);
 
       expect(find.text(_l10n.loginErrorUaPreference), findsOneWidget);
       final expected = failSettings
-          ? WebLoginUserAgent.system
-          : WebLoginUserAgent.dingTalk;
+          ? WebLoginUserAgent.dingTalk
+          : WebLoginUserAgent.system;
       expect((await WebLoginUserAgentStore(store).read()).preset, expected);
       await tester.tap(find.byTooltip(_l10n.loginUaTitle));
       await _settle(tester);
       final menu = tester.widget<PopupMenu>(find.byType(PopupMenu));
       expect(
         menu.items.where((item) => item.checked == true).single.label,
-        failSettings ? _l10n.loginUaSystemDefault : _l10n.loginUaDingtalk,
+        failSettings ? _l10n.loginUaDingtalk : _l10n.loginUaSystemDefault,
       );
     });
   }

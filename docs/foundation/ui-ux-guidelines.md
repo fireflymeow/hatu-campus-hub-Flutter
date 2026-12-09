@@ -606,7 +606,7 @@ flutter test test/ui/icons --dart-define=EXPORT_PREVIEWS=true
    - 启用 `use-escaping: true` 时，含 `{placeholder}` 的消息内若需字面单引号 `'` 必须双写为 `''`，并优先使用中文引号 `「」` 替代英文单引号；所有带占位符的键须提供 `@key` 与 `placeholders` 类型声明（`String` / `int` / `double`）。
 5. **存量收敛机制（`test/lint/architecture_and_ui_rules_test.dart`）**：
    - 守卫会对 `lib/` 下界面文件中的硬编码中文字符串进行静态检查；
-   - 当前共有 **19 个历史视图文件（累计 326 处字符串基线，记录于 `_legacyChineseStringBaseline`）** 暂存于存量白名单，**基线只减不增**——任何新写文件与已清零文件若出现硬编码中文将直接导致 lint 测试失败；修改存量文件时需同步将对应文案迁入 `lib/l10n/app_zh.arb`、运行 `flutter gen-l10n` 并按真实剩余数下调基线。
+   - 当前共有 **2 个历史视图文件（累计 14 处字符串基线，记录于 `_legacyChineseStringBaseline`）** 暂存于存量白名单，**基线只减不增**——任何新写文件与已清零文件若出现硬编码中文将直接导致 lint 测试失败；修改存量文件时需同步将对应文案迁入 `lib/l10n/app_zh.arb`、运行 `flutter gen-l10n` 并按真实剩余数下调基线。
 
 ---
 
