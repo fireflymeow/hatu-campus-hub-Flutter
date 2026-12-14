@@ -9,6 +9,8 @@ import 'package:hatucampushub/data/plugins/plugin_package.dart';
 File _resolvePluginFile(String fileName) {
   final direct = File('plugins/$fileName');
   if (direct.existsSync()) return direct;
+  final nested = File('worker/hatu-campus-hub/plugins/$fileName');
+  if (nested.existsSync()) return nested;
   throw StateError('无法定位官方插件文件: plugins/$fileName');
 }
 

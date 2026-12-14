@@ -117,7 +117,7 @@
   - `detach(activity)` 时仅当 `!activity.isChangingConfigurations` 才取消正在等待的权限或选择器 `Result`，保证屏幕旋转/配置变更不中断用户操作。
 - **备份隔离与混淆规则**：
   - `AndroidManifest.xml` 设置 `android:allowBackup="false"` 与 `android:dataExtractionRules="@xml/data_extraction_rules"`（排除 `file:school-data/` 与全部 `sharedpref`）。
-  - Release 开启 `isMinifyEnabled = true` 与 `isShrinkResources = true`，`android/app/proguard-rules.pro` 保留了 `com.fireflyneko.hatucampushub.**`、`io.flutter.**`、`com.pichillilorenzo.flutter_inappwebview_android.**`、`@JavascriptInterface`、`com.it_nomads.fluttersecurestorage.**`、`com.google.crypto.tink.**`、`androidx.security.crypto.**`、`dev.fluttercommunity.plus.**`、`com.github.dart_lang.jni.**`、`eu.simonbinder.sqlite3_flutter_libs.**`。（注：`build.gradle.kts` 已支持通过未入库的签名属性文件与密钥库创建正式 `release` 签名；在干净源码 checkout 或签名属性文件缺失时，`release` 回退到 `debug` 签名；签名属性文件存在但缺少必填字段或指向的密钥库不存在时，构建直接失败。）
+  - Release 开启 `isMinifyEnabled` 与 `isShrinkResources`，具体保留规则见 [ProGuard 配置](../../android/app/proguard-rules.pro)。正式发布必须提供有效的签名配置和密钥库。没有签名配置时，构建默认失败。只有本地验收快照和每夜版显式启用 `allowDebugReleaseSigning`，产物仅供测试。
 - **核心工具链版本锁定（严禁降级）**：
   - AGP `9.3.1`、Kotlin `2.4.20`（`android/settings.gradle.kts`）、Gradle `9.5.0`（`gradle-wrapper.properties`）、`minSdk = 26`、`compileOptions / jvmTarget = 17`、`androidx.core:core:1.17.0`。
   - `flutter_inappwebview: 6.2.0-beta.3`（`6.1.x` 仍引用 AGP 9 已移除的 `proguard-android.txt`，禁止降级）。

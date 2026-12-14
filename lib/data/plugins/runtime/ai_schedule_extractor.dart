@@ -16,28 +16,128 @@ abstract final class AiScheduleExtractor {
   }) {
     final providerCode = providerScript?.trim() ?? '';
     final timerCode = timerScript?.trim() ?? '';
-    return '''
-(async function () {
-  let providerRes = '';
-  ${providerCode.isEmpty ? '' : '$providerCode\n'}
-  if (typeof scheduleHtmlProvider === 'function') {
-    providerRes = await Promise.resolve(scheduleHtmlProvider());
-  }
-  if (typeof providerRes !== 'string' || !providerRes.trim()) {
-    providerRes = document.documentElement ? document.documentElement.outerHTML : '';
-  }
-  let timerResult = null;
-  ${timerCode.isEmpty ? '' : '''
-  try {
-    $timerCode
-    if (typeof scheduleTimer === 'function') {
-      timerResult = await Promise.resolve(scheduleTimer({ providerRes }));
+    final timerRunnerDecl = timerCode.isEmpty
+        ? ''
+        : '''
+  async function __runTimer(providerRes) {
+    try {
+      $timerCode
+      if (typeof scheduleTimer === 'function') {
+        return await Promise.resolve(scheduleTimer({ providerRes }));
+      }
+      return null;
+    } catch (err) {
+      return { __timerError: String(err) };
     }
-  } catch (err) {
-    timerResult = { __timerError: String(err) };
   }
-  '''}
-  return JSON.stringify({ html: providerRes, timerResult: timerResult });
+''';
+    final timerInvocation = timerCode.isEmpty
+        ? 'null'
+        : 'await __runTimer(providerRes)';
+    return '''
+(function () {
+  async function __runProvider() {
+    let providerRes = '';
+    ${providerCode.isEmpty ? '' : '$providerCode\n'}
+    if (typeof scheduleHtmlProvider === 'function') {
+      providerRes = await Promise.resolve(scheduleHtmlProvider());
+    }
+    if (typeof providerRes !== 'string' || !providerRes.trim()) {
+      providerRes = document.documentElement ? document.documentElement.outerHTML : '';
+    }
+    return providerRes;
+  }
+$timerRunnerDecl  return (async function () {
+    'use strict';
+    const __win = typeof window !== 'undefined' ? window : globalThis;
+    const __nav = typeof navigator !== 'undefined' ? navigator : null;
+    const __xhrProto = typeof XMLHttpRequest !== 'undefined' ? XMLHttpRequest.prototype : null;
+    const __hasOwnSendBeacon = __nav ? Object.prototype.hasOwnProperty.call(__nav, 'sendBeacon') : false;
+    const __origSendBeacon = __nav ? __nav.sendBeacon : undefined;
+    const __origWebSocket = __win ? __win.WebSocket : undefined;
+    const __origFetch = __win ? __win.fetch : undefined;
+    const __origXhrOpen = __xhrProto ? __xhrProto.open : undefined;
+    const __origin = (typeof location !== 'undefined' && location && location.origin) ? location.origin : '';
+    const __baseHref = (typeof location !== 'undefined' && location && location.href) ? location.href : '';
+    const __isSafeSameOriginUrl = (rawInput) => {
+      try {
+        let target = rawInput;
+        if (target && typeof target === 'object' && 'url' in target) {
+          target = target.url;
+        }
+        if (typeof target !== 'string') return false;
+        const trimmed = target.trim();
+        if (!trimmed || trimmed.startsWith('//') || trimmed.includes('\\\\')) return false;
+        const resolved = new URL(trimmed, __baseHref);
+        if (resolved.protocol !== 'https:' && resolved.protocol !== location.protocol) return false;
+        return __origin !== '' && resolved.origin === __origin;
+      } catch (_) {
+        return false;
+      }
+    };
+    try {
+      if (__nav) {
+        try {
+          Object.defineProperty(__nav, 'sendBeacon', {
+            configurable: true,
+            writable: true,
+            value: function () { return false; },
+          });
+        } catch (_) {}
+      }
+      if (__win) {
+        try {
+          __win.WebSocket = function () {
+            throw new Error('WebSocket blocked during timetable extraction');
+          };
+        } catch (_) {}
+        if (typeof __origFetch === 'function') {
+          try {
+            __win.fetch = function (input, init) {
+              if (!__isSafeSameOriginUrl(input)) {
+                return Promise.reject(new Error('Cross-origin fetch blocked during timetable extraction'));
+              }
+              return __origFetch.call(this, input, init);
+            };
+          } catch (_) {}
+        }
+      }
+      if (__xhrProto && typeof __origXhrOpen === 'function') {
+        try {
+          __xhrProto.open = function (method, url) {
+            if (!__isSafeSameOriginUrl(url)) {
+              throw new Error('Cross-origin XHR blocked during timetable extraction');
+            }
+            return __origXhrOpen.apply(this, arguments);
+          };
+        } catch (_) {}
+      }
+      const providerRes = await __runProvider();
+      const timerResult = $timerInvocation;
+      return JSON.stringify({ html: providerRes, timerResult: timerResult });
+    } finally {
+      if (__nav) {
+        try {
+          if (__hasOwnSendBeacon) {
+            Object.defineProperty(__nav, 'sendBeacon', {
+              configurable: true,
+              writable: true,
+              value: __origSendBeacon,
+            });
+          } else {
+            delete __nav.sendBeacon;
+          }
+        } catch (_) {}
+      }
+      if (__win) {
+        try { __win.WebSocket = __origWebSocket; } catch (_) {}
+        try { __win.fetch = __origFetch; } catch (_) {}
+      }
+      if (__xhrProto && typeof __origXhrOpen === 'function') {
+        try { __xhrProto.open = __origXhrOpen; } catch (_) {}
+      }
+    }
+  })();
 })();
 ''';
   }

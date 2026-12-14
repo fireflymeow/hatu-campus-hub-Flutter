@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 import 'dart:ui' show Locale;
 
 import 'package:dio/dio.dart';
@@ -275,6 +277,7 @@ class PluginRepoClient {
               connectTimeout: const Duration(seconds: 12),
               receiveTimeout: const Duration(seconds: 15),
               followRedirects: false,
+              maxRedirects: 0,
             ),
           );
 
@@ -327,6 +330,9 @@ class PluginRepoClient {
     }
     final bytes = await _downloadBytes(trimmedUrl);
     final text = utf8.decode(bytes);
+    if (exceedsJsonNestingDepth(text)) {
+      throw FormatException(_l10n.pluginRepoIndexJsonInvalid);
+    }
     Object? decoded;
     try {
       decoded = jsonDecode(text);
@@ -341,12 +347,14 @@ class PluginRepoClient {
   }
 
   Future<List<int>> _downloadBytes(String url) async {
-    final Response<List<int>> response;
+    final cancelToken = CancelToken();
+    final Response<ResponseBody> response;
     try {
-      response = await _dio.get<List<int>>(
+      response = await _dio.get<ResponseBody>(
         url,
+        cancelToken: cancelToken,
         options: Options(
-          responseType: ResponseType.bytes,
+          responseType: ResponseType.stream,
           followRedirects: false,
           maxRedirects: 0,
           validateStatus: (_) => true,
@@ -357,19 +365,90 @@ class PluginRepoClient {
         _l10n.pluginRepoNetworkFailed(e.message ?? e.type.name),
       );
     }
+    final body = response.data;
+    void abortStream(String reason) {
+      if (!cancelToken.isCancelled) {
+        cancelToken.cancel(reason);
+      }
+      if (body != null) {
+        unawaited(
+          body.stream
+              .listen((_) {}, onError: (Object _) {})
+              .cancel()
+              .catchError((Object _) {}),
+        );
+      }
+    }
+
     final code = response.statusCode ?? 0;
     if (code >= 300 && code < 400) {
+      abortStream('redirect rejected');
       throw FormatException(_l10n.pluginRepoRedirectRejected(code));
     }
     if (code < 200 || code >= 300) {
+      abortStream('http error $code');
       throw FormatException(_l10n.pluginRepoHttpError(code));
     }
-    final bytes = response.data ?? const <int>[];
-    if (bytes.isEmpty) {
+    final contentLengthRaw = response.headers
+        .value(Headers.contentLengthHeader)
+        ?.trim();
+    final declaredLength = contentLengthRaw == null
+        ? null
+        : int.tryParse(contentLengthRaw);
+    if (declaredLength != null && declaredLength > maxPackageBytes) {
+      abortStream('content-length exceeded');
+      throw FormatException(_l10n.pluginRepoDownloadTooLarge);
+    }
+    if (body == null) {
       throw FormatException(_l10n.pluginRepoEmptyResponse);
     }
-    if (bytes.length > maxPackageBytes) {
-      throw FormatException(_l10n.pluginRepoDownloadTooLarge);
+
+    final builder = BytesBuilder(copy: false);
+    var totalBytes = 0;
+    final completer = Completer<List<int>>();
+    late final StreamSubscription<Uint8List> subscription;
+    subscription = body.stream.listen(
+      (chunk) {
+        totalBytes += chunk.length;
+        if (totalBytes > maxPackageBytes) {
+          if (!completer.isCompleted) {
+            completer.completeError(
+              FormatException(_l10n.pluginRepoDownloadTooLarge),
+            );
+          }
+          if (!cancelToken.isCancelled) {
+            cancelToken.cancel('maxPackageBytes exceeded');
+          }
+          unawaited(subscription.cancel().catchError((Object _) {}));
+          return;
+        }
+        builder.add(chunk);
+      },
+      onDone: () {
+        if (!completer.isCompleted) {
+          completer.complete(builder.takeBytes());
+        }
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        if (!completer.isCompleted) {
+          if (error is DioException) {
+            completer.completeError(
+              FormatException(
+                _l10n.pluginRepoNetworkFailed(error.message ?? error.type.name),
+              ),
+              stackTrace,
+            );
+          } else {
+            completer.completeError(error, stackTrace);
+          }
+        }
+      },
+      cancelOnError: true,
+    );
+
+    final bytes = await completer.future;
+    if (bytes.isEmpty) {
+      throw FormatException(_l10n.pluginRepoEmptyResponse);
     }
     return bytes;
   }

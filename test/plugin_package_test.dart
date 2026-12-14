@@ -155,6 +155,12 @@ Map<String, dynamic> _hookDomain() => {
 Map<String, dynamic> _featureSuiteJson({
   List<Map<String, dynamic>>? preferences,
 }) => _suiteJson(
+  permissions: const [
+    'network:portal.example.edu.cn',
+    'webview:login',
+    'storage:export',
+    'navigation:jump',
+  ],
   contributes: {
     ..._featureSectionsDomain(),
     ..._extensionsDomain(
@@ -185,7 +191,7 @@ Map<String, dynamic> _academicSuiteJson({
   author: '高校适配组',
   version: '2.0.1-beta.1',
   description: '示例高校教务课表插件。',
-  permissions: const ['network:jw.example.edu.cn'],
+  permissions: const ['network:jw.example.edu.cn', 'webview:login'],
   allowedHosts: const ['jw.example.edu.cn'],
   contributes: {
     ..._timetableDomain(webLoginUrl: webLoginUrl, apiBaseUrl: apiBaseUrl),
@@ -201,7 +207,7 @@ Map<String, dynamic> _homeworkSuiteJson({
   id: 'org.demo.homework.yuketang',
   category: 'homework',
   name: '作业演示插件',
-  permissions: const ['network:*.yuketang.cn'],
+  permissions: const ['network:*.yuketang.cn', 'webview:login'],
   allowedHosts: const ['www.yuketang.cn'],
   contributes: _homeworkDomain(
     loginUrl: loginUrl,
@@ -426,6 +432,7 @@ void main() {
     test('effectiveAllowedHosts 自动从功能节点与拓展 URL 提取合法 HTTPS 域名', () {
       final suite = _parse(
         _suiteJson(
+          permissions: const ['network:portal.example.edu.cn', 'webview:login'],
           allowedHosts: const [],
           contributes: {
             'featureSections': [

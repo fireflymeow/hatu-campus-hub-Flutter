@@ -364,7 +364,7 @@ Future<void> _openGenericExternalLink(
       _nonEmptyString(node.config['fallbackUrl']) ??
       _nonEmptyString(node.config['url']);
 
-  if (deepLinkUrl != null) {
+  if (deepLinkUrl != null && isValidDeepLinkUrl(deepLinkUrl)) {
     try {
       await AndroidIntent(action: 'action_view', data: deepLinkUrl).launch();
       if (!context.mounted) return;
@@ -898,6 +898,28 @@ class PluginControlledWebViewPage extends StatefulWidget {
   final List<String> allowedHosts;
   final String? hint;
 
+  @visibleForTesting
+  static InAppWebViewSettings buildControlledSettings() => InAppWebViewSettings(
+    incognito: true,
+    javaScriptEnabled: true,
+    javaScriptBridgeEnabled: false,
+    domStorageEnabled: true,
+    thirdPartyCookiesEnabled: false,
+    javaScriptCanOpenWindowsAutomatically: false,
+    supportMultipleWindows: false,
+    allowFileAccess: false,
+    allowContentAccess: false,
+    allowFileAccessFromFileURLs: false,
+    allowUniversalAccessFromFileURLs: false,
+    mixedContentMode: MixedContentMode.MIXED_CONTENT_NEVER_ALLOW,
+    useShouldOverrideUrlLoading: true,
+    useShouldInterceptRequest: false,
+    regexToCancelSubFramesLoading: r'(?i)^(http|file|content):',
+    transparentBackground: false,
+    disableDefaultErrorPage: false,
+    hardwareAcceleration: true,
+  );
+
   @override
   State<PluginControlledWebViewPage> createState() =>
       _PluginControlledWebViewPageState();
@@ -1044,25 +1066,8 @@ class _PluginControlledWebViewPageState
     }
   }
 
-  InAppWebViewSettings _settings() => InAppWebViewSettings(
-    javaScriptEnabled: true,
-    javaScriptBridgeEnabled: false,
-    domStorageEnabled: true,
-    thirdPartyCookiesEnabled: false,
-    javaScriptCanOpenWindowsAutomatically: false,
-    supportMultipleWindows: false,
-    allowFileAccess: false,
-    allowContentAccess: false,
-    allowFileAccessFromFileURLs: false,
-    allowUniversalAccessFromFileURLs: false,
-    mixedContentMode: MixedContentMode.MIXED_CONTENT_NEVER_ALLOW,
-    useShouldOverrideUrlLoading: true,
-    useShouldInterceptRequest: false,
-    regexToCancelSubFramesLoading: r'(?i)^(http|file|content):',
-    transparentBackground: false,
-    disableDefaultErrorPage: false,
-    hardwareAcceleration: true,
-  );
+  InAppWebViewSettings _settings() =>
+      PluginControlledWebViewPage.buildControlledSettings();
 
   Widget _buildWebView() => InAppWebView(
     initialUrlRequest: URLRequest(
@@ -1124,16 +1129,31 @@ class _PluginControlledWebViewPageState
     },
     onLoadStop: (_, url) {
       if (_closed) return;
+      final target = url?.toString();
       if (mounted) {
         setState(() {
           _loading = false;
-          _openInBrowserUrl.value = url?.toString();
+          if (isAllowedSchoolUrl(
+            target,
+            allowedHosts: _effectiveHosts,
+            isMainFrame: true,
+          )) {
+            _openInBrowserUrl.value = target;
+          }
         });
       }
     },
     onUpdateVisitedHistory: (_, url, _) {
       if (_closed || !mounted) return;
-      _openInBrowserUrl.value = url?.toString();
+      final target = url?.toString();
+      if (!isAllowedSchoolUrl(
+        target,
+        allowedHosts: _effectiveHosts,
+        isMainFrame: true,
+      )) {
+        return;
+      }
+      _openInBrowserUrl.value = target;
     },
     onReceivedError: (_, request, _) {
       if (_closed || request.isForMainFrame != true) return;

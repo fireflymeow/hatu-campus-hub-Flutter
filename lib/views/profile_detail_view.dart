@@ -23,7 +23,6 @@ import 'package:hatucampushub/ui/icons/icons.dart';
 import 'package:hatucampushub/ui/page/page_scaffold.dart';
 import 'package:hatucampushub/views/homework/homework_navigation.dart';
 import 'package:hatucampushub/views/homework/homework_web_port.dart';
-import 'package:hatucampushub/views/homework/homework_web_view.dart';
 import 'package:hatucampushub/views/login/ai_schedule_import_web_view.dart';
 import 'package:hatucampushub/views/settings/settings_list.dart';
 import 'package:prism_ui/prism_ui.dart';
@@ -260,19 +259,11 @@ class _ProfileDetailViewState extends ConsumerState<ProfileDetailView> {
   HomeworkWebPort _webPort(
     String title, {
     Set<String> allowedHttpHostSuffixes = const {},
-  }) =>
-      InAppHomeworkWebPort((uri, userAgent, {required allowAttachments}) async {
-        await BaseNavigator.push<String>(
-          context,
-          HomeworkWebView(
-            title: title,
-            uri: uri,
-            userAgent: userAgent,
-            allowAttachments: allowAttachments,
-            allowedHttpHostSuffixes: allowedHttpHostSuffixes,
-          ),
-        );
-      });
+  }) => InAppHomeworkWebPort.push(
+    context,
+    title: title,
+    allowedHttpHostSuffixes: allowedHttpHostSuffixes,
+  );
 
   List<Widget> _buildPluginSection(
     BuildContext context,

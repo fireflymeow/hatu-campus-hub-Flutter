@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 
 import '../app/app_store.dart';
 import '../homework/homework_controller.dart';
+import '../homework/homework_platform_runner.dart';
 import '../homework/homework_time.dart';
 import '../homework/homework_transport.dart';
 import '../homework/homework_vault_store.dart';
@@ -22,6 +23,7 @@ class ItyxbController extends HomeworkController<ItyxbCourseHomework> {
     HomeworkVaultStore? homeworkVault,
     DateTime Function() clock = DateTime.now,
     AppStore? metaStore,
+    this.clearWebSession,
   }) : repo = repository ?? ItyxbRepository(clock: clock),
        super(
          'ityxb',
@@ -38,6 +40,7 @@ class ItyxbController extends HomeworkController<ItyxbCourseHomework> {
   @override
   bool validCookie(String raw) => ItyxbRepository.cookiePattern.hasMatch(raw);
   final ItyxbRepository repo;
+  final Future<void> Function()? clearWebSession;
   AppStore? _metaStore;
   bool _metaLoaded = false;
   bool _disposed = false;
@@ -275,6 +278,22 @@ class ItyxbController extends HomeworkController<ItyxbCourseHomework> {
     notifyListeners();
   }
 
+  Future<void> _clearWebSessionSafely() async {
+    try {
+      final custom = clearWebSession;
+      if (custom != null) {
+        await custom().timeout(homeworkWebClearTimeout);
+        return;
+      }
+      await clearHomeworkWebOrigins(
+        const ['https://${ItyxbRepository.host}', 'https://ityxb.com'],
+        extraCookieDomains: const ['.${ItyxbRepository.host}', '.ityxb.com'],
+      );
+    } on Object {
+      // WebView 清理失败或超时不阻塞注销。
+    }
+  }
+
   Future<void> logout() async {
     begin(endSession: true);
     _saving.cancel();
@@ -296,8 +315,9 @@ class ItyxbController extends HomeworkController<ItyxbCourseHomework> {
       onError: (Object _, StackTrace _) {},
     );
     final clearMeta = _persistMeta();
+    final clearWeb = _clearWebSessionSafely();
     notifyListeners();
-    await Future.wait([clearVault, clearMeta]);
+    await Future.wait([clearVault, clearMeta, clearWeb]);
   }
 
   @override

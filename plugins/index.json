@@ -80,8 +80,8 @@
       "category": "academic",
       "description": "示例插件：从教务网页导入课表，附带一周示例课表、校历作息、教务网页和常用电话。",
       "downloadUrl": "https://raw.githubusercontent.com/example/hatu-plugins/main/aischedule_demo_suite.hatuplugin.json",
-      "sha256": "6e1978bbe67032baa7e0dc6ebbaf900a5c40b4818964ce976496d7a0dc5804f8",
-      "sizeBytes": 10105,
+      "sha256": "389c195a151177bfa09e5b2ae56ac8e704e30723845cd381716c966b4f8ad887",
+      "sizeBytes": 10126,
       "contributesSummary": [
         "网页导入课表",
         "示例周课表",

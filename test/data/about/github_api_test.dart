@@ -196,4 +196,37 @@ void main() {
     }
     expect(adapter.requests, isEmpty);
   });
+
+  test('createGithubApiDio 禁用重定向并拒绝 3xx 反代跳转响应', () async {
+    final dio = createGithubApiDio();
+    addTearDown(dio.close);
+    expect(dio.options.followRedirects, isFalse);
+    expect(dio.options.maxRedirects, 0);
+
+    final adapter = GithubFakeAdapter((options) {
+      expect(options.followRedirects, isFalse);
+      expect(options.maxRedirects, 0);
+      if (options.uri.host == 'api.github.com') {
+        return ResponseBody.fromString(
+          '',
+          302,
+          headers: const {
+            'location': ['http://127.0.0.1/internal'],
+          },
+        );
+      }
+      if (options.uri.host == 'gh-proxy.com') {
+        return githubJsonResponse([
+          {'ok': true},
+        ]);
+      }
+      return ResponseBody.fromString('', 301);
+    });
+
+    final result = await fetchGithubApiJson(
+      githubTestClient(adapter),
+      '/repos/test',
+    );
+    expect(result.base, 'https://gh-proxy.com/https://api.github.com');
+  });
 }

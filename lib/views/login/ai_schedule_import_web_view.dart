@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
@@ -18,6 +19,30 @@ import 'package:hatucampushub/ui/page/page_scaffold.dart';
 import 'package:hatucampushub/ui/page/web_view_bootstrap.dart';
 import 'package:hatucampushub/ui/page/web_view_open_in_browser.dart';
 import 'package:prism_ui/prism_ui.dart';
+
+/// 判断 `aischedule_js` WebView 的子资源/XHR/Fetch 请求是否应被拦截。
+///
+/// - 提取期间（[extracting] 为 `true`）：严格仅放行命中 [allowedHosts] 的合法 `https://` 请求，
+///   彻底阻断恶意 `jsProvider` / `jsTimer` 在已登录教务页将 Cookie 或 DOM 外传；
+/// - 非提取阶段：拒绝 `http://`、`file://`、`content://` 子资源请求。
+@visibleForTesting
+bool shouldBlockAiScheduleSubresourceRequest({
+  required String url,
+  required List<String> allowedHosts,
+  required bool extracting,
+}) {
+  final trimmed = url.trim();
+  if (extracting) {
+    return !isValidHttpsUrl(trimmed) ||
+        !isAllowedSchoolUrl(
+          trimmed,
+          allowedHosts: allowedHosts,
+          isMainFrame: true,
+        );
+  }
+  final scheme = Uri.tryParse(trimmed)?.scheme.toLowerCase() ?? '';
+  return scheme == 'http' || scheme == 'file' || scheme == 'content';
+}
 
 class AiScheduleImportWebView extends ConsumerStatefulWidget {
   const AiScheduleImportWebView({super.key, required this.suite});
@@ -364,8 +389,9 @@ class _AiScheduleImportWebViewState
         level: BannerLevel.error,
       );
     } finally {
+      _extracting = false;
       if (mounted && !_closed) {
-        setState(() => _extracting = false);
+        setState(() {});
       }
     }
   }
@@ -386,8 +412,25 @@ class _AiScheduleImportWebViewState
         allowUniversalAccessFromFileURLs: false,
         mixedContentMode: MixedContentMode.MIXED_CONTENT_NEVER_ALLOW,
         useShouldOverrideUrlLoading: true,
+        useShouldInterceptRequest: true,
+        regexToCancelSubFramesLoading: r'(?i)^(http|file|content):',
       ),
       onWebViewCreated: (controller) => _webView = controller,
+      shouldInterceptRequest: (_, request) async {
+        final blocked = shouldBlockAiScheduleSubresourceRequest(
+          url: request.url.toString(),
+          allowedHosts: _policy.allowedHosts,
+          extracting: _extracting,
+        );
+        if (!blocked) return null;
+        return WebResourceResponse(
+          contentType: 'text/plain',
+          contentEncoding: 'utf-8',
+          data: Uint8List(0),
+          statusCode: 403,
+          reasonPhrase: 'Forbidden',
+        );
+      },
       shouldOverrideUrlLoading: (_, action) async {
         final url = action.request.url?.toString();
         final allowed = isAllowedSchoolUrl(

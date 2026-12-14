@@ -32,7 +32,6 @@ import 'package:hatucampushub/ui/page/page_scaffold.dart';
 import 'package:hatucampushub/views/features/feature_common.dart';
 import 'package:hatucampushub/views/homework/homework_navigation.dart';
 import 'package:hatucampushub/views/homework/homework_web_port.dart';
-import 'package:hatucampushub/views/homework/homework_web_view.dart';
 import 'package:hatucampushub/views/schedule/schedule_calendar_view.dart';
 import 'package:hatucampushub/views/schedule/schedule_form_sheet.dart';
 import 'package:hatucampushub/views/schedule/schedule_ai_import_view.dart';
@@ -491,19 +490,11 @@ class _ScheduleViewState extends ConsumerState<ScheduleView>
   HomeworkWebPort _webPort(
     String title, {
     Set<String> allowedHttpHostSuffixes = const {},
-  }) =>
-      InAppHomeworkWebPort((uri, userAgent, {required allowAttachments}) async {
-        await BaseNavigator.push<String>(
-          context,
-          HomeworkWebView(
-            title: title,
-            uri: uri,
-            userAgent: userAgent,
-            allowAttachments: allowAttachments,
-            allowedHttpHostSuffixes: allowedHttpHostSuffixes,
-          ),
-        );
-      });
+  }) => InAppHomeworkWebPort.push(
+    context,
+    title: title,
+    allowedHttpHostSuffixes: allowedHttpHostSuffixes,
+  );
 
   Future<void> _openHomeworkItem(ProjectedHomeworkItem item) async {
     final l10n = context.l10n;

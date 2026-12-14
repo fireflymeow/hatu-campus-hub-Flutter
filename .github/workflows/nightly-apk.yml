@@ -1,15 +1,21 @@
 name: Nightly APK
 
 on:
+  workflow_dispatch:
   push:
     branches: [dev]
 
 permissions:
   contents: read
 
+concurrency:
+  group: android-apk
+  queue: max
+  cancel-in-progress: false
+
 jobs:
   apk:
-    name: Build Nightly APK
+    name: 构建每夜版 APK（调试签名，仅供测试）
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
@@ -31,12 +37,15 @@ jobs:
           "$RUNNER_TEMP/flutter/bin/flutter" config --no-analytics
 
       - name: 构建每夜版
+        env:
+          ORG_GRADLE_PROJECT_allowDebugReleaseSigning: 'true'
         run: |
+          test ! -e android/key.properties
           flutter pub get --enforce-lockfile
           version="0.0.0-dev.${GITHUB_RUN_NUMBER}"
           flutter build apk --release --no-pub --build-name="$version" --build-number="$GITHUB_RUN_NUMBER"
           mkdir -p dist
-          cp build/app/outputs/flutter-apk/app-release.apk "dist/湖应通-每夜版-$version.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/湖应通-每夜版-调试签名仅供测试-$version.apk"
           (cd dist && sha256sum -- *.apk > SHA256SUMS.txt)
 
       - name: 停止 Gradle daemon
@@ -50,7 +59,7 @@ jobs:
       - name: 上传每夜版
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: 湖应通-每夜版-dev.${{ github.run_number }}
+          name: 湖应通-每夜版-调试签名仅供测试-dev.${{ github.run_number }}
           path: dist/
           if-no-files-found: error
           compression-level: 0

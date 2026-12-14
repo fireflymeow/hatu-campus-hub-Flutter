@@ -30,6 +30,7 @@ class MemoryWeb implements HomeworkWebPort {
   final refused = <String>{};
   final failing = <String>{};
   Uri? opened;
+  Set<String>? openedAllowedHttpsHosts;
   @override
   Future<List<HomeworkCookie>> cookies(Uri origin) async => [
     for (final entry in (values[origin] ?? const {}).entries)
@@ -54,8 +55,10 @@ class MemoryWeb implements HomeworkWebPort {
     Uri uri,
     String userAgent, {
     bool allowAttachments = false,
+    Set<String>? allowedHttpsHosts,
   }) async {
     opened = uri;
+    openedAllowedHttpsHosts = allowedHttpsHosts;
   }
 }
 

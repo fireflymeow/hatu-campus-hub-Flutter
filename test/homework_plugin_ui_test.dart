@@ -22,6 +22,8 @@ import 'package:hatucampushub/data/ityxb/ityxb_repository.dart';
 import 'package:hatucampushub/data/profile/local_profile_store.dart';
 import 'package:hatucampushub/l10n/l10n.dart';
 import 'package:hatucampushub/views/homework/homework_view.dart';
+import 'package:hatucampushub/views/homework/homework_web_port.dart';
+import 'package:hatucampushub/views/homework/homework_web_view.dart';
 import 'package:hatucampushub/views/profile_detail_view.dart';
 import 'package:hatucampushub/views/settings/account_view.dart';
 import 'package:prism_ui/prism_ui.dart';
@@ -551,6 +553,55 @@ void main() {
     await tester.pump(const Duration(seconds: 4));
     await tester.pumpAndSettle();
   });
+
+  testWidgets(
+    'InAppHomeworkWebPort.push 将 allowedHttpsHosts 透传至 HomeworkWebView',
+    (tester) async {
+      late BuildContext hostContext;
+      await tester.pumpWidget(
+        PrismApp(
+          locale: const Locale('zh'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            AppUiLocalizations.delegate,
+          ],
+          builder: (context, child) => ViewScope(
+            size: MediaQuery.sizeOf(context),
+            isMobile: true,
+            child: child!,
+          ),
+          home: Builder(
+            builder: (context) {
+              hostContext = context;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final port = InAppHomeworkWebPort.push(hostContext, title: '任务详情');
+      final openFuture = port.openTask(
+        Uri.parse('https://hw.example.edu.cn/task/1'),
+        homeworkDesktopUa,
+        allowAttachments: true,
+        allowedHttpsHosts: const {'hw.example.edu.cn'},
+      );
+      await tester.pump();
+
+      final webView = tester.widget<HomeworkWebView>(
+        find.byType(HomeworkWebView),
+      );
+      expect(webView.uri, Uri.parse('https://hw.example.edu.cn/task/1'));
+      expect(webView.allowAttachments, isTrue);
+      expect(webView.allowedHttpsHosts, const {'hw.example.edu.cn'});
+
+      Navigator.of(hostContext).pop();
+      await tester.pumpAndSettle();
+      await openFuture;
+    },
+  );
 }
 
 class _StaticLocalProfile extends LocalProfileNotifier {

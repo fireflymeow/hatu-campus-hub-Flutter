@@ -24,17 +24,21 @@ class _Installed extends InstalledPluginsNotifier {
   void replace(InstalledPluginsState next) => state = AsyncData(next);
 }
 
-HatuPluginSuite _suite(String id, Map<String, Object?> contributions) =>
-    HatuPluginSuite.fromMap({
-      'schemaVersion': 2,
-      'id': id,
-      'name': id,
-      'category': 'feature',
-      'description': '测试',
-      'author': '测试',
-      'version': '1.0.0',
-      'contributes': contributions,
-    });
+HatuPluginSuite _suite(
+  String id,
+  Map<String, Object?> contributions, {
+  List<String> permissions = const [],
+}) => HatuPluginSuite.fromMap({
+  'schemaVersion': 2,
+  'id': id,
+  'name': id,
+  'category': 'feature',
+  'description': '测试',
+  'author': '测试',
+  'version': '1.0.0',
+  if (permissions.isNotEmpty) 'permissions': permissions,
+  'contributes': contributions,
+});
 
 Future<(_Installed, BuildContext, WidgetRef)> _mount(
   WidgetTester tester,
@@ -56,14 +60,18 @@ Future<(_Installed, BuildContext, WidgetRef)> _mount(
       },
     ],
   });
-  final hook = _suite('redirect', {
-    'hooks': [
-      {
-        'target': _source,
-        'click': {'action': 'quickJump', 'target': target},
-      },
-    ],
-  });
+  final hook = _suite(
+    'redirect',
+    {
+      'hooks': [
+        {
+          'target': _source,
+          'click': {'action': 'quickJump', 'target': target},
+        },
+      ],
+    },
+    permissions: const ['navigation:jump'],
+  );
   final installed = _Installed(
     InstalledPluginsState(
       suites: [owner, hook],

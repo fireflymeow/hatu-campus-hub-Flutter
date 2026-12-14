@@ -7,10 +7,12 @@ final _hostAndPort = RegExp(
   r'^(?:[^:/?#\\]+\.[^:/?#\\]+|localhost):\d+(?:[/?#\\]|$)',
   caseSensitive: false,
 );
+final _rawControl = RegExp(r'[\x00-\x1f\x7f]');
 final _control = RegExp(r'[\x00-\x20\x7f]');
 
 Uri? normalizeWebLoginAddress(String? address) {
-  final text = address?.trim() ?? '';
+  if (address == null || _rawControl.hasMatch(address)) return null;
+  final text = address.trim();
   if (text.isEmpty) return null;
   return httpsWebLoginUrl(
     _schemePrefix.hasMatch(text) && !_hostAndPort.hasMatch(text)
@@ -20,7 +22,8 @@ Uri? normalizeWebLoginAddress(String? address) {
 }
 
 Uri? httpsWebLoginUrl(String? url) {
-  final text = url?.trim() ?? '';
+  if (url == null || _rawControl.hasMatch(url)) return null;
+  final text = url.trim();
   if (!text.toLowerCase().startsWith('https://') || _control.hasMatch(text)) {
     return null;
   }
@@ -29,9 +32,19 @@ Uri? httpsWebLoginUrl(String? url) {
   final limit = suffix < 0 ? text.length : suffix;
   final normalized =
       text.substring(0, limit).replaceAll(r'\', '/') + text.substring(limit);
+  final authorityEnd = normalized.indexOf(RegExp(r'[/?#]'), 8);
+  final authority = authorityEnd < 0
+      ? normalized.substring(8)
+      : normalized.substring(8, authorityEnd);
+  if (authority.contains('@')) return null;
   try {
     final uri = Uri.parse(normalized);
-    if (!uri.hasAuthority || uri.host.isEmpty || uri.port > 65535) return null;
+    if (!uri.hasAuthority ||
+        uri.host.isEmpty ||
+        uri.userInfo.isNotEmpty ||
+        uri.port > 65535) {
+      return null;
+    }
     return uri;
   } on FormatException {
     return null;

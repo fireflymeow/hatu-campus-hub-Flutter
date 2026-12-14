@@ -37,21 +37,35 @@ enum FeatureTemplateKind {
   };
 }
 
-const _allowedDeepLinkSchemes = {'https', 'dingtalk', 'intent', 'weixin'};
+const _allowedDeepLinkSchemes = {'https', 'dingtalk', 'weixin'};
+const _maxDeepLinkLength = 2048;
 final _controlCharsPattern = RegExp(r'[\x00-\x20\x7f]');
+final _rawControlCharsPattern = RegExp(r'[\x00-\x1f\x7f]');
 
 bool isValidDeepLinkUrl(String raw) {
+  if (_rawControlCharsPattern.hasMatch(raw)) return false;
   final trimmed = raw.trim();
-  if (trimmed.isEmpty || _controlCharsPattern.hasMatch(trimmed)) return false;
+  if (trimmed.isEmpty ||
+      trimmed.length > _maxDeepLinkLength ||
+      _controlCharsPattern.hasMatch(trimmed)) {
+    return false;
+  }
   final uri = Uri.tryParse(trimmed);
   if (uri == null || !uri.hasScheme) return false;
   final scheme = uri.scheme.toLowerCase();
   if (!_allowedDeepLinkSchemes.contains(scheme)) return false;
   if (scheme == 'https') return isValidHttpsUrl(trimmed);
-  return true;
+  return uri.host.isNotEmpty || uri.path.isNotEmpty;
 }
 
-String? _validateConfigUrls(Object? value, {String path = 'config'}) {
+String? _validateConfigUrls(
+  Object? value, {
+  String path = 'config',
+  int depth = 0,
+}) {
+  if (depth > maxPluginJsonNestingDepth) {
+    return '插件节点配置 JSON 嵌套层级超过上限（$path）';
+  }
   if (value is Map) {
     for (final entry in value.entries) {
       final key = entry.key.toString();
@@ -73,30 +87,52 @@ String? _validateConfigUrls(Object? value, {String path = 'config'}) {
           }
         }
       } else if (val is Map || val is List) {
-        final nestedError = _validateConfigUrls(val, path: nextPath);
+        final nestedError = _validateConfigUrls(
+          val,
+          path: nextPath,
+          depth: depth + 1,
+        );
         if (nestedError != null) return nestedError;
       }
     }
   } else if (value is List) {
     for (var i = 0; i < value.length; i++) {
-      final nestedError = _validateConfigUrls(value[i], path: '$path[$i]');
+      final nestedError = _validateConfigUrls(
+        value[i],
+        path: '$path[$i]',
+        depth: depth + 1,
+      );
       if (nestedError != null) return nestedError;
     }
   }
   return null;
 }
 
-Map<String, dynamic> _freezeConfigMap(Map<dynamic, dynamic> raw) =>
-    Map<String, dynamic>.unmodifiable({
-      for (final entry in raw.entries)
-        entry.key.toString(): _freezeConfigValue(entry.value),
-    });
+Map<String, dynamic> _freezeConfigMap(
+  Map<dynamic, dynamic> raw, {
+  int depth = 0,
+}) {
+  if (depth > maxPluginJsonNestingDepth) {
+    throw const FormatException('插件节点配置 JSON 嵌套层级超过上限');
+  }
+  return Map<String, dynamic>.unmodifiable({
+    for (final entry in raw.entries)
+      entry.key.toString(): _freezeConfigValue(entry.value, depth: depth + 1),
+  });
+}
 
-Object? _freezeConfigValue(Object? value) => switch (value) {
-  Map() => _freezeConfigMap(value),
-  List() => List<Object?>.unmodifiable(value.map(_freezeConfigValue)),
-  _ => value,
-};
+Object? _freezeConfigValue(Object? value, {int depth = 0}) {
+  if (depth > maxPluginJsonNestingDepth) {
+    throw const FormatException('插件节点配置 JSON 嵌套层级超过上限');
+  }
+  return switch (value) {
+    Map() => _freezeConfigMap(value, depth: depth),
+    List() => List<Object?>.unmodifiable(
+      value.map((item) => _freezeConfigValue(item, depth: depth + 1)),
+    ),
+    _ => value,
+  };
+}
 
 /// 单个功能入口节点声明。
 class FeatureNodeSpec {
@@ -196,9 +232,14 @@ class FeatureNodeSpec {
         error: _l10n.pluginFeatureSpecFeatureNodeConfigMustBeObject(id),
       );
     }
-    final config = rawConfig is Map
-        ? _freezeConfigMap(rawConfig)
-        : const <String, dynamic>{};
+    final Map<String, dynamic> config;
+    try {
+      config = rawConfig is Map
+          ? _freezeConfigMap(rawConfig)
+          : const <String, dynamic>{};
+    } on FormatException catch (e) {
+      return (node: null, error: e.message);
+    }
     final urlError = _validateConfigUrls(config);
     if (urlError != null) {
       return (

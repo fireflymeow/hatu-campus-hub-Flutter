@@ -3,6 +3,13 @@ import 'package:dio/dio.dart';
 import '../homework/homework_transport.dart';
 import 'ityxb_repository.dart';
 
+/// 传智登录链路与任务详情页中受信任的域名后缀。
+const ityxbTrustedHttpHostSuffixes = <String>{
+  'ityxb.com',
+  'boxuegu.com',
+  'itcast.cn',
+};
+
 const _ityxbPollInterval = Duration(milliseconds: 600);
 const _ityxbCookieDomain = '.${ItyxbRepository.host}';
 
@@ -92,6 +99,13 @@ class ItyxbWebSession {
     }
   }
 
-  Future<void> openTask(ItyxbTask task) =>
-      port.openTask(task.webUrl, homeworkDesktopUa, allowAttachments: true);
+  Future<void> openTask(
+    ItyxbTask task, {
+    Set<String>? allowedHttpsHosts = ityxbTrustedHttpHostSuffixes,
+  }) => port.openTask(
+    task.webUrl,
+    homeworkDesktopUa,
+    allowAttachments: true,
+    allowedHttpsHosts: allowedHttpsHosts,
+  );
 }

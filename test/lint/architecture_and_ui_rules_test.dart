@@ -55,12 +55,7 @@ const _requiredFoundationFiles = <String>[
   'third_party/prism_ui/VENDORED.md',
 ];
 
-const _rootGovernanceFiles = <String>[
-  'README.md',
-  'CONTRIBUTING.md',
-  'SECURITY.md',
-  'THIRD_PARTY_NOTICES.md',
-];
+const _rootGovernanceFiles = <String>['README.md', 'THIRD_PARTY_NOTICES.md'];
 
 const _textExtensions = <String>{
   '.dart',
@@ -72,6 +67,9 @@ const _textExtensions = <String>{
   '.arb',
   '.py',
 };
+
+const _maxAgentsMdBytes = 20000;
+const _maxPointerStubBytes = 200;
 
 String _normalizePath(String rawPath) {
   final normalized = rawPath.replaceAll(r'\', '/');
@@ -835,7 +833,7 @@ final e = 'fontSize: 12, print("hi")';
     );
   });
 
-  test('规则 6：地基文档与 GPL-3.0 衍生溯源完整性守卫', () {
+  test('规则 6：地基文档、规则单入口与 GPL-3.0 衍生溯源完整性守卫', () {
     final violations = <String>[];
 
     for (final path in _requiredFoundationFiles) {
@@ -847,6 +845,33 @@ final e = 'fontSize: 12, print("hi")';
       if (file.readAsStringSync().trim().isEmpty) {
         violations.add('地基文档为空：$path');
       }
+    }
+
+    final agentsFile = File('AGENTS.md');
+    if (agentsFile.existsSync()) {
+      final byteLength = agentsFile.lengthSync();
+      if (byteLength > _maxAgentsMdBytes) {
+        violations.add(
+          'AGENTS.md 体积为 $byteLength 字节，超过上限 $_maxAgentsMdBytes 字节（需预留余量避免触碰 24KB 截断上限）',
+        );
+      }
+    }
+
+    final claudeFile = File('CLAUDE.md');
+    if (claudeFile.existsSync()) {
+      final content = claudeFile.readAsStringSync();
+      if (!content.contains('AGENTS.md')) {
+        violations.add('CLAUDE.md 必须指向 AGENTS.md，避免规范入口漂移');
+      }
+      if (claudeFile.lengthSync() > _maxPointerStubBytes) {
+        violations.add('CLAUDE.md 体积超过 $_maxPointerStubBytes 字节，禁止双份规范全文重复');
+      }
+    }
+
+    final agentFile = File('AGENT.md');
+    if (agentFile.existsSync() &&
+        !agentFile.readAsStringSync().contains('AGENTS.md')) {
+      violations.add('AGENT.md 必须指向 AGENTS.md');
     }
 
     final noticesFile = File('THIRD_PARTY_NOTICES.md');

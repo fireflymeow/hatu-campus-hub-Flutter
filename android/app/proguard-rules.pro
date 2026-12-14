@@ -1,5 +1,8 @@
-# Keep app entry points, receivers, application, and reflection targets.
--keep class com.fireflyneko.hatucampushub.** { *; }
+# Strip verbose and debug logs in Release builds.
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+}
 
 # Keep Flutter embedding and plugin registration.
 -keep class io.flutter.** { *; }

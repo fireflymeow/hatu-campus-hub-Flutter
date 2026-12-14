@@ -166,6 +166,7 @@ class TimetableCache {
     if (account.trim().isEmpty) {
       throw ArgumentError('Missing timetable account');
     }
+    // 置空 body 并递增 revision 墓碑，防止并发旧写入回填，载荷字节由 secure_delete 与 WAL 截断擦除。
     return _database.replaceEntry(account, _key, null);
   }
 

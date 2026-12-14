@@ -4,7 +4,9 @@ import android.Manifest
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.ClipboardManager
+import android.content.ContentResolver
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -113,7 +115,7 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
                         val fileName = args?.get("fileName") as? String ?: "diagram.png"
                         val bytes = args?.get("bytes") as? ByteArray
                         if (bytes == null || bytes.isEmpty()) {
-                            result.success(false)
+                            main.post { result.success(false) }
                         } else {
                             main.post { startSaveFile(fileName, "image/png", bytes, result) }
                         }
@@ -147,8 +149,8 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
                     else -> main.post { result.notImplemented() }
                 }
             } catch (error: Exception) {
-                Log.e(TAG, "NativeBridge call failed: ${call.method}", error)
-                main.post { result.error("native_bridge_error", error.message, null) }
+                logError("NativeBridge call failed: ${call.method}", error)
+                main.post { result.error("native_bridge_error", errorMessage(error), null) }
             }
         }
     }
@@ -362,7 +364,7 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
                 )
             } catch (error: Throwable) {
                 // 异常必须立即答复并清空队列，避免与后续 onPermissionResult 抢答同一个 Result。
-                Log.e(TAG, "Microphone permission request failed", error)
+                logError("Microphone permission request failed", error)
                 finishMicPermissionRequests(false)
             }
         }
@@ -394,7 +396,7 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
         val recognizer = try {
             SpeechRecognizer.createSpeechRecognizer(app)
         } catch (error: Exception) {
-            Log.w(TAG, "Failed to create SpeechRecognizer, falling back to intent", error)
+            logWarn("Failed to create SpeechRecognizer, falling back to intent", error)
             startSpeechIntentFallback(locale, result)
             return
         }
@@ -484,7 +486,7 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
             destroySpeechRecognizer()
             result.error("permission_denied", null, null)
         } catch (error: Exception) {
-            Log.w(TAG, "SpeechRecognizer.startListening failed, falling back to intent", error)
+            logWarn("SpeechRecognizer.startListening failed, falling back to intent", error)
             destroySpeechRecognizer()
             startSpeechIntentFallback(locale, result)
         }
@@ -512,8 +514,8 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
             result.error("speech_unavailable", null, null)
         } catch (error: Exception) {
             pendingSpeechIntentResult = false
-            Log.e(TAG, "Failed to start fallback speech intent", error)
-            result.error("speech_unavailable", error.message, null)
+            logError("Failed to start fallback speech intent", error)
+            result.error("speech_unavailable", errorMessage(error), null)
         }
     }
 
@@ -543,7 +545,7 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
             try {
                 activeChannel.invokeMethod("onSpeechEvent", payload)
             } catch (error: Exception) {
-                Log.w(TAG, "Failed to dispatch onSpeechEvent", error)
+                logWarn("Failed to dispatch onSpeechEvent", error)
             }
         }
     }
@@ -586,14 +588,15 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
             @Suppress("DEPRECATION")
             current.startActivityForResult(intent, REQUEST_AVATAR)
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to open image picker", error)
+            logError("Failed to open image picker", error)
             pendingAvatarResult = null
             result.success(null)
         }
     }
 
     fun handleShareIntent(intent: Intent) {
-        val text = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+        val rawText = intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()?.trim().orEmpty()
+        val text = truncateShareText(rawText)
         val allUris = shareUris(intent).distinct()
         val uris = allUris.take(MAX_SHARE_ITEMS)
         val excessCount = (allUris.size - uris.size).coerceAtLeast(0)
@@ -655,6 +658,9 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
     }
 
     private fun copySharedUri(uri: Uri, dir: File): SharedCopyResult {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
+            return SharedCopyResult.Failed
+        }
         var target: File? = null
         try {
             val displayName = queryDisplayName(uri)?.trim()?.takeIf { it.isNotEmpty() }
@@ -698,7 +704,7 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
                 ),
             )
         } catch (error: Exception) {
-            Log.w(TAG, "Failed to copy shared content", error)
+            logWarn("Failed to copy shared content", error)
             target?.let { runCatching { it.delete() } }
             return SharedCopyResult.Failed
         }
@@ -753,7 +759,7 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
         try {
             channel?.invokeMethod("onSystemShare", payload)
         } catch (error: Exception) {
-            Log.w(TAG, "Unable to deliver shared content", error)
+            logWarn("Unable to deliver shared content", error)
         }
     }
 
@@ -786,8 +792,15 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
         val copied = mutableListOf<File>()
         try {
             val dir = File(app.cacheDir, "ai_document_input").apply { mkdirs() }
+            val cutoff = System.currentTimeMillis() - MAX_AI_CACHE_AGE_MILLIS
+            dir.listFiles()?.forEach { file ->
+                if (file.isFile && file.lastModified() < cutoff) {
+                    runCatching { file.delete() }
+                }
+            }
             val buffer = ByteArray(32 * 1024)
             val files = uris.map { uri ->
+                check(uri.scheme == ContentResolver.SCHEME_CONTENT) { "invalid_uri_scheme" }
                 val name = queryDisplayName(uri) ?: "document"
                 val target = File.createTempFile("document_", ".tmp", dir).also { copied.add(it) }
                 var size = 0
@@ -841,7 +854,7 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
             @Suppress("DEPRECATION")
             current.startActivityForResult(intent, REQUEST_AI_IMAGE)
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to open AI image picker", error)
+            logError("Failed to open AI image picker", error)
             pendingAiImageResult = null
             pendingAiImageForAvatar = false
             result.success(null)
@@ -875,7 +888,7 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
             @Suppress("DEPRECATION")
             current.startActivityForResult(intent, REQUEST_FONT)
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to open font picker", error)
+            logError("Failed to open font picker", error)
             pendingFontResult = null
             result.success(null)
         }
@@ -901,7 +914,7 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
             @Suppress("DEPRECATION")
             current.startActivityForResult(intent, REQUEST_PLUGIN_FILE)
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to open plugin file picker", error)
+            logError("Failed to open plugin file picker", error)
             pendingPluginFileResult = null
             result.success(null)
         }
@@ -925,7 +938,7 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
             @Suppress("DEPRECATION")
             current.startActivityForResult(intent, REQUEST_SOUL_FILE)
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to open soul file picker", error)
+            logError("Failed to open soul file picker", error)
             pendingSoulFileResult = null
             result.success(null)
         }
@@ -948,13 +961,17 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
             @Suppress("DEPRECATION")
             current.startActivityForResult(intent, REQUEST_MEMORY_BACKUP)
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to open memory backup picker", error)
+            logError("Failed to open memory backup picker", error)
             pendingMemoryBackupResult = null
             result.success(null)
         }
     }
 
     private fun readMemoryBackupText(uri: Uri, result: MethodChannel.Result) {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
+            main.post { result.error("invalid_uri", null, null) }
+            return
+        }
         val name = queryDisplayName(uri).orEmpty()
         val lowerName = name.lowercase()
         if (!lowerName.endsWith(".hatubackup") &&
@@ -982,8 +999,8 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
                 out.toByteArray()
             }
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to read memory backup", error)
-            main.post { result.error("read_failed", error.message, null) }
+            logError("Failed to read memory backup", error)
+            main.post { result.error("read_failed", errorMessage(error), null) }
             return
         }
         if (bytes == null) {
@@ -1004,6 +1021,10 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
     }
 
     private fun readSoulText(uri: Uri, result: MethodChannel.Result) {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
+            main.post { result.error("invalid_uri", null, null) }
+            return
+        }
         val name = queryDisplayName(uri).orEmpty()
         val lowerName = name.lowercase()
         if (!lowerName.endsWith(".md") && !lowerName.endsWith(".markdown")) {
@@ -1029,8 +1050,8 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
                 out.toByteArray()
             }
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to read soul file", error)
-            main.post { result.error("read_failed", error.message, null) }
+            logError("Failed to read soul file", error)
+            main.post { result.error("read_failed", errorMessage(error), null) }
             return
         }
         if (bytes == null) {
@@ -1076,7 +1097,7 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
             @Suppress("DEPRECATION")
             current.startActivityForResult(intent, REQUEST_SAVE_FILE)
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to open save file picker", error)
+            logError("Failed to open save file picker", error)
             pendingSaveFileResult = null
             pendingSaveFileBytes = null
             result.success(false)
@@ -1084,6 +1105,10 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
     }
 
     private fun readPluginText(uri: Uri, result: MethodChannel.Result) {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
+            main.post { result.error("invalid_uri", null, null) }
+            return
+        }
         try {
             val bytes = app.contentResolver.openInputStream(uri)?.use { input ->
                 val out = java.io.ByteArrayOutputStream()
@@ -1105,15 +1130,28 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
                 main.post { result.success(null) }
                 return
             }
-            val text = String(bytes, Charsets.UTF_8)
+            val text = try {
+                Charsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(bytes))
+                    .toString()
+            } catch (_: CharacterCodingException) {
+                main.post { result.error("invalid_encoding", null, null) }
+                return
+            }
             main.post { result.success(text) }
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to read plugin file", error)
-            main.post { result.error("read_failed", error.message, null) }
+            logError("Failed to read plugin file", error)
+            main.post { result.error("read_failed", errorMessage(error), null) }
         }
     }
 
     private fun writeFileUri(uri: Uri, content: ByteArray, result: MethodChannel.Result) {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
+            main.post { result.error("invalid_uri", null, null) }
+            return
+        }
         try {
             app.contentResolver.openOutputStream(uri, "wt")?.use { out ->
                 out.write(content)
@@ -1124,27 +1162,32 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
             }
             main.post { result.success(true) }
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to save file", error)
+            logError("Failed to save file", error)
             main.post { result.success(false) }
         }
     }
 
     private fun copyAvatar(uri: Uri, result: MethodChannel.Result) {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
+            main.post { result.error("invalid_avatar", null, null) }
+            return
+        }
+        var target: File? = null
         try {
             val dir = File(app.filesDir, "profile_avatars").apply { mkdirs() }
-            dir.listFiles()?.forEach { runCatching { it.delete() } }
             val ext = guessExtension(uri, fallback = "img")
-            val target = File(dir, "avatar_${System.currentTimeMillis()}.$ext")
+            val output = File(dir, "avatar_${System.currentTimeMillis()}_${UUID.randomUUID().toString().take(8)}.$ext")
+            target = output
+            var total = 0L
             app.contentResolver.openInputStream(uri)?.use { input ->
-                target.outputStream().use { out ->
+                output.outputStream().use { out ->
                     val buffer = ByteArray(16 * 1024)
-                    var total = 0L
                     while (true) {
                         val read = input.read(buffer)
                         if (read <= 0) break
                         total += read
                         if (total > MAX_AVATAR_BYTES) {
-                            runCatching { target.delete() }
+                            runCatching { output.delete() }
                             main.post { result.error("file_too_large", null, null) }
                             return
                         }
@@ -1153,14 +1196,33 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
                     out.flush()
                 }
             } ?: run {
+                runCatching { output.delete() }
                 main.post { result.success(null) }
                 return
             }
-            main.post { result.success(target.absolutePath) }
+            if (total <= 0L || !isValidImageFile(output)) {
+                runCatching { output.delete() }
+                main.post { result.error("invalid_avatar", null, null) }
+                return
+            }
+            dir.listFiles()?.forEach { file ->
+                if (file.absolutePath != output.absolutePath) {
+                    runCatching { file.delete() }
+                }
+            }
+            main.post { result.success(output.absolutePath) }
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to copy avatar image", error)
-            main.post { result.error("copy_failed", error.message, null) }
+            target?.let { runCatching { it.delete() } }
+            logError("Failed to copy avatar image", error)
+            main.post { result.error("copy_failed", errorMessage(error), null) }
         }
+    }
+
+    private fun isValidImageFile(file: File): Boolean {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        file.inputStream().use { BitmapFactory.decodeStream(it, null, bounds) }
+        val mime = bounds.outMimeType?.lowercase().orEmpty()
+        return bounds.outWidth > 0 && bounds.outHeight > 0 && mime.startsWith("image/")
     }
 
     private fun readAssistantAvatar(uri: Uri, result: MethodChannel.Result) {
@@ -1168,11 +1230,11 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
             val encoded = avatarDataUrl(decodeAssistantAvatar(uri))
             main.post { result.success(encoded) }
         } catch (_: Exception) {
-            main.post { result.error("invalid_avatar", "Cannot read avatar image", null) }
+            main.post { result.error("invalid_avatar", null, null) }
         }
     }
 
-    /** 系统剪贴板里的照片：不是图片或拿不到 URI 时返回 null，由 Dart 侧提示并保留当前头像。 */
+    /** 系统剪贴板里的照片：不是图片或拿不到合法 content URI 时返回 null，由 Dart 侧提示并保留当前头像。 */
     private fun readClipboardAvatar(result: MethodChannel.Result) {
         try {
             val clip = app.getSystemService(ClipboardManager::class.java)?.primaryClip
@@ -1181,19 +1243,20 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
             } else {
                 null
             }
-            if (uri == null) {
+            if (uri == null || uri.scheme != ContentResolver.SCHEME_CONTENT) {
                 main.post { result.success(null) }
                 return
             }
             val encoded = runCatching { avatarDataUrl(decodeAssistantAvatar(uri)) }.getOrNull()
             main.post { result.success(encoded) }
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to read clipboard avatar", error)
+            logError("Failed to read clipboard avatar", error)
             main.post { result.success(null) }
         }
     }
 
     private fun decodeAssistantAvatar(uri: Uri): Bitmap {
+        require(uri.scheme == ContentResolver.SCHEME_CONTENT) { "invalid_uri_scheme" }
         val resolver = app.contentResolver
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             val source = ImageDecoder.createSource(resolver, uri)
@@ -1231,6 +1294,11 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
     }
 
     private fun copyAiImage(uri: Uri, result: MethodChannel.Result) {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
+            main.post { result.error("invalid_image", null, null) }
+            return
+        }
+        var target: File? = null
         try {
             val dir = File(app.cacheDir, "ai_attachments").apply { mkdirs() }
             val cutoff = System.currentTimeMillis() - MAX_AI_CACHE_AGE_MILLIS
@@ -1243,17 +1311,18 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
             val mimeType = resolveImageMimeType(uri, displayName)
             val ext = extensionForMimeType(mimeType)
             val suffix = UUID.randomUUID().toString().take(8)
-            val target = File(dir, "ai_${System.currentTimeMillis()}_$suffix.$ext")
+            val output = File(dir, "ai_${System.currentTimeMillis()}_$suffix.$ext")
+            target = output
             var total = 0L
             app.contentResolver.openInputStream(uri)?.use { input ->
-                target.outputStream().use { out ->
+                output.outputStream().use { out ->
                     val buffer = ByteArray(16 * 1024)
                     while (true) {
                         val read = input.read(buffer)
                         if (read <= 0) break
                         total += read
                         if (total > MAX_AI_IMAGE_BYTES) {
-                            runCatching { target.delete() }
+                            runCatching { output.delete() }
                             main.post { result.error("file_too_large", null, null) }
                             return
                         }
@@ -1262,19 +1331,20 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
                     out.flush()
                 }
             } ?: run {
+                runCatching { output.delete() }
                 main.post { result.success(null) }
                 return
             }
-            if (total <= 0L) {
-                runCatching { target.delete() }
-                main.post { result.error("copy_failed", "empty_image", null) }
+            if (total <= 0L || !isValidImageFile(output)) {
+                runCatching { output.delete() }
+                main.post { result.error("invalid_image", null, null) }
                 return
             }
-            val finalName = displayName ?: target.name
+            val finalName = displayName ?: output.name
             main.post {
                 result.success(
                     mapOf(
-                        "path" to target.absolutePath,
+                        "path" to output.absolutePath,
                         "mimeType" to mimeType,
                         "name" to finalName,
                         "sizeBytes" to total,
@@ -1282,12 +1352,17 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
                 )
             }
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to copy AI image", error)
-            main.post { result.error("copy_failed", error.message, null) }
+            target?.let { runCatching { it.delete() } }
+            logError("Failed to copy AI image", error)
+            main.post { result.error("copy_failed", errorMessage(error), null) }
         }
     }
 
     private fun copyFont(uri: Uri, result: MethodChannel.Result) {
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT) {
+            main.post { result.error("invalid_uri", null, null) }
+            return
+        }
         try {
             val rawName = queryDisplayName(uri) ?: "CustomFont.ttf"
             val dir = File(app.filesDir, "custom_fonts").apply { mkdirs() }
@@ -1345,8 +1420,8 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
                 )
             }
         } catch (error: Exception) {
-            Log.e(TAG, "Failed to copy font file", error)
-            main.post { result.error("copy_failed", error.message, null) }
+            logError("Failed to copy font file", error)
+            main.post { result.error("copy_failed", errorMessage(error), null) }
         }
     }
 
@@ -1407,13 +1482,16 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
     }
 
     private fun launchPackage(packageName: String): Boolean {
+        if (packageName !in ALLOWED_LAUNCH_PACKAGES) {
+            return false
+        }
         return runCatching {
             val intent = app.packageManager.getLaunchIntentForPackage(packageName) ?: return false
             intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             app.startActivity(intent)
             true
         }.getOrElse { error ->
-            Log.w(TAG, "Failed to launch package $packageName", error)
+            logWarn("Failed to launch package $packageName", error)
             false
         }
     }
@@ -1592,9 +1670,41 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
         )
     }
 
+    private fun truncateShareText(text: String): String {
+        if (text.length <= MAX_SHARE_TEXT_CHARS) return text
+        var end = MAX_SHARE_TEXT_CHARS
+        if (Character.isHighSurrogate(text[end - 1])) {
+            end--
+        }
+        return text.substring(0, end)
+    }
+
+    private fun isDebuggable(): Boolean =
+        (app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    private fun logError(message: String, error: Throwable) {
+        if (isDebuggable()) {
+            Log.e(TAG, message, error)
+        } else {
+            Log.e(TAG, "$message (${error::class.java.simpleName})")
+        }
+    }
+
+    private fun logWarn(message: String, error: Throwable) {
+        if (isDebuggable()) {
+            Log.w(TAG, message, error)
+        } else {
+            Log.w(TAG, "$message (${error::class.java.simpleName})")
+        }
+    }
+
+    private fun errorMessage(error: Throwable): String? =
+        if (isDebuggable()) error.message else null
+
     private companion object {
         const val TAG = "NativeBridgeHost"
         const val CHANNEL_NAME = "hatucampushub/native_bridge"
+        val ALLOWED_LAUNCH_PACKAGES = setOf("com.tencent.mm")
         const val REQUEST_RECORD_AUDIO = 806
         const val REQUEST_AVATAR = 911
         const val REQUEST_FONT = 912
@@ -1614,6 +1724,7 @@ internal class NativeBridgeHost(private val app: HatuApplication) {
         const val MAX_AI_IMAGE_BYTES = 8L * 1024 * 1024
         const val MAX_SHARED_DOCUMENT_BYTES = 20L * 1024 * 1024
         const val MAX_SHARE_ITEMS = 5
+        const val MAX_SHARE_TEXT_CHARS = 65_536
         const val MAX_AI_CACHE_AGE_MILLIS = 24L * 60 * 60 * 1000
     }
 }

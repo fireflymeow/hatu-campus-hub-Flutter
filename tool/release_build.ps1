@@ -6,7 +6,7 @@
       拉取最新源码 → 自检并补齐本机缺失环境 → 质量门禁 → 打出 Release APK。
 
 铁律：
-  1. 无视当前本地仓库：每次在 output\source 下全新浅克隆指定分支。
+  1. 无视当前本地仓库：每次在构建根的独立短路径下全新浅克隆指定分支。
   2. 不写入系统/用户环境变量、不写注册表、不装全局工具：
      所有环境变量只在本次进程内生效；缺失的工具链落到 output\env 内。
   3. 先测后用：所有网络源先探测连通性与延迟，再选最快可用的源下载。
@@ -21,7 +21,7 @@
   -SkipBuild       只跑到质量门禁为止，不执行 APK 构建（自检模式）
   -NoMirror        禁用第三方加速代理，只用官方源与官方镜像
   -ForceMavenMirror 即使官方 Maven 探测可用也强制走镜像兜底（国内网络下载卡死时用）
-  -KeepSource      保留上一次的源码克隆目录（默认每次全新克隆）
+  -KeepSource      保留上一次的源码克隆目录（始终保留，绝不重置或删除）
   -NoPause         结束后不等待按键（由 build_release.bat 使用）
 
 维护须知：本文件必须保存为「UTF-8 带 BOM」。Windows PowerShell 5.1
@@ -54,14 +54,16 @@ $script:Utf8Lenient = New-Object System.Text.UTF8Encoding($false, $false)
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RootDir = Split-Path -Parent $ScriptDir
-$OutDir = Join-Path $RootDir 'output'
+. (Join-Path $ScriptDir 'workflow_paths.ps1')
+$BuildContext = New-HatuBuildContext $RootDir -RequireSdk
+$OutDir = $BuildContext.Output
 $LogRootDir = Join-Path $OutDir 'logs'
 $EnvDir = Join-Path $OutDir 'env'
-$SrcParentDir = Join-Path $OutDir 'source'
+$SrcParentDir = $BuildContext.Work
 $DistRootDir = Join-Path $OutDir 'dist'
-$DownloadDir = Join-Path $OutDir 'downloads'
+$DownloadDir = Join-Path $SrcParentDir 'downloads'
 
-$script:RunStamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$script:RunStamp = $BuildContext.Id
 $script:RunLogDir = Join-Path $LogRootDir ("run-$($script:RunStamp)")
 $script:BuildLogFile = Join-Path $script:RunLogDir 'build.log'
 $script:StepTotal = 8
@@ -127,18 +129,6 @@ function Join-PathSafe {
     try { return (Join-Path $Base $Child) } catch { return $null }
 }
 
-function Remove-DirectoryForce {
-    param([Parameter(Mandatory)][string]$Path)
-    if (-not (Test-Exists $Path)) { return $true }
-    for ($i = 1; $i -le 3; $i++) {
-        try { Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop } catch { }
-        if (-not (Test-Exists $Path)) { return $true }
-        try { Invoke-Process -Exe 'cmd.exe' -ArgList @('/c', 'rmdir', '/s', '/q', $Path) -TimeoutSec 180 | Out-Null } catch { }
-        if (-not (Test-Exists $Path)) { return $true }
-        Start-Sleep -Seconds 2
-    }
-    return (-not (Test-Exists $Path))
-}
 
 function Get-ExistingDrives {
     $drives = @()
@@ -177,7 +167,7 @@ function Invoke-Process {
         [int]$TimeoutSec = 0,
         [switch]$Live
     )
-    if (-not $WorkingDirectory) { $WorkingDirectory = (Get-Location).Path }
+    if (-not $WorkingDirectory) { $WorkingDirectory = $BuildContext.Work }
     $token = [guid]::NewGuid().ToString('N')
     $argStr = (@($ArgList) | ForEach-Object { ConvertTo-ArgToken $_ }) -join ' '
     $label = (Split-Path -Leaf $Exe)
@@ -492,27 +482,15 @@ function Get-FreeSpaceGB {
     return [Math]::Round($drive.AvailableFreeSpace / 1GB, 1)
 }
 
-function Enter-BuildLock {
-    $lockPath = Join-Path $OutDir '.build.lock'
-    try {
-        $script:BuildLockStream = [System.IO.File]::Open($lockPath, [System.IO.FileMode]::OpenOrCreate, [System.IO.FileAccess]::ReadWrite, [System.IO.FileShare]::None)
-        $script:BuildLockStream.SetLength(0)
-        $bytes = $script:Utf8Lenient.GetBytes("pid=$PID start=$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')")
-        $script:BuildLockStream.Write($bytes, 0, $bytes.Length)
-        $script:BuildLockStream.Flush()
-    } catch {
-        throw "另一个构建任务正在运行（锁文件：output\.build.lock）。请等待其结束后重试。"
-    }
-}
+. (Join-Path $ScriptDir 'workflow_lock.ps1')
 
 function Exit-BuildLock {
     if ($script:BuildLockStream) {
-        try { $script:BuildLockStream.Dispose() } catch { }
+        $script:BuildLockStream.ReleaseMutex()
+        $script:BuildLockStream.Dispose()
         $script:BuildLockStream = $null
-        Remove-Item -LiteralPath (Join-Path $OutDir '.build.lock') -Force -ErrorAction SilentlyContinue
     }
 }
-
 function Invoke-Preflight {
     Write-Step '预检：系统、磁盘、路径与工具可用性'
 
@@ -524,23 +502,10 @@ function Invoke-Preflight {
     Write-Ok ("PowerShell {0}" -f $PSVersionTable.PSVersion)
 
     $free = Get-FreeSpaceGB -Path $OutDir
-    Write-Info ("脚本所在磁盘剩余空间：{0} GB" -f $free)
+    Write-Info ("构建目录所在磁盘剩余空间：{0} GB" -f $free)
     Assert-True ($free -ge 12) ("磁盘剩余空间不足（{0} GB），至少需要 12 GB 用于工具链与构建缓存" -f $free)
 
-    if ($RootDir -match '[^\x00-\x7F]') {
-        Write-Warn '脚本所在路径包含非 ASCII 字符（中文等），Android NDK / Gradle 偶发失败。'
-        Write-Warn '建议把仓库放到纯英文路径下再运行，例如 D:\build\hatu-campus-hub-Flutter。'
-    }
-
-    $probeFile = Join-Path $OutDir '.write-probe'
-    try {
-        Set-Content -LiteralPath $probeFile -Value 'ok' -Encoding ASCII -ErrorAction Stop
-        Remove-Item -LiteralPath $probeFile -Force
-        Write-Ok '输出目录可写：output\'
-    } catch {
-        throw "output 目录不可写：$($_.Exception.Message)"
-    }
-
+    Write-Ok ("专用构建工作目录：{0}" -f $BuildContext.Work)
     if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
         $script:CurlExe = (Get-Command curl.exe).Source
         Write-Ok 'curl.exe 可用（用于下载与探测）'
@@ -595,7 +560,7 @@ function Resolve-Git {
     }
     Get-RemoteFile -Title '便携版 Git' -Urls $urls -Destination $archive -MinBytes 20MB | Out-Null
     $gitDir = Join-Path $EnvDir 'git'
-    if (Test-Exists $gitDir) { Assert-True (Remove-DirectoryForce -Path $gitDir) '无法清理 output\env\git' }
+    if (Test-Exists $gitDir) { throw "已有工具目录，拒绝覆盖：$gitDir" }
     New-Item -ItemType Directory -Path $gitDir -Force | Out-Null
     Invoke-Checked -Label '解压便携版 Git' -Exe $archive -ArgList @("-o$gitDir", '-y') -TimeoutSec 600 | Out-Null
     $gitExe = Join-Path $gitDir 'cmd\git.exe'
@@ -665,6 +630,7 @@ function Resolve-Flutter {
         $candidates += (Join-PathSafe $base 'flutter\flutter')
     }
     $candidates += (Join-PathSafe $EnvDir 'flutter')
+    if ($BuildContext.PrivateSdk) { $candidates = @($env:FLUTTER_ROOT) }
     $candidates = $candidates | Where-Object { $_ } | Select-Object -Unique
 
     foreach ($candidate in $candidates) {
@@ -681,17 +647,18 @@ function Resolve-Flutter {
         }
     }
 
+    if ($BuildContext.PrivateSdk) { throw '项目 SDK 版本或组件校验失败' }
     Write-Warn ("本机缺少 Flutter {0}，正在安装到 output\env\flutter（约 400 MB）……" -f $expectedVersion)
     $target = Join-Path $EnvDir 'flutter'
     $flutterEndpoints = Get-GitEndpointOrder -GitUrl 'https://github.com/flutter/flutter.git'
-    if (Test-Exists $target) { Remove-Item -LiteralPath $target -Recurse -Force -ErrorAction SilentlyContinue }
+    if (Test-Exists $target) { throw '已存在 Flutter SDK 目录，拒绝清理' }
 
     $cloned = $false
     for ($attempt = 1; $attempt -le [Math]::Min(3, $flutterEndpoints.Count); $attempt++) {
         $gitUrl = $flutterEndpoints[$attempt - 1]
         try {
             Write-Info ("克隆 Flutter SDK ← {0}（第 {1} 次）" -f $gitUrl, $attempt)
-            Assert-True (Remove-DirectoryForce -Path $target) '无法清理 Flutter SDK 目录'
+            if (Test-Exists $target) { throw 'Flutter SDK 目录已存在，拒绝覆盖' }
             Invoke-Checked -Label '克隆 Flutter SDK' -Exe $script:GitExe -WorkingDirectory $EnvDir -TimeoutSec 3600 -Live -ArgList @(
                 '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=120',
                 'clone', '--depth', '1', '--branch', $expectedVersion, '--single-branch', $gitUrl, $target
@@ -750,6 +717,7 @@ function Resolve-Jdk {
         if (Test-Exists $studioJbr) { $candidates += $studioJbr }
     }
     $candidates += (Join-Path $EnvDir 'jdk')
+    if ($BuildContext.PrivateSdk) { $candidates = @($env:JAVA_HOME) }
 
     foreach ($candidate in ($candidates | Where-Object { $_ } | Select-Object -Unique)) {
         $javaExe = Join-Path $candidate 'bin\java.exe'
@@ -762,6 +730,7 @@ function Resolve-Jdk {
         if ($major -gt 0) { Write-Detail ("跳过 {0}：Java {1} ≠ {2}" -f $candidate, $major, $requiredMajor) }
     }
 
+    if ($BuildContext.PrivateSdk) { throw '项目 SDK 版本或组件校验失败' }
     Write-Warn ("本机缺少 JDK {0}，正在安装到 output\env\jdk（约 200 MB）……" -f $requiredMajor)
     $archive = Join-Path $DownloadDir 'jdk21.zip'
     $urls = @(
@@ -770,7 +739,7 @@ function Resolve-Jdk {
     )
     Get-RemoteFile -Title 'JDK 21' -Urls $urls -Destination $archive -MinBytes 50MB | Out-Null
     $jdkRoot = Join-Path $EnvDir 'jdk'
-    if (Test-Exists $jdkRoot) { Assert-True (Remove-DirectoryForce -Path $jdkRoot) '无法清理 output\env\jdk' }
+    if (Test-Exists $jdkRoot) { throw "已有工具目录，拒绝覆盖：$jdkRoot" }
     New-Item -ItemType Directory -Path $jdkRoot -Force | Out-Null
     Expand-Archive -LiteralPath $archive -DestinationPath $jdkRoot -Force
     $javaExe = Get-ChildItem -LiteralPath $jdkRoot -Recurse -Filter 'java.exe' -ErrorAction SilentlyContinue |
@@ -846,15 +815,15 @@ function Install-LocalAndroidSdk {
     )
     Get-RemoteFile -Title 'Android cmdline-tools' -Urls $urls -Destination $archive -MinBytes 50MB | Out-Null
     $cmdlineDir = Join-Path $sdkRoot 'cmdline-tools'
-    if (Test-Exists $cmdlineDir) { Assert-True (Remove-DirectoryForce -Path $cmdlineDir) '无法清理 output\env\android-sdk\cmdline-tools' }
+    if (Test-Exists $cmdlineDir) { throw "已有工具目录，拒绝覆盖：$cmdlineDir" }
     New-Item -ItemType Directory -Path $cmdlineDir -Force | Out-Null
     $extractTmp = Join-Path $DownloadDir 'cmdline-tools-extract'
-    if (Test-Exists $extractTmp) { Remove-Item -LiteralPath $extractTmp -Recurse -Force }
+    if (Test-Exists $extractTmp) { throw '解压目录已存在，拒绝覆盖' }
     Expand-Archive -LiteralPath $archive -DestinationPath $extractTmp -Force
     $inner = Join-Path $extractTmp 'cmdline-tools'
     Assert-True (Test-Exists $inner) 'cmdline-tools 压缩包结构异常'
     Move-Item -LiteralPath $inner -Destination (Join-Path $cmdlineDir 'latest')
-    Remove-Item -LiteralPath $extractTmp -Recurse -Force -ErrorAction SilentlyContinue
+
     Write-AndroidLicenses -SdkRoot $sdkRoot
 
     $sdkManager = Get-SdkManagerPath -SdkRoot $sdkRoot
@@ -888,6 +857,7 @@ function Resolve-AndroidSdk {
     if ($env:ANDROID_SDK_ROOT) { $candidates += $env:ANDROID_SDK_ROOT }
     if ($env:LOCALAPPDATA) { $candidates += (Join-PathSafe $env:LOCALAPPDATA 'Android\Sdk') }
     $candidates += (Join-Path $EnvDir 'android-sdk')
+    if ($BuildContext.PrivateSdk) { $candidates = @($env:ANDROID_HOME) }
 
     foreach ($candidate in ($candidates | Where-Object { $_ } | Select-Object -Unique)) {
         if (Test-AndroidSdk -SdkRoot $candidate -CompileSdk $CompileSdk -NdkVersion $NdkVersion) {
@@ -899,6 +869,7 @@ function Resolve-AndroidSdk {
         }
     }
 
+    if ($BuildContext.PrivateSdk) { throw '项目 SDK 版本或组件校验失败' }
     $root = Install-LocalAndroidSdk -CompileSdk $CompileSdk -NdkVersion $NdkVersion
     return [pscustomobject]@{ Root = $root; Source = 'output\env' }
 }
@@ -924,30 +895,8 @@ function Get-FlutterGradleDefaults {
 function Invoke-SourceClone {
     Write-Step ("源码：从 {0} 拉取最新 {1} 分支（全新克隆，无视本地仓库）" -f $RepoUrl, $Branch)
 
-    # 每次构建使用独立目录，避免上一轮遗留的文件锁阻塞本次构建
-    $reuseDir = $null
-    if ($KeepSource) {
-        $reuseDir = Get-ChildItem -LiteralPath $SrcParentDir -Directory -Filter 'src-*' -ErrorAction SilentlyContinue |
-            Sort-Object Name -Descending | Select-Object -First 1
-    }
-    if ($reuseDir) {
-        $target = $reuseDir.FullName
-        Write-Info ("保留上次克隆目录（-KeepSource）：{0}" -f $target)
-        Invoke-Process -Exe $script:GitExe -ArgList @('-C', $target, 'fetch', '--depth', '1', 'origin', $Branch) -TimeoutSec 1800 | Out-Null
-        Invoke-Process -Exe $script:GitExe -ArgList @('-C', $target, 'reset', '--hard', "origin/$Branch") -TimeoutSec 300 | Out-Null
-    } else {
-        $target = Join-Path $SrcParentDir ("src-" + $script:RunStamp)
-        foreach ($old in (Get-ChildItem -LiteralPath $SrcParentDir -Directory -Filter 'src-*' -ErrorAction SilentlyContinue)) {
-            if ($old.FullName -eq $target) { continue }
-            if (-not (Remove-DirectoryForce -Path $old.FullName)) {
-                Write-Detail ("旧克隆目录暂时无法删除，已跳过：{0}" -f $old.FullName)
-            }
-        }
-        if (Test-Exists $target) {
-            Assert-True (Remove-DirectoryForce -Path $target) ("无法清理克隆目录：{0}" -f $target)
-        }
-    }
-
+    # 重试也分配新目录，绝不重置或清理以前的源码。
+    if ($KeepSource) { Write-Info '所有构建均保留过去的独立目录' }
     $endpoints = Get-GitEndpointOrder -GitUrl $RepoUrl
     Write-Info ("候选源顺序：{0}" -f (($endpoints | ForEach-Object { $_ }) -join ' → '))
 
@@ -957,7 +906,8 @@ function Invoke-SourceClone {
             $url = $endpoints[[Math]::Min($attempt - 1, $endpoints.Count - 1)]
             try {
                 Write-Info ("克隆源码 ← {0}（第 {1}/{2} 次）" -f $url, $attempt, $cloneAttempts)
-                Assert-True (Remove-DirectoryForce -Path $target) ("无法清理克隆目录：{0}（可能被其他程序占用）" -f $target)
+                $target = Join-Path $SrcParentDir "src-$attempt"
+                if (Test-Exists $target) { throw '本次克隆目录已存在，拒绝覆盖' }
                 Invoke-Checked -Label '克隆源码' -Exe $script:GitExe -WorkingDirectory $SrcParentDir -TimeoutSec 3600 -Live -ArgList @(
                     '-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=120',
                     'clone', '--depth', '1', '--branch', $Branch, '--single-branch', $url, $target
@@ -1025,29 +975,12 @@ function Set-BuildEnvironment {
         [Parameter(Mandatory)]$Jdk,
         [Parameter(Mandatory)]$AndroidSdk
     )
-    $pubCache = Join-Path $EnvDir 'pub-cache'
-    $gradleHome = Join-Path $EnvDir 'gradle-home'
-    foreach ($dir in @($pubCache, $gradleHome)) {
-        if (-not (Test-Exists $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-    }
-
-    $gradleProps = Join-Path $gradleHome 'gradle.properties'
-    $gradlePropsContent = @(
-        '# 湖应通一键构建：仅对本目录（GRADLE_USER_HOME）生效，不修改仓库与系统配置',
-        '# 网络卡住时快速失败并重试，避免构建无限期挂起',
-        'org.gradle.internal.http.connectionTimeout=30000',
-        'org.gradle.internal.http.socketTimeout=120000',
-        'org.gradle.internal.repository.max.retries=5',
-        'org.gradle.internal.repository.initial.backoff=1000'
-    ) -join "`r`n"
-    [System.IO.File]::WriteAllText($gradleProps, $gradlePropsContent + "`r`n", $script:Utf8Lenient)
-    Write-Detail '已写入本地 Gradle 网络超时配置（30s 连接 / 120s 读超时，5 次重试）'
 
     $env:JAVA_HOME = $Jdk.Home
     $env:ANDROID_HOME = $AndroidSdk.Root
     $env:ANDROID_SDK_ROOT = $AndroidSdk.Root
-    $env:PUB_CACHE = $pubCache
-    $env:GRADLE_USER_HOME = $gradleHome
+
+
     $env:GIT_TERMINAL_PROMPT = '0'
     $env:PATH = (Join-Path $Flutter.Root 'bin') + ';' + (Join-Path $Jdk.Home 'bin') + ';' + $env:PATH
 
@@ -1138,41 +1071,20 @@ function Invoke-PubGet {
     Write-Step '依赖：按 pubspec.lock 锁定拉取（--enforce-lockfile）'
     Set-PubSource -SourceDir $SourceDir
     $flutterBat = Join-Path $Flutter.Root 'bin\flutter.bat'
-    $enforced = $true
-    try {
-        Invoke-WithRetry -Label 'flutter pub get' -Attempts 3 -DelaySec 5 -Action {
-            Invoke-Checked -Label 'flutter pub get' -Exe $flutterBat -WorkingDirectory $SourceDir -TimeoutSec 2400 -Live -ArgList @(
-                '--suppress-analytics', 'pub', 'get', '--enforce-lockfile'
-            ) | Out-Null
-        } | Out-Null
-    } catch {
-        $message = $_.Exception.Message
-        if ($message -notmatch 'Unable to satisfy|enforce-lockfile|pubspec\.lock') { throw }
-        $enforced = $false
-        Write-Warn '按 pubspec.lock 锁定解析失败：锁定结果与 pubspec.yaml 或依赖源不一致'
-        Write-Warn '回退为普通 flutter pub get（会刷新 pubspec.lock，结果与 CI 锁定结果可能有差异）'
-        Invoke-WithRetry -Label 'flutter pub get（放宽锁定）' -Attempts 3 -DelaySec 5 -Action {
-            Invoke-Checked -Label 'flutter pub get' -Exe $flutterBat -WorkingDirectory $SourceDir -TimeoutSec 2400 -Live -ArgList @(
-                '--suppress-analytics', 'pub', 'get'
-            ) | Out-Null
-        } | Out-Null
-    }
-
+    Invoke-WithRetry -Label 'flutter pub get' -Attempts 3 -DelaySec 5 -Action {
+        Invoke-Checked -Label 'flutter pub get' -Exe $flutterBat -WorkingDirectory $SourceDir -TimeoutSec 2400 -Live -ArgList @(
+            '--suppress-analytics', 'pub', 'get', '--enforce-lockfile'
+        ) | Out-Null
+    } | Out-Null
     $packageConfig = Join-Path $SourceDir '.dart_tool\package_config.json'
     Assert-True (Test-Exists $packageConfig) 'pub get 后缺少 .dart_tool/package_config.json'
     $lockDiff = Invoke-Process -Exe $script:GitExe -ArgList @('-C', $SourceDir, 'status', '--porcelain', '--', 'pubspec.lock')
-    $lockChanged = ($lockDiff.Output.Trim() -ne '')
-    if ($enforced) {
-        Assert-True (-not $lockChanged) ("pubspec.lock 被改动，锁定结果不一致：{0}" -f $lockDiff.Output.Trim())
-    } elseif ($lockChanged) {
-        Write-Warn 'pubspec.lock 已在本轮临时克隆中被刷新（不影响你的仓库）'
-    }
+    Assert-True ($lockDiff.ExitCode -eq 0 -and $lockDiff.Output.Trim() -eq '') 'pubspec.lock 校验失败，停止构建'
     $packages = @()
     try { $packages = (ConvertFrom-Json (Get-Content -LiteralPath $packageConfig -Raw -Encoding UTF8)).packages } catch { }
-    Write-Ok ("依赖就绪：{0} 个包，锁定校验：{1}" -f $packages.Count, $(if ($enforced) { '通过' } else { '已放宽' }))
-    return [pscustomobject]@{ Enforced = $enforced; LockChanged = $lockChanged; PackageCount = $packages.Count }
+    Write-Ok ("依赖就绪：{0} 个包，锁定校验通过" -f $packages.Count)
+    return [pscustomobject]@{ PackageCount = $packages.Count }
 }
-
 function Invoke-QualityGates {
     param([Parameter(Mandatory)][string]$SourceDir, [Parameter(Mandatory)]$Flutter)
 
@@ -1195,7 +1107,7 @@ function Invoke-QualityGates {
 
     Write-Info 'flutter analyze'
     $analyzeResult = Invoke-Checked -Label 'flutter analyze' -Exe $flutterBat -WorkingDirectory $SourceDir -TimeoutSec 1800 -Live -ArgList @(
-        '--suppress-analytics', 'analyze'
+        '--suppress-analytics', 'analyze', '--no-pub'
     )
     $analyzeText = $analyzeResult.Output
     Assert-True ($analyzeText -notmatch '(?m)^\s*(error|warning)\s+•') 'flutter analyze 输出包含 error/warning'
@@ -1203,7 +1115,7 @@ function Invoke-QualityGates {
 
     Write-Info 'flutter test（含 test/lint 自动化守卫，耗时较长）'
     $testResult = Invoke-Checked -Label 'flutter test' -Exe $flutterBat -WorkingDirectory $SourceDir -TimeoutSec 3600 -Live -ArgList @(
-        '--suppress-analytics', 'test'
+        '--suppress-analytics', 'test', '--no-pub'
     )
     $testText = $testResult.Output
     $allPassed = [regex]::Match($testText, 'All tests passed!')
@@ -1266,7 +1178,7 @@ function Set-GradleWrapperDistribution {
 }
 
 function Set-GradleMavenMirrors {
-    param([Parameter(Mandatory)][string]$SourceDir, [Parameter(Mandatory)][string]$GradleHome)
+    param([Parameter(Mandatory)][string]$SourceDir)
 
     $versions = Get-ProjectGradleVersions -SourceDir $SourceDir
     Write-Detail ("AGP {0} / Kotlin {1}" -f $versions.Agp, $versions.Kotlin)
@@ -1305,7 +1217,9 @@ function Set-GradleMavenMirrors {
     } else {
         Write-Warn 'Maven 官方仓库不可用，写入本次构建专用的镜像 init 脚本（不改仓库文件）'
     }
-    $initDir = Join-Path $GradleHome 'init.d'
+    # 镜像只对本次运行生效，不得在共用缓存中覆盖用户的 Gradle 配置。
+    $env:GRADLE_USER_HOME = Join-Path $BuildContext.Work 'mirror-gradle'
+    $initDir = Join-Path $env:GRADLE_USER_HOME 'init.d'
     if (-not (Test-Exists $initDir)) { New-Item -ItemType Directory -Path $initDir -Force | Out-Null }
     $flutterStorage = $env:FLUTTER_STORAGE_BASE_URL
     if (-not $flutterStorage) { $flutterStorage = 'https://storage.googleapis.com' }
@@ -1340,7 +1254,7 @@ gradle.allprojects { project ->
 }
 "@
     [System.IO.File]::WriteAllText((Join-Path $initDir 'hatu-maven-mirrors.gradle'), $initContent, $script:Utf8Lenient)
-    Write-Ok 'Maven 镜像 init 脚本已写入 output\env\gradle-home\init.d'
+    Write-Ok 'Maven 镜像 init 脚本已写入本次专用目录'
     return $true
 }
 
@@ -1394,7 +1308,7 @@ function Invoke-ReleaseBuild {
     Write-Step '构建：flutter build apk --release（仅 arm64-v8a）'
 
     Set-GradleWrapperDistribution -SourceDir $SourceDir
-    $mirrorsUsed = Set-GradleMavenMirrors -SourceDir $SourceDir -GradleHome $env:GRADLE_USER_HOME
+    $mirrorsUsed = Set-GradleMavenMirrors -SourceDir $SourceDir
     Assert-GradleMemoryRedLine -SourceDir $SourceDir
 
     $gradlew = Join-Path $SourceDir 'android\gradlew.bat'
@@ -1413,9 +1327,11 @@ function Invoke-ReleaseBuild {
     $build = $null
     for ($attempt = 1; $attempt -le $attempts; $attempt++) {
         if ($attempt -gt 1) { Write-Info ("重新执行构建（第 {0}/{1} 次）" -f $attempt, $attempts) }
+        $script:GradleStopped = $false
         $build = Invoke-Process -Exe $flutterBat -WorkingDirectory $SourceDir -TimeoutSec 5400 -Live -ArgList @(
             '--suppress-analytics', 'build', 'apk', '--release', '--target-platform', 'android-arm64', '--no-pub'
         )
+        Stop-GradleDaemon -SourceDir $SourceDir -GradlewPath $gradlew
         if ($build.ExitCode -eq 0) { break }
         if ($build.Output -notmatch $networkPatterns) { break }
         if ($attempt -ge $attempts) { break }
@@ -1447,7 +1363,7 @@ function Stop-GradleDaemon {
     Write-Info '释放 Gradle daemon 内存……'
     $result = Invoke-Process -Exe $GradlewPath -WorkingDirectory (Split-Path -Parent $GradlewPath) -ArgList @('--stop') -TimeoutSec 180
     if ($result.ExitCode -eq 0) { Write-Ok 'Gradle daemon 已停止' }
-    else { Write-Warn ("gradlew --stop 返回 {0}（可忽略）" -f $result.ExitCode) }
+    else { throw ("gradlew --stop 返回 {0}" -f $result.ExitCode) }
 }
 
 # ---------------------------------------------------------------------------
@@ -1537,8 +1453,13 @@ function Publish-Artifacts {
     )
     Write-Step '归档：产物目录、校验清单与构建说明'
 
-    $stamp = Get-Date -Format 'yyyyMMdd-HHmm'
-    $folderName = "湖应通-$Branch-$($Source.VersionName)+$($Source.VersionCode)-$stamp"
+    $stamp = $BuildContext.Id
+    $safeBranch = $Branch -replace '[^a-zA-Z0-9._-]','-'
+    $folderName = "湖应通-调试签名仅供测试-$safeBranch-$($Source.VersionName)+$($Source.VersionCode)-$stamp"
+    if ($SkipTests) {
+        $folderName = "未验收-禁止交付-$folderName"
+        $DistRootDir = Join-Path $OutDir 'emergency'
+    }
     $targetDir = Join-Path $DistRootDir $folderName
     if (-not (Test-Exists $targetDir)) { New-Item -ItemType Directory -Path $targetDir -Force | Out-Null }
 
@@ -1572,8 +1493,7 @@ function Publish-Artifacts {
     if ($PubResult) {
         $info += ''
         $info += '依赖解析'
-        $info += "  pubspec.lock 锁定校验：$(if ($PubResult.Enforced) { '通过（--enforce-lockfile）' } else { '已放宽（锁定结果与 pubspec.yaml 不一致，回退为普通 pub get）' })"
-        $info += "  pubspec.lock 是否被刷新：$(if ($PubResult.LockChanged) { '是' } else { '否' })"
+        $info += "  pubspec.lock 锁定校验：通过（--enforce-lockfile）"
         $info += "  依赖包数量：$($PubResult.PackageCount)"
     }
     $info += ''
@@ -1601,6 +1521,7 @@ function Publish-Artifacts {
 # ---------------------------------------------------------------------------
 
 function Invoke-Main {
+    if ($SkipTests -and $SkipBuild) { throw '不可同时跳过校验与构建' }
     Initialize-Directories
     $banner = @(
         '',
@@ -1618,7 +1539,7 @@ function Invoke-Main {
     if ($SkipTests) { Write-Warn '已启用 -SkipTests：质量门禁跳过，产物仅作应急验证' }
     if ($SkipBuild) { Write-Warn '已启用 -SkipBuild：只跑到质量门禁，不产出 APK' }
 
-    Enter-BuildLock
+    $script:BuildLockStream = Enter-HatuWorkflowLock
 
     $source = $null
     $gates = @{ Format = '未执行'; Analyze = '未执行'; Test = '未执行' }
@@ -1651,7 +1572,9 @@ function Invoke-Main {
             return 0
         }
 
-        $buildResult = Invoke-ReleaseBuild -SourceDir $source.Dir -Flutter $flutter -Jdk $jdk -AndroidSdk $androidSdk
+        $buildResult = Invoke-HatuTestSigning $BuildContext $source.Dir {
+            Invoke-ReleaseBuild -SourceDir $source.Dir -Flutter $flutter -Jdk $jdk -AndroidSdk $androidSdk
+        }
 
         $apkPath = Join-Path $source.Dir 'build\app\outputs\flutter-apk\app-release.apk'
         $artifact = Test-ApkArtifact -ApkPath $apkPath -Source $source -AndroidSdk $androidSdk
@@ -1701,5 +1624,6 @@ try {
     $exitCode = 1
 } finally {
     Exit-BuildLock
+    Restore-HatuBuildEnvironment $BuildContext
 }
 exit $exitCode

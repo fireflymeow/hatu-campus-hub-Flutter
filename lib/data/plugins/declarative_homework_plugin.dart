@@ -27,6 +27,8 @@ class DeclarativeHomeworkPlugin implements HomeworkPlugin {
              BaseOptions(
                connectTimeout: const Duration(seconds: 15),
                receiveTimeout: const Duration(seconds: 15),
+               followRedirects: false,
+               maxRedirects: 0,
              ),
            );
 
@@ -107,11 +109,14 @@ class DeclarativeHomeworkPlugin implements HomeworkPlugin {
     required String rawSession,
     required CancelToken cancelToken,
   }) async {
+    if (!isAllowedHttpsUrlForHosts(url, suite.effectiveAllowedHosts)) {
+      throw const FormatException('目标地址必须为合法 https:// 且命中插件允许域名白名单');
+    }
     final headers = <String, String>{
-      'Cookie': rawSession,
-      'User-Agent': _spec.userAgent,
+      'User-Agent': sanitizePluginHeaderValue(_spec.userAgent),
       'Accept': 'application/json',
-      ...customHeaders,
+      ...sanitizePluginRequestHeaders(customHeaders),
+      'Cookie': sanitizePluginHeaderValue(rawSession),
     };
     final normalizedMethod = method.toUpperCase();
     final Response<Object?> response;
@@ -121,6 +126,8 @@ class DeclarativeHomeworkPlugin implements HomeworkPlugin {
         cancelToken: cancelToken,
         options: Options(
           headers: headers,
+          followRedirects: false,
+          maxRedirects: 0,
           validateStatus: (code) => code != null && code < 500,
         ),
       );
@@ -132,6 +139,8 @@ class DeclarativeHomeworkPlugin implements HomeworkPlugin {
         options: Options(
           method: normalizedMethod,
           headers: headers,
+          followRedirects: false,
+          maxRedirects: 0,
           validateStatus: (code) => code != null && code < 500,
         ),
       );
@@ -212,13 +221,13 @@ class DeclarativeHomeworkPlugin implements HomeworkPlugin {
   }) async {
     final encodedId = Uri.encodeComponent(courseId);
     final url = template.replaceAll('{courseId}', encodedId);
-    final uri = Uri.tryParse(url);
-    if (uri == null || uri.scheme.toLowerCase() != 'https') {
-      throw const FormatException('课程作业地址必须为合法 https:// 地址');
+    if (!isAllowedHttpsUrlForHosts(url, suite.effectiveAllowedHosts)) {
+      throw const FormatException('课程作业地址必须为合法 https:// 且命中插件允许域名白名单');
     }
+    final safeHeaderCourseId = sanitizePluginHeaderValue(courseId);
     final headers = <String, String>{
       for (final entry in _spec.tasksHeaders.entries)
-        entry.key: entry.value.replaceAll('{courseId}', courseId),
+        entry.key: entry.value.replaceAll('{courseId}', safeHeaderCourseId),
     };
     final body = _substituteBody(_spec.tasksRequestBody, courseId);
     return _requestJson(
@@ -265,7 +274,11 @@ class DeclarativeHomeworkPlugin implements HomeworkPlugin {
         final deadline = _parseDeadline(deadlineRawValue);
         final statusText = _readString(rawTask, _spec.taskStatusField) ?? '';
         final done = _isDoneStatus(statusText);
-        final url = _readString(rawTask, _spec.taskUrlField) ?? '';
+        final rawUrl = _readString(rawTask, _spec.taskUrlField) ?? '';
+        final url =
+            isAllowedHttpsUrlForHosts(rawUrl, suite.effectiveAllowedHosts)
+            ? rawUrl
+            : '';
         tasks.add(
           UnifiedHomeworkTask(
             pluginId: _effectiveId,
@@ -339,12 +352,18 @@ class DeclarativeHomeworkPlugin implements HomeworkPlugin {
     UnifiedHomeworkTask task, {
     required String? session,
   }) async {
-    final uri = Uri.tryParse(task.detailUrl);
-    if (uri == null || !uri.hasScheme) return;
+    final rawUrl = task.detailUrl.trim();
+    final allowedHosts = suite.effectiveAllowedHosts;
+    if (!isAllowedHttpsUrlForHosts(rawUrl, allowedHosts)) {
+      return;
+    }
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null) return;
     await port.openTask(
       uri,
       _spec.userAgent,
       allowAttachments: task.allowAttachments,
+      allowedHttpsHosts: Set.unmodifiable(allowedHosts),
     );
   }
 

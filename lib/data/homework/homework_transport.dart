@@ -120,10 +120,12 @@ abstract interface class HomeworkWebPort {
   Future<List<HomeworkCookie>> cookies(Uri origin);
   // 返回 false 表示原生层拒绝了这次删除。
   Future<bool> expire(Uri origin, HomeworkCookie cookie, {String? domain});
-  // 宿主只放行 HTTPS、拒绝证书错误和混合内容，附件限用户主动选择。
+  // 宿主只放行 HTTPS、拒绝证书错误和混合内容，附件限用户主动选择；
+  // 传入 allowedHttpsHosts 时二次跳转亦受该域名白名单限制。
   Future<void> openTask(
     Uri uri,
     String userAgent, {
     bool allowAttachments = false,
+    Set<String>? allowedHttpsHosts,
   });
 }

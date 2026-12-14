@@ -14,6 +14,7 @@ import '../core/semester_importer.dart';
 import '../core/student_profile.dart';
 import '../core/week_date.dart';
 import '../core/week_timetable.dart';
+import '../login/school_browser_cleaner.dart';
 import '../reminder/reminder_controller.dart';
 import '../reminder/reminder_timetable_target.dart';
 import '../security/credential_vault.dart';
@@ -65,6 +66,8 @@ class AppController implements FeatureReader {
     this.onSuccessfulSync,
     this.onRestoreAccount,
     this.onClearAccount,
+    this.schoolBrowserCleaner,
+    this.schoolBrowserOrigins = const [],
     this.hasPendingBorrow,
     this.reminders,
     this.schoolLoginEnabled = true,
@@ -89,6 +92,8 @@ class AppController implements FeatureReader {
   final AccountAction? onSuccessfulSync;
   final AccountAction? onRestoreAccount;
   final AccountAction? onClearAccount;
+  final SchoolBrowserOriginCleaner? schoolBrowserCleaner;
+  final List<String> schoolBrowserOrigins;
   final Future<bool> Function(String account)? hasPendingBorrow;
   final ReminderController? reminders;
 
@@ -797,12 +802,26 @@ class AppController implements FeatureReader {
   }, logout: true);
 
   Future<void> _clearAccount(String account) async {
+    Future<void> ignoreFailure(Future<void> Function() action) async {
+      try {
+        await action();
+      } on Object {
+        // WebView 等外部清理超时或异常不得中断登出与切号后的状态重置。
+      }
+    }
+
     await Future.wait([
       _sessions.clear(),
       _credentials.clear(),
       if (account.isNotEmpty) _store.clearAccount(account),
       if (account.isNotEmpty && onClearAccount != null)
-        Future.sync(() => onClearAccount!(account)),
+        ignoreFailure(() => onClearAccount!(account)),
+      if (schoolBrowserCleaner != null)
+        ignoreFailure(
+          () => schoolBrowserCleaner!.clearSchoolOrigins(
+            extraOrigins: schoolBrowserOrigins,
+          ),
+        ),
       if (account.isNotEmpty && reminders != null)
         reminders!.clearAccount(account),
     ]);

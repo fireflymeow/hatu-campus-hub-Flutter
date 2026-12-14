@@ -10,6 +10,143 @@ import '../../../l10n/l10n.dart';
 
 final _hhmmPattern = RegExp(r'^(?:[01]\d|2[0-3]):[0-5]\d$');
 final _weekRangePattern = RegExp(r'^(\d+)\s*-\s*(\d+)$');
+final _controlCharsOnlyPattern = RegExp(r'[\x00-\x1f\x7f]');
+final _hostLabelPattern = RegExp(r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$');
+final _numericOrHexLabelPattern = RegExp(r'^(?:0x[0-9a-f]+|\d+)$');
+final _strictDecimalOctetPattern = RegExp(r'^(?:0|[1-9]\d{0,2})$');
+
+/// 插件 JSON 解析与嵌套结构冻结允许的最大深度，防恶意深层嵌套触发栈溢出。
+const int maxPluginJsonNestingDepth = 32;
+
+const _blockedWildcardPublicSuffixes = <String>{
+  // 中国大陆及港澳台二级公共后缀
+  'edu.cn',
+  'com.cn',
+  'org.cn',
+  'gov.cn',
+  'net.cn',
+  'ac.cn',
+  'mil.cn',
+  'com.hk',
+  'edu.hk',
+  'org.hk',
+  'gov.hk',
+  'net.hk',
+  'com.tw',
+  'edu.tw',
+  'org.tw',
+  'gov.tw',
+  'net.tw',
+  'com.mo',
+  'edu.mo',
+  // 常见国际二级公共后缀
+  'co.uk',
+  'org.uk',
+  'ac.uk',
+  'gov.uk',
+  'me.uk',
+  'co.jp',
+  'ne.jp',
+  'or.jp',
+  'ac.jp',
+  'go.jp',
+  'com.au',
+  'edu.au',
+  'org.au',
+  'gov.au',
+  'com.sg',
+  'edu.sg',
+  'co.kr',
+  'or.kr',
+  'ac.kr',
+  'com.br',
+  'com.mx',
+  'co.in',
+  'ac.in',
+  'edu.in',
+  // 常见多租户托管公共后缀
+  'github.io',
+  'gitlab.io',
+  'pages.dev',
+  'workers.dev',
+  'vercel.app',
+  'netlify.app',
+  'herokuapp.com',
+  'appspot.com',
+  'cloudfront.net',
+  'amazonaws.com',
+  'azurewebsites.net',
+  'aliyuncs.com',
+  'myqcloud.com',
+};
+
+/// 线性扫描 JSON 原始文本，判断对象/数组括号最大嵌套深度是否超过 [maxDepth]。
+///
+/// 在调用 `jsonDecode` 前执行，可避免深层嵌套 JSON 触发 Dart 解码器 `StackOverflowError`。
+bool exceedsJsonNestingDepth(
+  String source, {
+  int maxDepth = maxPluginJsonNestingDepth,
+}) {
+  var inString = false;
+  var escaped = false;
+  var depth = 0;
+  for (var i = 0; i < source.length; i++) {
+    final ch = source.codeUnitAt(i);
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (ch == 0x5C) {
+        escaped = true;
+      } else if (ch == 0x22) {
+        inString = false;
+      }
+      continue;
+    }
+    if (ch == 0x22) {
+      inString = true;
+    } else if (ch == 0x7B || ch == 0x5B) {
+      depth++;
+      if (depth > maxDepth) return true;
+    } else if (ch == 0x7D || ch == 0x5D) {
+      if (depth > 0) depth--;
+    }
+  }
+  return false;
+}
+
+/// 递归检测已解码 Map/List 对象嵌套深度是否超过 [maxDepth]。
+bool exceedsObjectNestingDepth(
+  Object? value, {
+  int maxDepth = maxPluginJsonNestingDepth,
+  int depth = 0,
+}) {
+  if (value is Map) {
+    final nextDepth = depth + 1;
+    if (nextDepth > maxDepth) return true;
+    for (final entry in value.values) {
+      if (exceedsObjectNestingDepth(
+        entry,
+        maxDepth: maxDepth,
+        depth: nextDepth,
+      )) {
+        return true;
+      }
+    }
+  } else if (value is List) {
+    final nextDepth = depth + 1;
+    if (nextDepth > maxDepth) return true;
+    for (final item in value) {
+      if (exceedsObjectNestingDepth(
+        item,
+        maxDepth: maxDepth,
+        depth: nextDepth,
+      )) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
 
 int? parseClockMinutes(String? raw) {
   final text = raw?.trim() ?? '';
@@ -20,33 +157,119 @@ int? parseClockMinutes(String? raw) {
   return hour * 60 + minute;
 }
 
-bool isValidHttpsUrl(String raw) {
-  final trimmed = raw.trim();
-  if (trimmed.isEmpty) return false;
-  final uri = Uri.tryParse(trimmed);
-  return uri != null &&
-      uri.scheme.toLowerCase() == 'https' &&
-      uri.hasAuthority &&
-      uri.host.trim().isNotEmpty &&
-      uri.userInfo.isEmpty;
+bool _isBlockedIpv4(int a, int b, int c, int d) {
+  if (a == 0) return true; // 0.0.0.0/8 未指定/本网络
+  if (a == 10) return true; // 10.0.0.0/8 私网
+  if (a == 100 && b >= 64 && b <= 127) return true; // 100.64.0.0/10 CGNAT
+  if (a == 127) return true; // 127.0.0.0/8 环回
+  if (a == 169 && b == 254) return true; // 169.254.0.0/16 链路本地/云元数据
+  if (a == 172 && b >= 16 && b <= 31) return true; // 172.16.0.0/12 私网
+  if (a == 192 && b == 0 && c == 0) return true; // 192.0.0.0/24 保留
+  if (a == 192 && b == 0 && c == 2) return true; // 192.0.2.0/24 TEST-NET-1
+  if (a == 192 && b == 168) return true; // 192.168.0.0/16 私网
+  if (a == 198 && (b == 18 || b == 19)) return true; // 198.18.0.0/15 基准测试
+  if (a == 198 && b == 51 && c == 100) {
+    return true; // 198.51.100.0/24 TEST-NET-2
+  }
+  if (a == 203 && b == 0 && c == 113) return true; // 203.0.113.0/24 TEST-NET-3
+  if (a >= 224) return true; // 224.0.0.0/4 组播、240.0.0.0/4 保留与广播
+  return false;
 }
 
-bool isValidHostName(String raw) {
+bool isValidHttpsUrl(String raw) {
+  if (_controlCharsOnlyPattern.hasMatch(raw)) return false;
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty || trimmed.contains(r'\')) return false;
+  final uri = Uri.tryParse(trimmed);
+  if (uri == null ||
+      uri.scheme.toLowerCase() != 'https' ||
+      !uri.hasAuthority ||
+      uri.userInfo.isNotEmpty) {
+    return false;
+  }
+  if (uri.hasPort && (uri.port < 1 || uri.port > 65535)) return false;
+  return isValidHostName(uri.host, allowWildcard: false);
+}
+
+bool isValidHostName(String raw, {bool allowWildcard = true}) {
+  if (_controlCharsOnlyPattern.hasMatch(raw)) return false;
   final host = raw.trim().toLowerCase();
   if (host.isEmpty || host.length > 253) return false;
   if (host.contains('://') ||
       host.contains('/') ||
+      host.contains(r'\') ||
       host.contains('?') ||
       host.contains('#') ||
       host.contains('@') ||
+      host.contains(':') ||
+      host.contains('[') ||
+      host.contains(']') ||
       RegExp(r'\s').hasMatch(host)) {
     return false;
   }
-  final normalized = host.startsWith('*.') ? host.substring(2) : host;
-  if (normalized.isEmpty || !normalized.contains('.')) return false;
+  final isWildcard = host.startsWith('*.');
+  if (isWildcard && !allowWildcard) return false;
+  final normalized = isWildcard ? host.substring(2) : host;
+  if (normalized.isEmpty ||
+      normalized.contains('*') ||
+      !normalized.contains('.')) {
+    return false;
+  }
+  if (normalized == 'localhost' ||
+      normalized.endsWith('.localhost') ||
+      normalized == 'local' ||
+      normalized.endsWith('.local') ||
+      normalized == 'internal' ||
+      normalized.endsWith('.internal')) {
+    return false;
+  }
+
   final labels = normalized.split('.');
-  final labelPattern = RegExp(r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$');
-  return labels.every(labelPattern.hasMatch);
+  if (!labels.every(_hostLabelPattern.hasMatch)) return false;
+
+  // 识别所有纯数字/十六进制/八进制类 IP 字面量，严禁通配符并阻断私网/环回/保留段及变体。
+  final looksNumericIp =
+      labels.every(_numericOrHexLabelPattern.hasMatch) ||
+      _numericOrHexLabelPattern.hasMatch(labels.last);
+  if (looksNumericIp) {
+    if (isWildcard) return false;
+    if (labels.length != 4 ||
+        !labels.every(_strictDecimalOctetPattern.hasMatch)) {
+      return false;
+    }
+    final octets = <int>[];
+    for (final label in labels) {
+      final value = int.tryParse(label);
+      if (value == null || value < 0 || value > 255) return false;
+      octets.add(value);
+    }
+    return !_isBlockedIpv4(octets[0], octets[1], octets[2], octets[3]);
+  }
+
+  // 禁止针对宽泛公共后缀声明通配符（如 *.edu.cn、*.com.cn、*.github.io 等）。
+  if (isWildcard && _blockedWildcardPublicSuffixes.contains(normalized)) {
+    return false;
+  }
+
+  return true;
+}
+
+/// 校验目标 URL 为合法 `https://` 且命中指定域名白名单（精确或子域匹配）。
+bool isAllowedHttpsUrlForHosts(String rawUrl, Iterable<String> allowedHosts) {
+  if (!isValidHttpsUrl(rawUrl)) return false;
+  final uri = Uri.tryParse(rawUrl.trim());
+  if (uri == null) return false;
+  final host = uri.host.trim().toLowerCase();
+  if (host.isEmpty) return false;
+  for (final rawAllowed in allowedHosts) {
+    final pattern = rawAllowed.trim().toLowerCase();
+    if (pattern.isEmpty || !isValidHostName(pattern)) continue;
+    final base = pattern.startsWith('*.') ? pattern.substring(2) : pattern;
+    if (host == base || host.endsWith('.$base')) {
+      return true;
+    }
+  }
+  return false;
 }
 
 int? _readInt(Object? raw) {

@@ -456,6 +456,21 @@ void main() {
     expect(courses[1].teacher, '李老师');
     expect(courses[1].coverUrl, 'https://p.cldisk.com/star3/hash/cover.jpg');
   });
+  test('ChaoxingController.logout 触发 WebView 清理且异常不阻塞注销', () async {
+    var cleared = 0;
+    final c = ChaoxingController(
+      storage: MemorySecrets(),
+      clearWebSession: () async {
+        cleared++;
+        throw StateError('webview unavailable');
+      },
+    );
+    addTearDown(c.dispose);
+    await c.logout();
+    expect(cleared, 1);
+    expect(c.needLogin, isTrue);
+    expect(c.cookie, isNull);
+  });
 }
 
 class _FailingWrites extends MemorySecrets {

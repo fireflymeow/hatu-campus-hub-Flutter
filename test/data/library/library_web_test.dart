@@ -161,4 +161,124 @@ void main() {
       expect(script, isNot(contains(part)));
     }
   });
+
+  test('外部数据库域名派生、白名单隔离与子框架拦截', () {
+    expect(
+      databaseAllowedHostSuffixesForUrl(
+        'https://ag.harborn.cn/login?loginName=u&loginPwd=p',
+      ),
+      {'harborn.cn'},
+    );
+    expect(
+      databaseAllowedHostSuffixesForUrl('https://sub.lib.hatu.edu.cn/path'),
+      {'hatu.edu.cn'},
+    );
+    expect(
+      databaseAllowedHostSuffixesForUrl('https://user@ag.harborn.cn/login'),
+      isEmpty,
+    );
+    expect(
+      databaseAllowedHostSuffixesForUrl('https://ag.harborn.cn/\r\n'),
+      isEmpty,
+    );
+
+    final suffixes = databaseAllowedHostSuffixesForUrl(
+      'https://ag.harborn.cn/login',
+    );
+    expect(
+      libraryNavigation(
+        'https://ag.harborn.cn/search',
+        mainFrame: true,
+        database: true,
+        allowedDatabaseHostSuffixes: suffixes,
+      ),
+      LibraryNavigation.load,
+    );
+    expect(
+      libraryNavigation(
+        'https://sso.harborn.cn/auth',
+        mainFrame: false,
+        database: true,
+        allowedDatabaseHostSuffixes: suffixes,
+      ),
+      LibraryNavigation.load,
+    );
+    expect(
+      libraryNavigation(
+        'https://other.example.com/page',
+        mainFrame: true,
+        database: true,
+        allowedDatabaseHostSuffixes: suffixes,
+      ),
+      LibraryNavigation.openExternally,
+    );
+    expect(
+      libraryNavigation(
+        'https://other.example.com/frame',
+        mainFrame: false,
+        database: true,
+        allowedDatabaseHostSuffixes: suffixes,
+      ),
+      LibraryNavigation.block,
+    );
+    expect(
+      libraryNavigation(
+        'https://ag.harborn.cn.evil.com/frame',
+        mainFrame: false,
+        database: true,
+        allowedDatabaseHostSuffixes: suffixes,
+      ),
+      LibraryNavigation.block,
+    );
+    expect(
+      libraryNavigation(
+        'http://ag.harborn.cn/frame',
+        mainFrame: false,
+        database: true,
+        allowedDatabaseHostSuffixes: suffixes,
+      ),
+      LibraryNavigation.block,
+    );
+    expect(
+      libraryNavigation(
+        'https://user:pass@ag.harborn.cn/home',
+        mainFrame: true,
+        database: true,
+        allowedDatabaseHostSuffixes: suffixes,
+      ),
+      LibraryNavigation.block,
+    );
+    expect(
+      libraryNavigation(
+        'javascript:alert(1)',
+        mainFrame: true,
+        database: true,
+        allowedDatabaseHostSuffixes: suffixes,
+      ),
+      LibraryNavigation.block,
+    );
+  });
+
+  test('外跳数据库链接自动剥离 loginName 与 loginPwd 敏感参数', () {
+    expect(
+      sanitizeDatabaseExternalUrl(
+        'https://ag.harborn.cn/login?loginName=hnyyjsxy&loginPwd=hnyyjsxy',
+      ),
+      'https://ag.harborn.cn/login',
+    );
+    expect(
+      sanitizeDatabaseExternalUrl(
+        'https://ag.harborn.cn/login?loginName=u&tab=1&loginPwd=p#top',
+      ),
+      'https://ag.harborn.cn/login?tab=1#top',
+    );
+    expect(
+      sanitizeDatabaseExternalUrl('https://www.cnki.net/search?kw=flutter'),
+      'https://www.cnki.net/search?kw=flutter',
+    );
+    expect(
+      sanitizeDatabaseExternalUrl('https://user@ag.harborn.cn/login'),
+      isNull,
+    );
+  });
 }

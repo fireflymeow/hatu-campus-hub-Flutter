@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatucampushub/data/app/app_providers.dart';
@@ -25,6 +27,8 @@ import 'package:hatucampushub/data/plugins/plugin_manager.dart';
 import 'package:hatucampushub/data/plugins/plugin_package.dart';
 import 'package:hatucampushub/data/security/password_protection.dart';
 import 'package:hatucampushub/data/security/secure_secret_store.dart';
+import 'package:hatucampushub/views/homework/homework_web_port.dart';
+import 'package:hatucampushub/views/homework/homework_web_view.dart';
 
 import '../../helpers/official_plugin_suites.dart';
 import 'homework_fakes.dart';
@@ -412,6 +416,7 @@ void main() {
           'version': '1.0.0',
           'description': '校验时间戳与字符串截止时间解析为 UTC 字段东八区墙钟。',
           'category': 'homework',
+          'permissions': ['webview:login'],
           'contributes': {
             'homeworkProviders': [
               {
@@ -724,6 +729,7 @@ void main() {
           unifiedCourse.tasks[1],
         );
         expect(web.opened, Uri.parse('https://mooc1.chaoxing.com/exam/2'));
+        expect(web.openedAllowedHttpsHosts, chaoxingTrustedHttpHostSuffixes);
 
         // 销毁适配器只解绑监听，绝不销毁外部 ChaoxingController。
         session.dispose();
@@ -818,6 +824,30 @@ void main() {
         session.todos.single,
       );
       expect(web.opened, pendingTask.webUrl);
+      expect(web.openedAllowedHttpsHosts, ityxbTrustedHttpHostSuffixes);
+
+      // 无 rawTask 兜底路径同样透传传智白名单。
+      web.opened = null;
+      web.openedAllowedHttpsHosts = null;
+      await session.openTaskDetail(
+        web,
+        session.courses.single,
+        const UnifiedHomeworkTask(
+          pluginId: ityxbPluginId,
+          courseId: 'c-9',
+          courseTitle: 'Java Web',
+          taskId: 't-fallback',
+          title: '兜底详情',
+          kind: HomeworkTaskKind.assignment,
+          status: HomeworkTaskStatus.pending,
+          detailUrl: 'https://stu.ityxb.com/writePaper/busywork/t-fallback',
+        ),
+      );
+      expect(
+        web.opened,
+        Uri.parse('https://stu.ityxb.com/writePaper/busywork/t-fallback'),
+      );
+      expect(web.openedAllowedHttpsHosts, ityxbTrustedHttpHostSuffixes);
     });
   });
 
@@ -974,6 +1004,180 @@ void main() {
         jsonDecode(appStore.preferences[homeworkEnabledPluginsPreferenceKey]!),
         ['chaoxing', 'ityxb'],
       );
+    });
+  });
+
+  group('作业 WebView 导航安全与登出按源清理', () {
+    test('HomeworkWebView 拒绝 javascript: 伪协议并按白名单隔离任务详情页', () {
+      expect(isSilentAllowedHomeworkUrl('about:blank'), isTrue);
+      expect(isSilentAllowedHomeworkUrl('ABOUT:BLANK'), isTrue);
+      expect(isSilentAllowedHomeworkUrl('javascript:alert(1)'), isFalse);
+      expect(isSilentAllowedHomeworkUrl('JAVASCRIPT:void(0)'), isFalse);
+
+      // 显式白名单：仅允许白名单内 HTTPS 域名。
+      expect(
+        allowedHomeworkHttpsUrl(
+          'https://mooc1.chaoxing.com/work/1',
+          allowedHttpsHosts: chaoxingTrustedHttpHostSuffixes,
+        ),
+        isNotNull,
+      );
+      expect(
+        allowedHomeworkHttpsUrl(
+          'https://evil.example/phish',
+          allowedHttpsHosts: chaoxingTrustedHttpHostSuffixes,
+        ),
+        isNull,
+      );
+      expect(
+        allowedHomeworkHttpsUrl(
+          'https://chaoxing.com.evil.example/work/1',
+          allowedHttpsHosts: chaoxingTrustedHttpHostSuffixes,
+        ),
+        isNull,
+      );
+
+      // 登录流保持 null 以不破坏跨站高校 SSO；任务详情页自动锁死平台域名。
+      expect(
+        resolveEffectiveHomeworkHttpsHosts(
+          initialUri: Uri.parse('https://passport2.chaoxing.com/login'),
+          explicitAllowedHttpsHosts: null,
+          isLoginFlow: true,
+        ),
+        isNull,
+      );
+      expect(
+        resolveEffectiveHomeworkHttpsHosts(
+          initialUri: Uri.parse('https://mooc1.chaoxing.com/work/1'),
+          explicitAllowedHttpsHosts: null,
+          isLoginFlow: false,
+        ),
+        chaoxingTrustedHttpHostSuffixes,
+      );
+      expect(
+        resolveEffectiveHomeworkHttpsHosts(
+          initialUri: Uri.parse('https://stu.ityxb.com/writePaper/busywork/1'),
+          explicitAllowedHttpsHosts: null,
+          isLoginFlow: false,
+        ),
+        ityxbTrustedHttpHostSuffixes,
+      );
+    });
+
+    test('InAppHomeworkWebPort.openTask 透传 allowedHttpsHosts 至回调', () async {
+      Uri? capturedUri;
+      Set<String>? capturedHosts;
+      bool? capturedAttachments;
+      final port = InAppHomeworkWebPort.withAllowedHosts((
+        uri,
+        userAgent, {
+        required allowAttachments,
+        allowedHttpsHosts,
+      }) async {
+        capturedUri = uri;
+        capturedAttachments = allowAttachments;
+        capturedHosts = allowedHttpsHosts;
+      });
+      final target = Uri.parse('https://hw.example.edu.cn/task/42');
+      await port.openTask(
+        target,
+        homeworkDesktopUa,
+        allowAttachments: true,
+        allowedHttpsHosts: const {'hw.example.edu.cn'},
+      );
+      expect(capturedUri, target);
+      expect(capturedAttachments, isTrue);
+      expect(capturedHosts, const {'hw.example.edu.cn'});
+    });
+
+    test('clearHomeworkWebOrigins 清理 WebStorage 与 Cookie 且超时不阻塞', () async {
+      final deletedOrigins = <String>[];
+      final expired = <(String, String, String, String?, bool)>[];
+      final deletedCookies = <String>[];
+
+      await clearHomeworkWebOrigins(
+        const ['https://www.yuketang.cn/web', 'http://ignored.example.com'],
+        extraCookieDomains: const ['.yuketang.cn'],
+        deleteOrigin: (origin) async => deletedOrigins.add(origin),
+        getCookies: (_) async => [
+          Cookie(name: '__Host-SID', value: 'h', path: '/v2'),
+          Cookie(name: 'ykt_session', value: 's'),
+        ],
+        expireCookie:
+            ({
+              required url,
+              required name,
+              required path,
+              domain,
+              required isSecure,
+            }) async {
+              expired.add((url.toString(), name, path, domain, isSecure));
+              return true;
+            },
+        deleteCookies: ({required url, required path, domain}) async {
+          deletedCookies.add(url.toString());
+          return true;
+        },
+      );
+
+      expect(deletedOrigins, ['https://www.yuketang.cn']);
+      expect(deletedCookies, ['https://www.yuketang.cn']);
+      expect(expired, [
+        ('https://www.yuketang.cn', '__Host-SID', '/', null, true),
+        ('https://www.yuketang.cn', 'ykt_session', '/', null, false),
+        (
+          'https://www.yuketang.cn',
+          'ykt_session',
+          '/',
+          'www.yuketang.cn',
+          false,
+        ),
+        (
+          'https://www.yuketang.cn',
+          'ykt_session',
+          '/',
+          '.www.yuketang.cn',
+          false,
+        ),
+        ('https://www.yuketang.cn', 'ykt_session', '/', '.yuketang.cn', false),
+      ]);
+
+      final hanging = Completer<List<Cookie>>();
+      await clearHomeworkWebOrigins(
+        const ['https://www.yuketang.cn'],
+        deleteOrigin: (_) async {},
+        getCookies: (_) => hanging.future,
+        expireCookie: ({
+          required url,
+          required name,
+          required path,
+          domain,
+          required isSecure,
+        }) async => true,
+        deleteCookies: ({required url, required path, domain}) async => true,
+        timeout: const Duration(milliseconds: 30),
+      );
+      hanging.complete(const []);
+    });
+
+    test('GenericHomeworkPlatformRunner.logout 触发 Web 会话清理且异常不阻塞注销', () async {
+      final secrets = MemorySecrets();
+      final vault = HomeworkVaultStore(storage: secrets, probe: Hardware());
+      var clearCalls = 0;
+      final runner = GenericHomeworkPlatformRunner(
+        _MockYuketangPlugin(),
+        vault: vault,
+        clock: _fixedClock,
+        clearWebSession: () async {
+          clearCalls++;
+          throw StateError('webview unavailable');
+        },
+      );
+      addTearDown(runner.dispose);
+
+      await runner.logout();
+      expect(clearCalls, 1);
+      expect(runner.needLogin, isTrue);
     });
   });
 }

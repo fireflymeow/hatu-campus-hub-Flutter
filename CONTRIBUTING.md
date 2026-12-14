@@ -23,7 +23,7 @@ flutter analyze
 flutter test
 ```
 
-- 涉及打包、资源、清单、ProGuard 或 Android 原生代码时，追加 `flutter build apk --release`，结束后执行 `.\android\gradlew.bat --stop`。
+- 涉及打包、资源、依赖升级、清单、ProGuard 或 Android 原生代码时，使用 `pwsh -File tool/verify.ps1 -Mode Release` 运行完整校验与隔离构建。调试签名产物仅供测试。
 - PR 描述中按「**已验证 / 仅编译 / 未验证**」写明验证范围，不要用历史测试结果代替本轮验证。
 - 一个提交只做一件事，**Git 提交信息必须使用英文（遵循 Conventional Commits，如 `feat: ...`、`fix: ...`、`docs: ...`、`chore: ...`，禁止包含中文字符）**。
 - 克隆仓库后请先启用内置提交校验钩子：

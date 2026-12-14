@@ -2,6 +2,7 @@ package com.fireflyneko.hatucampushub
 
 import android.Manifest
 import android.content.ContentValues
+import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.media.MediaScannerConnection
 import android.net.Uri
@@ -52,7 +53,7 @@ internal class LibraryQrGalleryHost(private val app: HatuApplication) {
                         } catch (_: SecurityException) {
                             result.error("permission_denied", null, null)
                         } catch (error: Exception) {
-                            Log.e(TAG, "Library QR permission request failed", error)
+                            logError("Library QR permission request failed", error)
                             result.error("gallery_failure", null, null)
                         }
                     }
@@ -84,7 +85,7 @@ internal class LibraryQrGalleryHost(private val app: HatuApplication) {
             } catch (_: SecurityException) {
                 result.error("permission_denied", null, null)
             } catch (error: Exception) {
-                Log.e(TAG, "Library QR gallery method failed: ${call.method}", error)
+                logError("Library QR gallery method failed: ${call.method}", error)
                 result.error("gallery_failure", null, null)
             }
         }
@@ -138,7 +139,7 @@ internal class LibraryQrGalleryHost(private val app: HatuApplication) {
             } catch (error: Throwable) {
                 // 任何异常都必须在这里答复并移出列表，冒泡出去会和后续 onPermissionResult
                 // 抢答同一个 Result，或让等待中的请求永远不回调。
-                Log.e(TAG, "Library QR legacy storage permission request failed", error)
+                logError("Library QR legacy storage permission request failed", error)
                 finishPermissionRequests(false)
             }
         }
@@ -152,6 +153,14 @@ internal class LibraryQrGalleryHost(private val app: HatuApplication) {
     }
 
     private fun stageQr(bytes: ByteArray, result: MethodChannel.Result) {
+        if (bytes.size > MAX_QR_BYTES) {
+            result.error("qr_too_large", null, null)
+            return
+        }
+        if (!isValidPng(bytes)) {
+            result.error("invalid_qr_image", null, null)
+            return
+        }
         val token = UUID.randomUUID().toString()
         val fileName = "library_qr_$token.png"
         if (Build.VERSION.SDK_INT >= 29) {
@@ -272,6 +281,25 @@ internal class LibraryQrGalleryHost(private val app: HatuApplication) {
         entries.forEach(::deleteRecord)
     }
 
+    private fun isValidPng(bytes: ByteArray): Boolean {
+        if (bytes.size < PNG_SIGNATURE.size) return false
+        for (index in PNG_SIGNATURE.indices) {
+            if (bytes[index] != PNG_SIGNATURE[index]) return false
+        }
+        return true
+    }
+
+    private fun isDebuggable(): Boolean =
+        (app.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+
+    private fun logError(message: String, error: Throwable) {
+        if (isDebuggable()) {
+            Log.e(TAG, message, error)
+        } else {
+            Log.e(TAG, "$message (${error::class.java.simpleName})")
+        }
+    }
+
     private companion object {
         const val TAG = "LibraryQrGalleryHost"
         const val CHANNEL_NAME = "hatucampushub/library_qr_gallery"
@@ -280,5 +308,16 @@ internal class LibraryQrGalleryHost(private val app: HatuApplication) {
         const val GALLERY_SUBDIR = "Pictures/湖应通"
         const val STORAGE_REQUEST = 805
         const val PENDING_EXPIRY_SECONDS = 24 * 60 * 60L
+        const val MAX_QR_BYTES = 8 * 1024 * 1024
+        val PNG_SIGNATURE = byteArrayOf(
+            0x89.toByte(),
+            0x50,
+            0x4E,
+            0x47,
+            0x0D,
+            0x0A,
+            0x1A,
+            0x0A,
+        )
     }
 }

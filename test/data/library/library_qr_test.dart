@@ -362,4 +362,47 @@ void main() {
       libraryBrowserClearTimeout,
     );
   });
+
+  test('clearOnLogout 即使本次进程未 markUsed 也会强制按源清理并受超时保护', () async {
+    final deletedOrigins = <String>[];
+    final deletedCookies = <String>[];
+    final cleaner = InAppWebViewLibraryBrowserCleaner(
+      deleteOrigin: (origin) async => deletedOrigins.add(origin),
+      getCookies: (_) async => const [],
+      expireCookie: ({
+        required url,
+        required name,
+        required path,
+        domain,
+      }) async => true,
+      deleteCookies: ({required url, required path, domain}) async {
+        deletedCookies.add(url.toString());
+        return true;
+      },
+    );
+
+    expect(cleaner.used, isFalse);
+    await cleaner.clearOnLogout();
+    expect(deletedOrigins, [libraryOrigin]);
+    expect(deletedCookies, [libraryOrigin]);
+
+    final gate = Completer<List<Cookie>>();
+    final slowCleaner = InAppWebViewLibraryBrowserCleaner(
+      deleteOrigin: (_) async {},
+      getCookies: (_) => gate.future,
+      expireCookie: ({
+        required url,
+        required name,
+        required path,
+        domain,
+      }) async => true,
+      deleteCookies: ({required url, required path, domain}) async => true,
+      timeout: const Duration(milliseconds: 50),
+    );
+    await expectLater(
+      slowCleaner.clearOnLogout(),
+      throwsA(isA<TimeoutException>()),
+    );
+    gate.complete(const []);
+  });
 }

@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatucampushub/data/core/school_endpoints.dart';
 import 'package:hatucampushub/data/login/scanned_credentials.dart';
+import 'package:hatucampushub/data/login/school_browser_cleaner.dart';
 import 'package:hatucampushub/data/login/web_login_controller.dart';
 import 'package:hatucampushub/data/login/web_login_ua_store.dart';
 
@@ -171,5 +173,107 @@ void main() {
     expect(page.stopped, isTrue);
     expect(controller.hasWebSession, isFalse);
     expect(await controller.prepareImport(), isNull);
+  });
+
+  test('cancelImport 同步清空已捕获凭据，缩短明文内存驻留窗口', () async {
+    final page = _Page();
+    final controller = page.controller();
+    addTearDown(controller.dispose);
+    controller.onLoadFinished(page.url);
+    await controller.scanNow();
+
+    expect(await controller.prepareImport(), 'student');
+    controller.cancelImport();
+    expect(await controller.confirmImport(), isFalse);
+
+    // 取消导入后，若页面不再返回密码，再次 prepareImport 不得复用取消前的内存明文。
+    page.credentials = '{}';
+    expect(await controller.prepareImport(), isNull);
+    expect(page.imports, isEmpty);
+  });
+
+  test('自定义 User-Agent 剥离 CR/LF 与其他控制字符', () {
+    expect(
+      sanitizeWebLoginUserAgent('  Custom-UA\r\nX-Test: 1\x00\x1f\x7f  '),
+      'Custom-UAX-Test: 1',
+    );
+    expect(
+      WebLoginUserAgent.custom.resolve('Mozilla/5.0\r\nInjected: yes\x00'),
+      'Mozilla/5.0Injected: yes',
+    );
+    expect(WebLoginUserAgent.custom.resolve('\r\n\x00\x7f'), isNull);
+  });
+
+  test('教务浏览器清理器按源清理默认与活跃套组 Origin，并遵循 __Host- 规则与超时上限', () async {
+    final deletedOrigins = <String>[];
+    final expired = <(String, String, String, String?)>[];
+    final deletedCookies = <String>[];
+
+    final cleaner = InAppWebViewSchoolBrowserCleaner(
+      deleteOrigin: (origin) async => deletedOrigins.add(origin),
+      getCookies: (url) async => [
+        Cookie(name: '__Host-SID', value: 'h', path: '/app'),
+        Cookie(
+          name: '__Secure-TK',
+          value: 's',
+          path: '/sjd',
+          domain: '.hatu.edu.cn',
+        ),
+        Cookie(name: 'JSESSIONID', value: 'j'),
+        Cookie(name: '   ', value: 'blank'),
+      ],
+      expireCookie:
+          ({required url, required name, required path, domain}) async {
+            expired.add((url.toString(), name, path, domain));
+            return true;
+          },
+      deleteCookies: ({required url, required path, domain}) async {
+        deletedCookies.add(url.toString());
+        return true;
+      },
+    );
+
+    await cleaner.clearSchoolOrigins(
+      extraOrigins: const [
+        'https://jw.demo.edu.cn/login?from=app',
+        'http://insecure.example.com/',
+      ],
+    );
+
+    expect(deletedOrigins, [
+      'https://mjwxt.hatu.edu.cn',
+      'https://jw.demo.edu.cn',
+    ]);
+    expect(deletedCookies, [
+      'https://mjwxt.hatu.edu.cn',
+      'https://jw.demo.edu.cn',
+    ]);
+    expect(expired.where((e) => e.$1 == 'https://mjwxt.hatu.edu.cn').toList(), [
+      ('https://mjwxt.hatu.edu.cn', '__Host-SID', '/', null),
+      ('https://mjwxt.hatu.edu.cn', '__Secure-TK', '/sjd', '.hatu.edu.cn'),
+      ('https://mjwxt.hatu.edu.cn', 'JSESSIONID', '/', null),
+      ('https://mjwxt.hatu.edu.cn', 'JSESSIONID', '/', 'mjwxt.hatu.edu.cn'),
+      ('https://mjwxt.hatu.edu.cn', 'JSESSIONID', '/', '.mjwxt.hatu.edu.cn'),
+      ('https://mjwxt.hatu.edu.cn', 'JSESSIONID', '/', '.hatu.edu.cn'),
+    ]);
+
+    final hanging = Completer<List<Cookie>>();
+    final timedCleaner = InAppWebViewSchoolBrowserCleaner(
+      deleteOrigin: (_) async {},
+      getCookies: (_) => hanging.future,
+      expireCookie: ({
+        required url,
+        required name,
+        required path,
+        domain,
+      }) async => true,
+      deleteCookies: ({required url, required path, domain}) async => true,
+      timeout: const Duration(milliseconds: 50),
+    );
+    await expectLater(
+      timedCleaner.clearSchoolOrigins(),
+      throwsA(isA<TimeoutException>()),
+    );
+    hanging.complete(const []);
   });
 }

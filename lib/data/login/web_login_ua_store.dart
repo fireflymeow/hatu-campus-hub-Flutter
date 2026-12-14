@@ -1,6 +1,12 @@
 import '../app/app_store.dart';
 import '../core/school_endpoints.dart';
 
+final _userAgentControlChars = RegExp(r'[\x00-\x1f\x7f]');
+
+/// 剥离自定义 User-Agent 中的 CR/LF 及其他控制字符，防止 HTTP 请求头注入。
+String sanitizeWebLoginUserAgent(String raw) =>
+    raw.replaceAll(_userAgentControlChars, '').trim();
+
 enum WebLoginUserAgent {
   system('系统默认'),
   androidChrome(
@@ -23,7 +29,8 @@ enum WebLoginUserAgent {
 
   String? resolve(String customValue) {
     if (this != custom) return value;
-    return customValue.trim().isEmpty ? null : customValue;
+    final sanitized = sanitizeWebLoginUserAgent(customValue);
+    return sanitized.isEmpty ? null : sanitized;
   }
 
   static WebLoginUserAgent fromStored(String? name) =>
@@ -45,13 +52,15 @@ class WebLoginUserAgentStore {
     ]);
     return (
       preset: WebLoginUserAgent.fromStored(values[0]),
-      custom: values[1] ?? '',
+      custom: sanitizeWebLoginUserAgent(values[1] ?? ''),
     );
   }
 
   Future<void> savePreset(WebLoginUserAgent preset) =>
       _store.writeDevicePreference(_presetKey, preset.storedName);
 
-  Future<void> saveCustom(String custom) =>
-      _store.writeDevicePreference(_customKey, custom);
+  Future<void> saveCustom(String custom) => _store.writeDevicePreference(
+    _customKey,
+    sanitizeWebLoginUserAgent(custom),
+  );
 }

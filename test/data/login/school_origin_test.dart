@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatucampushub/data/login/school_origin.dart';
+import 'package:hatucampushub/ui/page/web_view_open_in_browser.dart';
 
 void main() {
   test('schoolHostsAreAllowed', () {
@@ -47,5 +48,24 @@ void main() {
     expect(isSchoolUrl('https://hatu.edu.cn:not-a-port/'), isFalse);
     expect(isSchoolUrl('https://hatu.edu.cn:65536/'), isFalse);
     expect(isSchoolUrl('https://hatu.edu.cn:999999999999999999999/'), isFalse);
+  });
+
+  test('httpsWebLoginUrl 与 isOpenableWebUrl 拒绝 userInfo 与控制字符', () {
+    for (final bad in [
+      'https://user:pass@mjwxt.hatu.edu.cn/sjd/',
+      'https://user@mjwxt.hatu.edu.cn/sjd/',
+      'https://@mjwxt.hatu.edu.cn/sjd/',
+      'https://mjwxt.hatu.edu.cn/sjd/\r\n',
+      'https://mjwxt.hatu.edu.cn/\x00sjd/',
+      'https://mjwxt.hatu.edu.cn/sjd/\x1f',
+      'https://mjwxt.hatu.edu.cn/sjd/\x7f',
+      '\nhttps://mjwxt.hatu.edu.cn/sjd/',
+    ]) {
+      expect(httpsWebLoginUrl(bad), isNull, reason: bad);
+      expect(isOpenableWebUrl(bad), isFalse, reason: bad);
+    }
+    expect(isOpenableWebUrl('http://user:pass@example.com/path'), isFalse);
+    expect(isOpenableWebUrl('https://mjwxt.hatu.edu.cn/sjd/'), isTrue);
+    expect(isOpenableWebUrl('http://example.com/page'), isTrue);
   });
 }

@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 
 import '../app/app_store.dart';
 import '../homework/homework_controller.dart';
+import '../homework/homework_platform_runner.dart';
 import '../homework/homework_time.dart';
 import '../homework/homework_transport.dart';
 import '../homework/homework_vault_store.dart';
@@ -22,6 +23,7 @@ class ChaoxingController extends HomeworkController<HomeworkCourse> {
     HomeworkVaultStore? homeworkVault,
     DateTime Function() clock = DateTime.now,
     AppStore? metaStore,
+    this.clearWebSession,
   }) : repo = repository ?? ChaoxingRepository(),
        super(
          'chaoxing',
@@ -36,6 +38,7 @@ class ChaoxingController extends HomeworkController<HomeworkCourse> {
   static const metaPreferenceKey = 'chaoxing-account-meta';
 
   final ChaoxingRepository repo;
+  final Future<void> Function()? clearWebSession;
   static final _newlinePattern = RegExp(r'[\r\n]');
 
   AppStore? _metaStore;
@@ -165,6 +168,22 @@ class ChaoxingController extends HomeworkController<HomeworkCourse> {
     }
   }
 
+  Future<void> _clearWebSessionSafely() async {
+    try {
+      final custom = clearWebSession;
+      if (custom != null) {
+        await custom().timeout(homeworkWebClearTimeout);
+        return;
+      }
+      await clearHomeworkWebOrigins(
+        [for (final host in cxHosts) 'https://$host'],
+        extraCookieDomains: const ['.chaoxing.com'],
+      );
+    } on Object {
+      // WebView 清理失败或超时不阻塞注销。
+    }
+  }
+
   Future<void> logout() async {
     begin(endSession: true);
     _identityRevision++;
@@ -181,8 +200,9 @@ class ChaoxingController extends HomeworkController<HomeworkCourse> {
     savedUsername = null;
     final clearVault = vault.clearPlugin(pluginId);
     final clearMeta = _persistMeta();
+    final clearWeb = _clearWebSessionSafely();
     if (!_disposed) notifyListeners();
-    await Future.wait([clearVault, clearMeta]);
+    await Future.wait([clearVault, clearMeta, clearWeb]);
   }
 
   @override

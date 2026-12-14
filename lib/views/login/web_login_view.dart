@@ -107,7 +107,7 @@ class _WebLoginViewState extends State<WebLoginView> {
       if (_closed) return;
       _agentStore = store;
       _preset = preference.preset;
-      _custom = preference.custom;
+      _custom = sanitizeWebLoginUserAgent(preference.custom);
     } on Exception {
       if (_closed) return;
       _feedback = _LoginFeedback.preferenceFailed;
@@ -283,24 +283,31 @@ class _WebLoginViewState extends State<WebLoginView> {
   URLRequest _request(String url) =>
       URLRequest(url: WebUri(url), method: 'GET');
 
-  InAppWebViewSettings _settings(String? agent) => InAppWebViewSettings(
-    userAgent: agent,
-    javaScriptEnabled: true,
-    javaScriptBridgeEnabled: false,
-    domStorageEnabled: true,
-    thirdPartyCookiesEnabled: true,
-    allowFileAccess: false,
-    allowContentAccess: false,
-    allowFileAccessFromFileURLs: false,
-    allowUniversalAccessFromFileURLs: false,
-    mixedContentMode: MixedContentMode.MIXED_CONTENT_NEVER_ALLOW,
-    useShouldOverrideUrlLoading: true,
-    useShouldInterceptRequest: false,
-    regexToCancelSubFramesLoading: r'(?i)^(http|file|content):',
-    transparentBackground: false,
-    disableDefaultErrorPage: false,
-    hardwareAcceleration: true,
-  );
+  InAppWebViewSettings _settings(String? agent) {
+    final sanitizedAgent = agent == null
+        ? null
+        : sanitizeWebLoginUserAgent(agent);
+    return InAppWebViewSettings(
+      userAgent: sanitizedAgent != null && sanitizedAgent.isNotEmpty
+          ? sanitizedAgent
+          : null,
+      javaScriptEnabled: true,
+      javaScriptBridgeEnabled: false,
+      domStorageEnabled: true,
+      thirdPartyCookiesEnabled: true,
+      allowFileAccess: false,
+      allowContentAccess: false,
+      allowFileAccessFromFileURLs: false,
+      allowUniversalAccessFromFileURLs: false,
+      mixedContentMode: MixedContentMode.MIXED_CONTENT_NEVER_ALLOW,
+      useShouldOverrideUrlLoading: true,
+      useShouldInterceptRequest: false,
+      regexToCancelSubFramesLoading: r'(?i)^(http|file|content):',
+      transparentBackground: false,
+      disableDefaultErrorPage: false,
+      hardwareAcceleration: true,
+    );
+  }
 
   Widget _buildWebView() => InAppWebView(
     initialUrlRequest: _request(webLoginDefaultUrl),
@@ -451,7 +458,7 @@ class _WebLoginViewState extends State<WebLoginView> {
       if (preset == WebLoginUserAgent.custom) {
         final input = await _editCustomAgent();
         if (_closed || input == null) return;
-        custom = input;
+        custom = sanitizeWebLoginUserAgent(input);
       }
       final before = _preset.resolve(_custom);
       final after = preset.resolve(custom);
@@ -498,7 +505,10 @@ class _WebLoginViewState extends State<WebLoginView> {
             child: Text(l10n.uiCancel),
           ),
           TextButton(
-            onPressed: () => Navigator.pop(context, _customAgent.text),
+            onPressed: () => Navigator.pop(
+              context,
+              sanitizeWebLoginUserAgent(_customAgent.text),
+            ),
             child: Text(l10n.loginUaDone),
           ),
         ],

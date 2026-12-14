@@ -266,4 +266,49 @@ void main() {
     expect(adapter.requests.first.uri.host, 'api.github.com');
     expect(adapter.requests[1].uri.host, isNot('api.github.com'));
   });
+
+  test('校验 APK 资产命名与控制字符/userInfo 链接拦截', () {
+    for (final badUrl in [
+      'https://user:pass@github.com/fireflymeow/hatu-campus-hub-Flutter/releases/tag/v0.1.0',
+      'https://@github.com/fireflymeow/hatu-campus-hub-Flutter/releases/tag/v0.1.0',
+      'https://github.com/fireflymeow/hatu-campus-hub-Flutter/releases/tag/v0.1.0\r\n',
+      'https://github.com/fireflymeow/hatu-campus-hub-Flutter/releases/download/v0.1.0/app\x00.apk',
+    ]) {
+      expect(
+        isTrustedRepoReleaseUrl(badUrl, tagName: 'v0.1.0'),
+        isFalse,
+        reason: badUrl,
+      );
+    }
+
+    for (final badName in [
+      '../evil.apk',
+      'dir/app-arm64-v8a.apk',
+      'app..arm64-v8a.apk',
+      'app-arm64-v8a.apk\r\n',
+      'app-arm64-v8a.apk.exe',
+      'readme.txt',
+      'app arm64-v8a.apk',
+    ]) {
+      expect(
+        GithubReleaseAsset.tryParse(
+          _asset(
+            badName,
+            'https://github.com/fireflymeow/hatu-campus-hub-Flutter/releases/download/v0.1.0/app-arm64-v8a-release.apk',
+          ),
+          tagName: 'v0.1.0',
+        ),
+        isNull,
+        reason: badName,
+      );
+    }
+
+    expect(
+      GithubReleaseAsset.tryParse(
+        _asset('hatu_0.1.0-arm64-v8a.apk'),
+        tagName: 'v0.1.0',
+      ),
+      isNotNull,
+    );
+  });
 }

@@ -26,7 +26,6 @@ import 'package:prism_ui/prism_ui.dart';
 import 'homework_cover.dart';
 import 'homework_navigation.dart';
 import 'homework_web_port.dart';
-import 'homework_web_view.dart';
 
 const double _maxCollapsedHomeworkSwitcherWidth = 224.0;
 
@@ -74,19 +73,11 @@ class _HomeworkViewState extends ConsumerState<HomeworkView> {
   HomeworkWebPort _webPort(
     String title, {
     Set<String> allowedHttpHostSuffixes = const {},
-  }) =>
-      InAppHomeworkWebPort((uri, userAgent, {required allowAttachments}) async {
-        await BaseNavigator.push<String>(
-          context,
-          HomeworkWebView(
-            title: title,
-            uri: uri,
-            userAgent: userAgent,
-            allowAttachments: allowAttachments,
-            allowedHttpHostSuffixes: allowedHttpHostSuffixes,
-          ),
-        );
-      });
+  }) => InAppHomeworkWebPort.push(
+    context,
+    title: title,
+    allowedHttpHostSuffixes: allowedHttpHostSuffixes,
+  );
 
   Future<void> _loginSession(HomeworkPlatformSession session) async {
     final pluginId = session.manifest.id;

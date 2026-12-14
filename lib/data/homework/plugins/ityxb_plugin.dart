@@ -22,7 +22,7 @@ final ityxbPluginManifest = HomeworkPluginManifest(
   loginUrl: ItyxbWebSession.loginUri.toString(),
   loginTitle: _l10n.homeworkItyxbLoginTitle,
   loginHint: _l10n.homeworkItyxbLoginHint,
-  trustedHttpHosts: const {'ityxb.com', 'boxuegu.com', 'itcast.cn'},
+  trustedHttpHosts: ityxbTrustedHttpHostSuffixes,
   capabilities: const {
     HomeworkPluginCapability.courseList,
     HomeworkPluginCapability.courseCover,
@@ -233,7 +233,8 @@ class ItyxbPlatformSession extends HomeworkPlatformSession {
   ) async {
     final rawTask = task.extra['rawTask'];
     if (rawTask is ItyxbTask) {
-      await ItyxbWebSession(port).openTask(rawTask);
+      await ItyxbWebSession(port)
+          .openTask(rawTask, allowedHttpsHosts: ityxbTrustedHttpHostSuffixes);
       return;
     }
     final uri = Uri.tryParse(task.detailUrl);
@@ -242,6 +243,7 @@ class ItyxbPlatformSession extends HomeworkPlatformSession {
       uri,
       manifest.userAgent,
       allowAttachments: task.allowAttachments,
+      allowedHttpsHosts: ityxbTrustedHttpHostSuffixes,
     );
   }
 

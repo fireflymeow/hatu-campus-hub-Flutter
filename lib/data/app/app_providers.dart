@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/academic_suite_data.dart';
 import '../core/school_cache_database.dart';
+import '../library/library_browser_store.dart';
 import '../library/library_providers.dart';
+import '../login/school_browser_cleaner.dart';
 import '../plugins/plugin_manager.dart';
 import '../reminder/android_reminder_platform.dart';
 import '../reminder/course_reminder_scheduler.dart';
@@ -25,6 +27,10 @@ final reminderPlatformProvider = Provider<ReminderPlatform>(
   (ref) => !kIsWeb && Platform.isAndroid
       ? const AndroidReminderPlatform()
       : const NoopReminderPlatform(),
+);
+
+final schoolBrowserCleanerProvider = Provider<SchoolBrowserOriginCleaner>(
+  (_) => InAppWebViewSchoolBrowserCleaner(),
 );
 
 final appStoreProvider = FutureProvider<AppStore>((ref) async {
@@ -71,7 +77,11 @@ final appControllerProvider = FutureProvider<AppController>((ref) async {
   }
   final suite = ref.watch(
     activeTimetableSuiteProvider.select(
-      (s) => (id: s?.id, driver: s?.contributes.timetable?.driver),
+      (s) => (
+        id: s?.id,
+        driver: s?.contributes.timetable?.driver,
+        webLoginUrl: s?.contributes.timetable?.webLoginUrl,
+      ),
     ),
   );
   final handoff = ref.watch(_handoffProvider);
@@ -99,6 +109,11 @@ final appControllerProvider = FutureProvider<AppController>((ref) async {
     ),
   );
   final libraryCleaner = ref.read(libraryBrowserCleanerProvider);
+  final schoolCleaner = ref.read(schoolBrowserCleanerProvider);
+  final schoolOrigins = <String>[
+    if (suite.webLoginUrl != null && suite.webLoginUrl!.trim().isNotEmpty)
+      suite.webLoginUrl!.trim(),
+  ];
   final libraryCredentials = CredentialVault(
     purpose: SecretPurpose.libraryPassword,
     storage: ref.read(librarySecretStorageProvider),
@@ -112,10 +127,12 @@ final appControllerProvider = FutureProvider<AppController>((ref) async {
     credentials: CredentialVault(storage: secrets),
     hasPendingBorrow: store.borrows.pending,
     reminders: reminders,
+    schoolBrowserCleaner: schoolCleaner,
+    schoolBrowserOrigins: schoolOrigins,
     onClearAccount: (_) async {
       await Future.wait([
         libraryCredentials.clear(),
-        libraryCleaner.clearIfUsed(),
+        libraryCleaner.clearOnLogout(),
       ]);
     },
   );

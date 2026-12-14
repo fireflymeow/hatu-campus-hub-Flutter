@@ -25,7 +25,82 @@ final _semverPattern = RegExp(
 );
 final _sha256HexPattern = RegExp(r'^[0-9a-fA-F]{64}$');
 final _filePrefixPattern = RegExp(r'^[a-zA-Z0-9_-]{1,48}$');
+final _permissionTagPattern = RegExp(r'^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$');
+final _permissionControlCharsPattern = RegExp(r'[\x00-\x1f\x7f]');
+const _maxPermissionTagLength = 64;
 const _reservedSuiteIds = {'chaoxing', 'ityxb', 'all'};
+
+/// 校验插件权限标签格式：
+/// - 禁止控制字符与超长文本（1..64）；
+/// - `network:<host>` 复用安全域名校验（自动拦截内网 IP / localhost / 宽泛公共后缀通配符）；
+/// - 其余能力标签须满足 `^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$`。
+bool isValidPermissionTag(String raw) {
+  if (_permissionControlCharsPattern.hasMatch(raw)) return false;
+  final trimmed = raw.trim();
+  if (trimmed.isEmpty || trimmed.length > _maxPermissionTagLength) {
+    return false;
+  }
+  if (trimmed.startsWith('network:')) {
+    final host = trimmed.substring('network:'.length);
+    return host.isNotEmpty &&
+        host == host.toLowerCase() &&
+        isValidHostName(host);
+  }
+  return _permissionTagPattern.hasMatch(trimmed);
+}
+
+bool _isExportExtensionAction(ExtensionActionType action) => switch (action) {
+  ExtensionActionType.exportHomeworkTxt ||
+  ExtensionActionType.exportTimetableTxt ||
+  ExtensionActionType.exportTimetableIcs ||
+  ExtensionActionType.exportScheduleIcs ||
+  ExtensionActionType.exportGradesCsv => true,
+  ExtensionActionType.quickJump || ExtensionActionType.openWebPage => false,
+};
+
+/// 计算套组 [contributes] 对应的高敏能力必选权限集合（与 `permissions` 强绑定）。
+Set<String> requiredPermissionsForContributes(PluginContributes contributes) {
+  final required = <String>{};
+  final tt = contributes.timetable;
+  if (tt != null) {
+    if (tt.driver == 'aischedule_js') {
+      required.add('script:sandbox_js');
+    }
+    if (tt.webLoginUrl.isNotEmpty) {
+      required.add('webview:login');
+    }
+  }
+  for (final hw in contributes.homeworkProviders) {
+    if (hw.driver == HomeworkDriverKind.js) {
+      required.add('script:sandbox_js');
+    }
+    if (hw.loginUrl.isNotEmpty) {
+      required.add('webview:login');
+    }
+  }
+  for (final section in contributes.featureSections) {
+    for (final node in section.nodes) {
+      if (node.template == FeatureTemplateKind.webview) {
+        required.add('webview:login');
+      }
+    }
+  }
+  final allActions = <FeatureExtensionPluginSpec>[
+    ...contributes.extensions,
+    for (final hook in contributes.hooks)
+      if (hook.click != null) hook.click!,
+  ];
+  for (final ext in allActions) {
+    if (ext.action == ExtensionActionType.openWebPage) {
+      required.add('webview:login');
+    } else if (_isExportExtensionAction(ext.action)) {
+      required.add('storage:export');
+    } else if (ext.action == ExtensionActionType.quickJump) {
+      required.add('navigation:jump');
+    }
+  }
+  return Set.unmodifiable(required);
+}
 
 AppLocalizations get _l10n => lookupAppLocalizations(const Locale('zh'));
 
@@ -902,6 +977,12 @@ class HatuPluginSuite {
     if (utf8.encode(trimmed).length > _maxPluginJsonBytes) {
       return (suite: null, error: _l10n.pluginPackagePluginJsonJSONTooLarge);
     }
+    if (exceedsJsonNestingDepth(trimmed)) {
+      return (
+        suite: null,
+        error: '插件 JSON 嵌套层级超过安全上限（最大 $maxPluginJsonNestingDepth 层）',
+      );
+    }
     Object? decoded;
     try {
       decoded = jsonDecode(trimmed);
@@ -920,6 +1001,12 @@ class HatuPluginSuite {
   static ({HatuPluginSuite? suite, String? error}) tryParseMap(
     Map<dynamic, dynamic> raw,
   ) {
+    if (exceedsObjectNestingDepth(raw)) {
+      return (
+        suite: null,
+        error: '插件 JSON 嵌套层级超过安全上限（最大 $maxPluginJsonNestingDepth 层）',
+      );
+    }
     try {
       return _parseSuite(raw);
     } on TypeError {
@@ -1004,9 +1091,10 @@ class HatuPluginSuite {
         );
       }
       for (final item in raw['permissions'] as List) {
-        if (item is String && item.trim().isNotEmpty) {
-          permissions.add(item.trim());
+        if (item is! String || !isValidPermissionTag(item)) {
+          return (suite: null, error: 'permissions 包含非法权限标签：$item');
         }
+        permissions.add(item.trim());
       }
     }
 
@@ -1084,6 +1172,18 @@ class HatuPluginSuite {
     };
     if (!valid) {
       return (suite: null, error: _l10n.pluginPackageCategoryMismatch);
+    }
+    final declaredPermissions = permissions.toSet();
+    final requiredPermissions = requiredPermissionsForContributes(contributes);
+    final missingPermissions = [
+      for (final perm in requiredPermissions)
+        if (!declaredPermissions.contains(perm)) perm,
+    ]..sort();
+    if (missingPermissions.isNotEmpty) {
+      return (
+        suite: null,
+        error: 'permissions 缺少与贡献能力对应的必选权限声明：${missingPermissions.join('、')}',
+      );
     }
     final suite = HatuPluginSuite._raw(
       schemaVersion: hatuPluginSchemaVersion,
