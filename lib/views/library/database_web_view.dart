@@ -44,13 +44,15 @@ class _DatabaseWebViewState extends ConsumerState<DatabaseWebView> {
   _DatabaseWebFeedback? _error;
 
   String get _initialUrl => widget.database.url ?? '';
+  late final Set<String> _allowedHostSuffixes =
+      widget.database.effectiveAllowedHostSuffixes;
 
   @override
   void initState() {
     super.initState();
     // 禁止输出调试日志，防止含机构账号 query 的地址进入日志。
     PlatformInAppWebViewController.debugLoggingSettings.enabled = false;
-    _openInBrowserUrl.value = _initialUrl;
+    _openInBrowserUrl.value = sanitizeDatabaseExternalUrl(_initialUrl);
   }
 
   @override
@@ -186,6 +188,7 @@ class _DatabaseWebViewState extends ConsumerState<DatabaseWebView> {
         target,
         mainFrame: action.isForMainFrame,
         database: true,
+        allowedDatabaseHostSuffixes: _allowedHostSuffixes,
       )) {
         case LibraryNavigation.load:
           if (action.isForMainFrame && mounted) {
@@ -193,9 +196,10 @@ class _DatabaseWebViewState extends ConsumerState<DatabaseWebView> {
           }
           return NavigationActionPolicy.ALLOW;
         case LibraryNavigation.openExternally:
-          final opened = await ref.read(libraryExternalUrlOpenerProvider)(
-            target,
-          );
+          final externalUrl = sanitizeDatabaseExternalUrl(target);
+          final opened =
+              externalUrl != null &&
+              await ref.read(libraryExternalUrlOpenerProvider)(externalUrl);
           if (!opened && !_closed && mounted) {
             setState(() => _error = _DatabaseWebFeedback.openLinkFailed);
           }
@@ -213,7 +217,12 @@ class _DatabaseWebViewState extends ConsumerState<DatabaseWebView> {
       if (target.isEmpty || (target == 'about:blank' && _error != null)) {
         return;
       }
-      if (libraryNavigation(target, mainFrame: true, database: true) !=
+      if (libraryNavigation(
+            target,
+            mainFrame: true,
+            database: true,
+            allowedDatabaseHostSuffixes: _allowedHostSuffixes,
+          ) !=
           LibraryNavigation.load) {
         if (mounted) {
           setState(() {
@@ -228,7 +237,7 @@ class _DatabaseWebViewState extends ConsumerState<DatabaseWebView> {
         setState(() {
           _loading = true;
           _error = null;
-          _openInBrowserUrl.value = target;
+          _openInBrowserUrl.value = sanitizeDatabaseExternalUrl(target);
         });
       }
     },
@@ -237,13 +246,15 @@ class _DatabaseWebViewState extends ConsumerState<DatabaseWebView> {
       if (mounted) {
         setState(() {
           _loading = false;
-          _openInBrowserUrl.value = url?.toString();
+          _openInBrowserUrl.value = sanitizeDatabaseExternalUrl(
+            url?.toString(),
+          );
         });
       }
     },
     onUpdateVisitedHistory: (_, url, _) {
       if (_closed || !mounted) return;
-      _openInBrowserUrl.value = url?.toString();
+      _openInBrowserUrl.value = sanitizeDatabaseExternalUrl(url?.toString());
     },
     onReceivedError: (_, request, _) {
       if (_closed || request.isForMainFrame != true) return;
@@ -327,7 +338,9 @@ class _DatabaseWebViewState extends ConsumerState<DatabaseWebView> {
         actions: [
           WebViewOpenInBrowserButton(
             currentUrl: _openInBrowserUrl,
-            readUrl: () async => (await _webView?.getUrl())?.toString(),
+            readUrl: () async => sanitizeDatabaseExternalUrl(
+              (await _webView?.getUrl())?.toString(),
+            ),
           ),
         ],
         body: Builder(

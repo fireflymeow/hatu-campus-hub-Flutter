@@ -51,6 +51,8 @@ Dio createGithubApiDio() => Dio(
   BaseOptions(
     connectTimeout: githubApiEndpointTimeout,
     receiveTimeout: githubApiEndpointTimeout,
+    followRedirects: false,
+    maxRedirects: 0,
     headers: const <String, String>{
       'Accept': 'application/vnd.github+json',
       'User-Agent': 'hatu-campus-hub',
@@ -144,6 +146,7 @@ Future<GithubApiResponse> _requestEndpoint(
   final response = await client.get<Object?>(
     endpoint.url,
     cancelToken: cancelToken,
+    options: Options(followRedirects: false, maxRedirects: 0),
   );
   return (
     base: endpoint.base,

@@ -294,28 +294,120 @@ extension PluginStatePlans on InstalledPluginsState {
     );
   }
 
-  String _securityScope(HatuPluginSuite suite) => jsonEncode({
-    'permissions': suite.permissions.toSet().toList()..sort(),
-    'hosts': suite.effectiveAllowedHosts.toList()..sort(),
-    'homework': [
-      for (final spec in suite.contributes.homeworkProviders)
-        {
-          'driver': spec.driver.name,
-          'login': spec.loginUrl,
-          'courses': spec.coursesEndpoint,
-          'tasks': spec.courseTasksEndpoint,
-          'trustedHttpHosts': spec.trustedHttpHosts.toList()..sort(),
-          'sessionCookies': spec.sessionCookies.toSet().toList()..sort(),
-        },
-    ],
-    'hooks': [for (final hook in suite.contributes.hooks) hook.toJson()],
-    'extensions': [
-      for (final spec in suite.contributes.extensions) spec.toJson(),
-    ],
-    'targets': [
-      for (final section in suite.contributes.featureSections)
-        for (final node in section.nodes)
-          if (node.openHook) node.toJson(),
-    ],
-  });
+  Object? _canonicalSecurityValue(Object? value) {
+    if (value is Map) {
+      final keys = value.keys.map((k) => k.toString()).toList()..sort();
+      return {for (final key in keys) key: _canonicalSecurityValue(value[key])};
+    }
+    if (value is List) {
+      return [for (final item in value) _canonicalSecurityValue(item)];
+    }
+    return value;
+  }
+
+  List<String> _extractNodeSecurityUrls(
+    Object? value, {
+    String path = 'config',
+  }) {
+    final result = <String>[];
+    void visit(Object? current, String currentPath) {
+      if (current is Map) {
+        final keys = current.keys.map((k) => k.toString()).toList()..sort();
+        for (final key in keys) {
+          final val = current[key];
+          final nextPath = '$currentPath.$key';
+          if (val is String) {
+            final trimmed = val.trim();
+            if (trimmed.isEmpty) continue;
+            if (key == 'url' ||
+                key == 'loginUrl' ||
+                key == 'endpoint' ||
+                key == 'fallbackUrl' ||
+                key == 'deepLinkUrl' ||
+                trimmed.contains('://')) {
+              result.add('$nextPath=$trimmed');
+            }
+          } else if (val is Map || val is List) {
+            visit(val, nextPath);
+          }
+        }
+      } else if (current is List) {
+        for (var i = 0; i < current.length; i++) {
+          visit(current[i], '$currentPath[$i]');
+        }
+      }
+    }
+
+    visit(value, path);
+    result.sort();
+    return result;
+  }
+
+  String _securityScope(HatuPluginSuite suite) {
+    final tt = suite.contributes.timetable;
+    return jsonEncode({
+      'permissions': suite.permissions.toSet().toList()..sort(),
+      'hosts': suite.effectiveAllowedHosts.toList()..sort(),
+      'timetable': tt == null
+          ? null
+          : {
+              'driver': tt.driver,
+              'webLoginUrl': tt.webLoginUrl,
+              'apiBaseUrl': tt.apiBaseUrl,
+              'endpoint': tt.endpoint,
+              'allowedHosts': tt.allowedHosts.toSet().toList()..sort(),
+              'jsScript': tt.jsScript,
+              'jsProvider': tt.jsProvider,
+              'jsParser': tt.jsParser,
+              'jsTimer': tt.jsTimer,
+              'noticeBell': tt.noticeBell == null
+                  ? null
+                  : {
+                      'enabled': tt.noticeBell!.enabled,
+                      'driver': tt.noticeBell!.driver,
+                      'endpoint': tt.noticeBell!.endpoint,
+                    },
+            },
+      'homework': [
+        for (final spec in suite.contributes.homeworkProviders)
+          {
+            'driver': spec.driver.name,
+            'login': spec.loginUrl,
+            'courses': spec.coursesEndpoint,
+            'tasks': spec.courseTasksEndpoint,
+            'httpMethod': spec.httpMethod,
+            'headers': _canonicalSecurityValue(spec.headers),
+            'requestBody': _canonicalSecurityValue(spec.requestBody),
+            'tasksHttpMethod': spec.tasksHttpMethod,
+            'tasksHeaders': _canonicalSecurityValue(spec.tasksHeaders),
+            'tasksRequestBody': _canonicalSecurityValue(spec.tasksRequestBody),
+            'jsScript': spec.jsScript,
+            'userAgent': spec.userAgent,
+            'trustedHttpHosts': spec.trustedHttpHosts.toList()..sort(),
+            'sessionCookies': spec.sessionCookies.toSet().toList()..sort(),
+          },
+      ],
+      'featureSections': [
+        for (final section in suite.contributes.featureSections)
+          for (final node in section.nodes)
+            {
+              'id': node.id,
+              'template': node.template.name,
+              'driver': node.driver,
+              'requiresAuth': node.requiresAuth,
+              'openHook': node.openHook,
+              'urls': _extractNodeSecurityUrls(node.config),
+            },
+      ],
+      'hooks': [for (final hook in suite.contributes.hooks) hook.toJson()],
+      'extensions': [
+        for (final spec in suite.contributes.extensions) spec.toJson(),
+      ],
+      'targets': [
+        for (final section in suite.contributes.featureSections)
+          for (final node in section.nodes)
+            if (node.openHook) node.toJson(),
+      ],
+    });
+  }
 }

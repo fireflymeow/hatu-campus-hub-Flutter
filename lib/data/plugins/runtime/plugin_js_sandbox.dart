@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:ui' show Locale;
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import '../../homework/homework_plugin.dart';
@@ -31,11 +32,33 @@ class WebViewPluginJsSandbox implements PluginJsSandbox {
 <html>
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'none'; img-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; style-src 'none'; img-src 'none'; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 </head>
 <body></body>
 </html>
 ''';
+
+  @visibleForTesting
+  static String get sandboxHtmlForTest => _sandboxHtml;
+
+  @visibleForTesting
+  static InAppWebViewSettings buildSandboxSettings() => InAppWebViewSettings(
+    javaScriptEnabled: true,
+    javaScriptBridgeEnabled: false,
+    domStorageEnabled: false,
+    databaseEnabled: false,
+    thirdPartyCookiesEnabled: false,
+    cacheEnabled: false,
+    allowFileAccess: false,
+    allowContentAccess: false,
+    allowFileAccessFromFileURLs: false,
+    allowUniversalAccessFromFileURLs: false,
+    blockNetworkImage: true,
+    blockNetworkLoads: true,
+    supportMultipleWindows: false,
+    javaScriptCanOpenWindowsAutomatically: false,
+    useShouldOverrideUrlLoading: true,
+  );
 
   static const _bridgeBody = r'''
 const __args = JSON.parse(__argsJson || '{}');
@@ -86,17 +109,7 @@ return typeof __result === 'string' ? __result : JSON.stringify(__result);
           data: _sandboxHtml,
           baseUrl: WebUri('about:blank'),
         ),
-        initialSettings: InAppWebViewSettings(
-          javaScriptEnabled: true,
-          allowFileAccess: false,
-          allowContentAccess: false,
-          allowFileAccessFromFileURLs: false,
-          allowUniversalAccessFromFileURLs: false,
-          blockNetworkImage: true,
-          blockNetworkLoads: true,
-          supportMultipleWindows: false,
-          javaScriptCanOpenWindowsAutomatically: false,
-        ),
+        initialSettings: buildSandboxSettings(),
         onWebViewCreated: (controller) {
           _controller = controller;
         },
@@ -196,6 +209,8 @@ class JsHomeworkPlugin implements HomeworkPlugin {
              BaseOptions(
                connectTimeout: const Duration(seconds: 15),
                receiveTimeout: const Duration(seconds: 15),
+               followRedirects: false,
+               maxRedirects: 0,
              ),
            );
 
@@ -283,20 +298,25 @@ class JsHomeworkPlugin implements HomeworkPlugin {
 
     var responseText = '';
     Object? responseJson;
-    if (_spec.coursesEndpoint.trim().isNotEmpty &&
-        isValidHttpsUrl(_spec.coursesEndpoint)) {
+    final endpoint = _spec.coursesEndpoint.trim();
+    if (endpoint.isNotEmpty) {
+      if (!isAllowedHttpsUrlForHosts(endpoint, suite.effectiveAllowedHosts)) {
+        throw const FormatException('目标地址必须为合法 https:// 且命中插件允许域名白名单');
+      }
       final response = await _dio.request<String>(
-        _spec.coursesEndpoint,
+        endpoint,
         data: _spec.requestBody,
         cancelToken: cancelToken,
         options: Options(
           method: _spec.httpMethod.toUpperCase(),
           responseType: ResponseType.plain,
+          followRedirects: false,
+          maxRedirects: 0,
           headers: {
-            'Cookie': rawSession,
-            'User-Agent': _spec.userAgent,
+            'User-Agent': sanitizePluginHeaderValue(_spec.userAgent),
             'Accept': 'application/json, text/html, */*',
-            ..._spec.headers,
+            ...sanitizePluginRequestHeaders(_spec.headers),
+            'Cookie': sanitizePluginHeaderValue(rawSession),
           },
           validateStatus: (code) => code != null && code < 500,
         ),
@@ -320,7 +340,7 @@ class JsHomeworkPlugin implements HomeworkPlugin {
     final rawOutput = await _sandbox.evaluate(
       script,
       args: {
-        'session': rawSession,
+        'hasSession': rawSession.trim().isNotEmpty,
         'endpoint': _spec.coursesEndpoint,
         'responseText': responseText,
         'responseJson': responseJson,
@@ -388,9 +408,13 @@ class JsHomeworkPlugin implements HomeworkPlugin {
             rawTask['done'] == true ||
             rawTask['completed'] == true ||
             _isDoneStatus(statusText);
-        final detailUrl =
+        final rawDetailUrl =
             _pickString(rawTask, [_spec.taskUrlField, 'detailUrl', 'url']) ??
             '';
+        final detailUrl =
+            isAllowedHttpsUrlForHosts(rawDetailUrl, suite.effectiveAllowedHosts)
+            ? rawDetailUrl
+            : '';
         tasks.add(
           UnifiedHomeworkTask(
             pluginId: _effectiveId,
@@ -444,12 +468,18 @@ class JsHomeworkPlugin implements HomeworkPlugin {
     UnifiedHomeworkTask task, {
     required String? session,
   }) async {
-    final uri = Uri.tryParse(task.detailUrl);
-    if (uri == null || !uri.hasScheme) return;
+    final rawUrl = task.detailUrl.trim();
+    final allowedHosts = suite.effectiveAllowedHosts;
+    if (!isAllowedHttpsUrlForHosts(rawUrl, allowedHosts)) {
+      return;
+    }
+    final uri = Uri.tryParse(rawUrl);
+    if (uri == null) return;
     await port.openTask(
       uri,
       _spec.userAgent,
       allowAttachments: task.allowAttachments,
+      allowedHttpsHosts: Set.unmodifiable(allowedHosts),
     );
   }
 

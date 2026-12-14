@@ -24,12 +24,33 @@ List<String> appUpdateAcceleratedUrlsFor(String officialUrl) {
   ]);
 }
 
+final _urlControlChars = RegExp(r'[\x00-\x1f\x7f]');
+final _urlDisallowedChars = RegExp(r'[\x00-\x20\x7f]');
+final _validApkAssetName = RegExp(r'^[A-Za-z0-9._-]+\.apk$');
+
+bool isValidReleaseApkAssetName(String name) =>
+    !_urlControlChars.hasMatch(name) &&
+    _validApkAssetName.hasMatch(name) &&
+    !name.contains('..');
+
 bool isTrustedGithubUrl(String raw) {
-  final uri = Uri.tryParse(raw.trim());
+  if (_urlControlChars.hasMatch(raw)) return false;
+  final text = raw.trim();
+  if (text.isEmpty || _urlDisallowedChars.hasMatch(text)) return false;
+  final afterScheme = text.indexOf('://');
+  if (afterScheme < 0) return false;
+  final authorityEnd = text.indexOf(RegExp(r'[/?#]'), afterScheme + 3);
+  final authority = authorityEnd < 0
+      ? text.substring(afterScheme + 3)
+      : text.substring(afterScheme + 3, authorityEnd);
+  if (authority.contains('@')) return false;
+  final uri = Uri.tryParse(text);
   if (uri == null ||
       uri.scheme != 'https' ||
+      !uri.hasAuthority ||
       uri.host.isEmpty ||
-      uri.userInfo.isNotEmpty) {
+      uri.userInfo.isNotEmpty ||
+      uri.port > 65535) {
     return false;
   }
   return uri.host.toLowerCase() == 'github.com';
@@ -78,14 +99,18 @@ class GithubReleaseAsset {
 
   static GithubReleaseAsset? tryParse(Object? raw, {String? tagName}) {
     if (raw is! Map) return null;
-    final name = raw['name']?.toString().trim() ?? '';
-    final downloadUrl = raw['browser_download_url']?.toString().trim() ?? '';
-    if (name.isEmpty ||
-        !isTrustedRepoReleaseUrl(downloadUrl, tagName: tagName)) {
+    final rawName = raw['name']?.toString() ?? '';
+    if (_urlControlChars.hasMatch(rawName)) return null;
+    final name = rawName.trim();
+    final rawDownloadUrl = raw['browser_download_url']?.toString() ?? '';
+    if (!isValidReleaseApkAssetName(name) ||
+        !isTrustedRepoReleaseUrl(rawDownloadUrl, tagName: tagName)) {
       return null;
     }
+    final downloadUrl = rawDownloadUrl.trim();
     final segments = Uri.parse(downloadUrl).pathSegments;
     if (segments.length != 6 || segments[3] != 'download') return null;
+    if (!isValidReleaseApkAssetName(segments[5])) return null;
     return GithubReleaseAsset(name: name, downloadUrl: downloadUrl);
   }
 
@@ -121,12 +146,12 @@ class GithubRelease {
     final tagName = raw['tag_name']?.toString().trim() ?? '';
     final version = tagName.isEmpty ? null : SemanticVersion.tryParse(tagName);
     if (version == null) return null;
-    final htmlUrl = raw['html_url']?.toString().trim() ?? '';
+    final rawHtmlUrl = raw['html_url']?.toString() ?? '';
     return GithubRelease(
       tagName: tagName,
       version: version,
-      htmlUrl: isTrustedRepoReleaseUrl(htmlUrl, tagName: tagName)
-          ? htmlUrl
+      htmlUrl: isTrustedRepoReleaseUrl(rawHtmlUrl, tagName: tagName)
+          ? rawHtmlUrl.trim()
           : '',
       isDraft: raw['draft'] == true,
       assets: List<GithubReleaseAsset>.unmodifiable([

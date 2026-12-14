@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
+import 'package:hatucampushub/data/chaoxing/chaoxing_web_session.dart';
 import 'package:hatucampushub/data/ityxb/ityxb_repository.dart';
+import 'package:hatucampushub/data/ityxb/ityxb_web_session.dart';
 import 'package:hatucampushub/data/login/school_origin.dart';
 import 'package:hatucampushub/l10n/l10n.dart';
 import 'package:hatucampushub/ui/feedback/app_message.dart';
@@ -12,21 +14,10 @@ import 'package:hatucampushub/ui/page/web_view_bootstrap.dart';
 import 'package:hatucampushub/ui/page/web_view_open_in_browser.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-/// 超星登录/SSO 跳转链路中可能经过的受信任域名后缀。
-const chaoxingTrustedHttpHostSuffixes = <String>{
-  'chaoxing.com',
-  'xuexi365.com',
-  'chaoxing.net',
-  'superlib.net',
-  'chaoxing.edu.cn',
-};
-
-/// 传智登录链路中可能经过的受信任域名后缀。
-const ityxbTrustedHttpHostSuffixes = <String>{
-  'ityxb.com',
-  'boxuegu.com',
-  'itcast.cn',
-};
+export 'package:hatucampushub/data/chaoxing/chaoxing_web_session.dart'
+    show chaoxingTrustedHttpHostSuffixes;
+export 'package:hatucampushub/data/ityxb/ityxb_web_session.dart'
+    show ityxbTrustedHttpHostSuffixes;
 
 final _schemeMatcher = RegExp(r'^([a-zA-Z][a-zA-Z0-9+.-]*):');
 final _httpControlChars = RegExp(r'[\x00-\x20\x7f]');
@@ -52,6 +43,61 @@ const _silentExternalSchemes = <String>{
   'itms-apps',
 };
 
+/// 仅放行安全内置占位地址，严禁放行 `javascript:` 等脚本伪协议顶层导航。
+bool isSilentAllowedHomeworkUrl(String? raw) {
+  final lower = (raw?.trim() ?? '').toLowerCase();
+  return lower == 'about:blank';
+}
+
+bool matchesHomeworkHostSuffix(String host, Iterable<String> allowedSuffixes) {
+  final normalizedHost = host.trim().toLowerCase();
+  if (normalizedHost.isEmpty) return false;
+  for (final rawAllowed in allowedSuffixes) {
+    var allowed = rawAllowed.trim().toLowerCase();
+    if (allowed.startsWith('*.')) {
+      allowed = allowed.substring(2);
+    } else if (allowed.startsWith('.')) {
+      allowed = allowed.substring(1);
+    }
+    if (allowed.isEmpty) continue;
+    if (normalizedHost == allowed || normalizedHost.endsWith('.$allowed')) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/// 解析当前页面生效的 HTTPS 域名白名单：
+/// - 若调用方显式传入 `explicitAllowedHttpsHosts`，则严格按其限制；
+/// - 登录流（含 `prepare` / `waitForLogin` / `capture`）默认放行跨站高校 SSO；
+/// - 内置平台任务详情页在未显式传参时自动锁定到对应平台受信任域名后缀。
+Set<String>? resolveEffectiveHomeworkHttpsHosts({
+  required Uri initialUri,
+  required Set<String>? explicitAllowedHttpsHosts,
+  required bool isLoginFlow,
+}) {
+  if (explicitAllowedHttpsHosts != null) {
+    return explicitAllowedHttpsHosts;
+  }
+  if (isLoginFlow) return null;
+  final host = initialUri.host.toLowerCase();
+  if (matchesHomeworkHostSuffix(host, chaoxingTrustedHttpHostSuffixes)) {
+    return chaoxingTrustedHttpHostSuffixes;
+  }
+  if (matchesHomeworkHostSuffix(host, ityxbTrustedHttpHostSuffixes)) {
+    return ityxbTrustedHttpHostSuffixes;
+  }
+  return null;
+}
+
+/// 按 HTTPS 与可选域名后缀白名单校验 HomeworkWebView 导航地址。
+Uri? allowedHomeworkHttpsUrl(String? raw, {Set<String>? allowedHttpsHosts}) {
+  final uri = httpsWebLoginUrl(raw);
+  if (uri == null) return null;
+  if (allowedHttpsHosts == null) return uri;
+  return matchesHomeworkHostSuffix(uri.host, allowedHttpsHosts) ? uri : null;
+}
+
 enum _WebFeedback { blocked, certificate, loadFailed, loginMissing }
 
 class HomeworkWebView extends StatefulWidget {
@@ -66,6 +112,7 @@ class HomeworkWebView extends StatefulWidget {
     this.capture,
     this.allowAttachments = false,
     this.allowedHttpHostSuffixes = const {},
+    this.allowedHttpsHosts,
   });
 
   final String title;
@@ -77,6 +124,7 @@ class HomeworkWebView extends StatefulWidget {
   final Future<String?> Function()? capture;
   final bool allowAttachments;
   final Set<String> allowedHttpHostSuffixes;
+  final Set<String>? allowedHttpsHosts;
 
   @override
   State<HomeworkWebView> createState() => _HomeworkWebViewState();
@@ -98,6 +146,16 @@ class _HomeworkWebViewState extends State<HomeworkWebView> {
   late final Widget _browser = _buildBrowser();
 
   bool get _hasTrustedHttpHosts => widget.allowedHttpHostSuffixes.isNotEmpty;
+  bool get _isLoginFlow =>
+      widget.prepare != null ||
+      widget.waitForLogin != null ||
+      widget.capture != null;
+  Set<String>? get _effectiveAllowedHttpsHosts =>
+      resolveEffectiveHomeworkHttpsHosts(
+        initialUri: widget.uri,
+        explicitAllowedHttpsHosts: widget.allowedHttpsHosts,
+        isLoginFlow: _isLoginFlow,
+      );
 
   @override
   void initState() {
@@ -114,9 +172,12 @@ class _HomeworkWebViewState extends State<HomeworkWebView> {
 
   Uri? _trustedHttpUrl(String? raw) {
     if (!_hasTrustedHttpHosts) return null;
-    final text = raw?.trim() ?? '';
+    if (raw == null || _httpControlChars.hasMatch(raw.trim())) {
+      return null;
+    }
+    final text = raw.trim();
     if (!text.toLowerCase().startsWith('http://') ||
-        _httpControlChars.hasMatch(text)) {
+        RegExp(r'[\x00-\x1f\x7f]').hasMatch(raw)) {
       return null;
     }
     final suffix = text.indexOf(RegExp(r'[?#]'));
@@ -132,22 +193,25 @@ class _HomeworkWebViewState extends State<HomeworkWebView> {
         return null;
       }
       final host = uri.host.toLowerCase();
-      for (final allowed in widget.allowedHttpHostSuffixes) {
-        final normalizedAllowed = allowed.toLowerCase();
-        if (host == normalizedAllowed || host.endsWith('.$normalizedAllowed')) {
-          return uri;
-        }
+      if (!matchesHomeworkHostSuffix(host, widget.allowedHttpHostSuffixes)) {
+        return null;
       }
-      return null;
+      final httpsHosts = _effectiveAllowedHttpsHosts;
+      if (httpsHosts != null && !matchesHomeworkHostSuffix(host, httpsHosts)) {
+        return null;
+      }
+      return uri;
     } on FormatException {
       return null;
     }
   }
 
-  bool _isSilentAllowedUrl(String? raw) {
-    final lower = (raw?.trim() ?? '').toLowerCase();
-    return lower == 'about:blank' || lower.startsWith('javascript:');
-  }
+  Uri? _allowedHttpsUrl(String? raw) => allowedHomeworkHttpsUrl(
+    raw,
+    allowedHttpsHosts: _effectiveAllowedHttpsHosts,
+  );
+
+  bool _isSilentAllowedUrl(String? raw) => isSilentAllowedHomeworkUrl(raw);
 
   bool _isSilentCancelledExternalScheme(String? raw) {
     final text = raw?.trim() ?? '';
@@ -179,7 +243,7 @@ class _HomeworkWebViewState extends State<HomeworkWebView> {
 
   Future<void> _prepare() async {
     try {
-      if (httpsWebLoginUrl(widget.uri.toString()) == null) {
+      if (_allowedHttpsUrl(widget.uri.toString()) == null) {
         await prepareWebView(context);
         if (!mounted || _closing) return;
         _reject(_WebFeedback.blocked);
@@ -355,7 +419,7 @@ class _HomeworkWebViewState extends State<HomeworkWebView> {
     shouldOverrideUrlLoading: (_, action) async {
       if (_closing) return NavigationActionPolicy.CANCEL;
       final raw = action.request.url?.toString();
-      if (httpsWebLoginUrl(raw) != null ||
+      if (_allowedHttpsUrl(raw) != null ||
           _isSilentAllowedUrl(raw) ||
           _trustedHttpUrl(raw) != null) {
         return NavigationActionPolicy.ALLOW;
@@ -374,7 +438,7 @@ class _HomeworkWebViewState extends State<HomeworkWebView> {
       }
       _address = null;
       _failed = false;
-      if (httpsWebLoginUrl(raw) == null && _trustedHttpUrl(raw) == null) {
+      if (_allowedHttpsUrl(raw) == null && _trustedHttpUrl(raw) == null) {
         if (_isSilentCancelledExternalScheme(raw)) {
           await _stopLoading(controller);
           return;
@@ -390,14 +454,14 @@ class _HomeworkWebViewState extends State<HomeworkWebView> {
         final raw = url?.toString();
         _openInBrowserUrl.value = raw;
         _address =
-            httpsWebLoginUrl(raw) ??
+            _allowedHttpsUrl(raw) ??
             _trustedHttpUrl(raw)?.replace(scheme: 'https');
       }
     },
     onUpdateVisitedHistory: (_, url, _) {
-      // 非 HTTPS 地址不写回，否则 _address 变 null 后 pushState 再也追不上。
+      // 非 HTTPS 或非白名单地址不写回，否则 _address 变 null 后 pushState 再也追不上。
       final raw = url?.toString();
-      final next = httpsWebLoginUrl(raw);
+      final next = _allowedHttpsUrl(raw);
       if (!_closing && !_failed && _address != null && next != null) {
         _openInBrowserUrl.value = raw;
         _address = next;

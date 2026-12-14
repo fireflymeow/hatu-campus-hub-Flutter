@@ -998,6 +998,7 @@ void main() {
           'author': '湖应通社区示例',
           'version': '1.0.0',
           'description': '快捷跳转至功能页。',
+          'permissions': ['navigation:jump'],
           'contributes': {
             'extensions': [
               {

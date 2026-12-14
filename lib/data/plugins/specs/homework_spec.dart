@@ -45,6 +45,36 @@ String _strOr(Object? value, String fallback) =>
 String? _optStr(Object? value) =>
     value is String && value.trim().isNotEmpty ? value.trim() : null;
 
+const _reservedPluginRequestHeaders = <String>{
+  'cookie',
+  'host',
+  'authorization',
+  'content-length',
+  'transfer-encoding',
+  'proxy-authorization',
+};
+final _headerControlCharsPattern = RegExp(r'[\x00-\x1f\x7f]');
+
+/// 清理插件 HTTP 请求头值中的 `\r`、`\n` 及其他控制字符，防 CRLF 头注入。
+String sanitizePluginHeaderValue(String raw) =>
+    raw.replaceAll(_headerControlCharsPattern, '');
+
+/// 过滤插件自定义请求头：剔除保留安全头（Cookie/Host/Authorization 等）并清理控制字符。
+Map<String, String> sanitizePluginRequestHeaders(
+  Map<String, String> customHeaders,
+) {
+  final sanitized = <String, String>{};
+  for (final entry in customHeaders.entries) {
+    final key = sanitizePluginHeaderValue(entry.key).trim();
+    if (key.isEmpty ||
+        _reservedPluginRequestHeaders.contains(key.toLowerCase())) {
+      continue;
+    }
+    sanitized[key] = sanitizePluginHeaderValue(entry.value);
+  }
+  return sanitized;
+}
+
 Map<String, String> _parseStringMap(Object? raw) {
   if (raw is! Map) return const {};
   return Map<String, String>.unmodifiable({
@@ -56,14 +86,21 @@ Map<String, String> _parseStringMap(Object? raw) {
   });
 }
 
-Object? _freezeBody(Object? raw) => switch (raw) {
-  Map() => Map<String, Object?>.unmodifiable({
-    for (final entry in raw.entries)
-      entry.key.toString(): _freezeBody(entry.value),
-  }),
-  List() => List<Object?>.unmodifiable(raw.map(_freezeBody)),
-  _ => raw,
-};
+Object? _freezeBody(Object? raw, {int depth = 0}) {
+  if (depth > maxPluginJsonNestingDepth) {
+    throw const FormatException('作业请求体 JSON 嵌套层级超过上限');
+  }
+  return switch (raw) {
+    Map() => Map<String, Object?>.unmodifiable({
+      for (final entry in raw.entries)
+        entry.key.toString(): _freezeBody(entry.value, depth: depth + 1),
+    }),
+    List() => List<Object?>.unmodifiable(
+      raw.map((item) => _freezeBody(item, depth: depth + 1)),
+    ),
+    _ => raw,
+  };
+}
 
 /// 作业供应商插件规格（套组 `contributes.homeworkProviders`）。
 class HomeworkProviderPluginSpec {
@@ -365,17 +402,45 @@ class HomeworkProviderPluginSpec {
       );
     }
 
-    final hosts = <String>{
-      if (raw['trustedHttpHosts'] is List)
-        for (final item in raw['trustedHttpHosts'] as List)
-          if (item is String && item.trim().isNotEmpty)
-            item.trim().toLowerCase(),
-    };
+    final hosts = <String>{};
+    if (raw['trustedHttpHosts'] != null) {
+      if (raw['trustedHttpHosts'] is! List) {
+        return (
+          spec: null,
+          error: _l10n.pluginPackageAllowedHostsMustBeStringArray,
+        );
+      }
+      for (final item in raw['trustedHttpHosts'] as List) {
+        if (item is! String) {
+          return (
+            spec: null,
+            error: _l10n.pluginPackageAllowedHostsInvalid('$item'),
+          );
+        }
+        final host = item.trim().toLowerCase();
+        if (host.isEmpty || !isValidHostName(host)) {
+          return (
+            spec: null,
+            error: _l10n.pluginPackageAllowedHostsInvalid(host),
+          );
+        }
+        hosts.add(host);
+      }
+    }
     final cookies = <String>[
       if (raw['sessionCookies'] is List)
         for (final item in raw['sessionCookies'] as List)
           if (item is String && item.trim().isNotEmpty) item.trim(),
     ];
+
+    final Object? frozenRequestBody;
+    final Object? frozenTasksRequestBody;
+    try {
+      frozenRequestBody = _freezeBody(raw['requestBody']);
+      frozenTasksRequestBody = _freezeBody(raw['tasksRequestBody']);
+    } on FormatException catch (e) {
+      return (spec: null, error: e.message);
+    }
 
     return (
       spec: HomeworkProviderPluginSpec(
@@ -387,10 +452,10 @@ class HomeworkProviderPluginSpec {
         courseTasksEndpoint: courseTasksEndpoint,
         httpMethod: httpMethod,
         headers: _parseStringMap(raw['headers']),
-        requestBody: _freezeBody(raw['requestBody']),
+        requestBody: frozenRequestBody,
         tasksHttpMethod: tasksHttpMethod,
         tasksHeaders: _parseStringMap(raw['tasksHeaders']),
-        tasksRequestBody: _freezeBody(raw['tasksRequestBody']),
+        tasksRequestBody: frozenTasksRequestBody,
         jsScript: jsScript,
         shortName: _optStr(raw['shortName']),
         loginTitle: _optStr(raw['loginTitle']),

@@ -388,7 +388,7 @@ class InstalledPluginsState {
   String toStored() => jsonEncode(toJson());
 
   static InstalledPluginsState fromStored(String? raw) {
-    if (raw == null || raw.trim().isEmpty) {
+    if (raw == null || raw.trim().isEmpty || exceedsJsonNestingDepth(raw)) {
       return InstalledPluginsState();
     }
     try {

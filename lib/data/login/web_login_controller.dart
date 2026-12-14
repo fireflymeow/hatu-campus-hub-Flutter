@@ -137,7 +137,10 @@ class WebLoginController extends ChangeNotifier {
     return _captured.user;
   }
 
-  void cancelImport() => _confirmation = null;
+  void cancelImport() {
+    _confirmation = null;
+    _captured = const ScannedCredentials();
+  }
 
   /// Reports whether the confirmed credentials reached the native login.
   /// Authentication and synchronization results come from AppState.

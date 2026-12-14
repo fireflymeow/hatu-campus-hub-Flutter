@@ -34,6 +34,10 @@ void main() {
         KeySecurityLevel.unverified,
       ),
       'unknown': (KeySecurityLevel.debugSoftware, KeySecurityLevel.unverified),
+      'debuggerAttached': (
+        KeySecurityLevel.unverified,
+        KeySecurityLevel.unverified,
+      ),
       'missing': (KeySecurityLevel.notSaved, KeySecurityLevel.notSaved),
       null: (KeySecurityLevel.unavailable, KeySecurityLevel.unavailable),
       'unexpected': (
@@ -62,6 +66,31 @@ void main() {
     expect(KeySecurityLevel.debugSoftware.canSavePassword, isTrue);
     expect(KeySecurityLevel.software.canSavePassword, isFalse);
     expect(KeySecurityLevel.unverified.canSavePassword, isFalse);
+    expect(
+      AndroidKeySecurityLevelProbe.fallbackOnError(debug: true),
+      KeySecurityLevel.unavailable,
+    );
+    expect(
+      AndroidKeySecurityLevelProbe.fallbackOnError(debug: false),
+      KeySecurityLevel.unverified,
+    );
+  });
+
+  test('原生返回 debuggerAttached 时降级为 unverified 并拒绝保存密码', () async {
+    messenger.setMockMethodCallHandler(plugin, (_) async => false);
+    messenger.setMockMethodCallHandler(
+      secureStorageChannel,
+      (_) async => 'debuggerAttached',
+    );
+    expect(
+      await probe.levelFor(SecretPurpose.schoolPassword, create: false),
+      KeySecurityLevel.unverified,
+    );
+    expect(
+      await probe.levelFor(SecretPurpose.schoolPassword, create: true),
+      KeySecurityLevel.unverified,
+    );
+    expect(await CredentialVault().save('synthetic', 'value'), isFalse);
   });
 
   test('按用途查询，只有 create 为 true 才先初始化插件', () async {

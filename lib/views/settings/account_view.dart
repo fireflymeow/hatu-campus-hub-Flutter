@@ -19,7 +19,6 @@ import 'package:hatucampushub/ui/icons/icons.dart';
 import 'package:hatucampushub/ui/page/page_scaffold.dart';
 import 'package:hatucampushub/views/homework/homework_navigation.dart';
 import 'package:hatucampushub/views/homework/homework_web_port.dart';
-import 'package:hatucampushub/views/homework/homework_web_view.dart';
 import 'package:hatucampushub/views/login/ai_schedule_import_web_view.dart';
 import 'package:hatucampushub/views/profile_detail_view.dart';
 import 'package:hatucampushub/views/settings/settings_list.dart';
@@ -47,19 +46,11 @@ class _AccountViewState extends ConsumerState<AccountView> {
   HomeworkWebPort _webPort(
     String title, {
     Set<String> allowedHttpHostSuffixes = const {},
-  }) =>
-      InAppHomeworkWebPort((uri, userAgent, {required allowAttachments}) async {
-        await BaseNavigator.push<String>(
-          context,
-          HomeworkWebView(
-            title: title,
-            uri: uri,
-            userAgent: userAgent,
-            allowAttachments: allowAttachments,
-            allowedHttpHostSuffixes: allowedHttpHostSuffixes,
-          ),
-        );
-      });
+  }) => InAppHomeworkWebPort.push(
+    context,
+    title: title,
+    allowedHttpHostSuffixes: allowedHttpHostSuffixes,
+  );
 
   Future<bool> _confirmLogout({
     required String title,

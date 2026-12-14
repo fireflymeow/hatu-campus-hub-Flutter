@@ -8,6 +8,7 @@
   "category": "academic",
   "permissions": [
     "network:jw.example.edu.cn",
+    "webview:login",
     "script:sandbox_js",
     "timetable:read_write",
     "feature:mount"

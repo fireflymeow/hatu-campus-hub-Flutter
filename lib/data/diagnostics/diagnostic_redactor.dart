@@ -56,6 +56,12 @@ final _sensitiveJsonValuePattern = RegExp(
   caseSensitive: false,
 );
 
+final _sensitiveJsonUnquotedValuePattern = RegExp(
+  '("(?:$_sensitiveStructuredKeyAlternation)"\\s*:\\s*)'
+  "([^\\s\"',\\{\\}\\[\\]\\r\\n]+)",
+  caseSensitive: false,
+);
+
 final _sensitiveKeyValuePattern = RegExp(
   "(?<![A-Za-z0-9])([A-Za-z0-9_-]*(?:$_sensitiveKeyAlternation))(\\s*[:=]\\s*)([\"']?)([^\\s&;,\"'\\r\\n]+)",
   caseSensitive: false,
@@ -130,6 +136,10 @@ String redactText(String text) {
     (match) => '${match.group(1)}$_redacted${match.group(3)}',
   );
   redacted = redacted.replaceAllMapped(
+    _sensitiveJsonUnquotedValuePattern,
+    (match) => '${match.group(1)}"$_redacted"',
+  );
+  redacted = redacted.replaceAllMapped(
     _sensitiveKeyValuePattern,
     (match) => '${match.group(1)}${match.group(2)}$_redacted',
   );
@@ -199,6 +209,9 @@ bool _containsSensitiveText(String text) {
   for (final match in _authorizationHeaderPattern.allMatches(text)) {
     if (!_isRedactedPlaceholder(match.group(4))) return true;
   }
+  for (final match in _rawAuthorizationHeaderPattern.allMatches(text)) {
+    if (!_isRedactedPlaceholder(match.group(3)?.trim())) return true;
+  }
   for (final match in _bearerTokenPattern.allMatches(text)) {
     if (!_isRedactedPlaceholder(match.group(3))) return true;
   }
@@ -206,6 +219,9 @@ bool _containsSensitiveText(String text) {
     if (!_isRedactedPlaceholder(match.group(3)?.trim())) return true;
   }
   for (final match in _sensitiveJsonValuePattern.allMatches(text)) {
+    if (!_isRedactedPlaceholder(match.group(2))) return true;
+  }
+  for (final match in _sensitiveJsonUnquotedValuePattern.allMatches(text)) {
     if (!_isRedactedPlaceholder(match.group(2))) return true;
   }
   for (final match in _sensitiveKeyValuePattern.allMatches(text)) {

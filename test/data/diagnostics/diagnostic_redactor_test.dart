@@ -55,6 +55,24 @@ void main() {
       expect(redacted, contains('<redacted-path>'));
     });
 
+    test('遮蔽 JSON 字符串内非引号敏感键值且保持幂等与校验通过', () {
+      const raw =
+          '{"token": 12345, "api_key": 9988, "authorization": true, "accountKey": 42}';
+      final redacted = redactText(raw);
+
+      expect(redacted, isNot(contains('12345')));
+      expect(redacted, isNot(contains('9988')));
+      expect(redacted, contains('"token": "<redacted>"'));
+      expect(redacted, contains('"api_key": "<redacted>"'));
+      expect(redacted, contains('"authorization": "<redacted>"'));
+      expect(redacted, contains('"accountKey": 42'));
+      expect(redactText(redacted), redacted);
+      expect(
+        () => assertNoSensitivePayload({'payload': redacted}),
+        returnsNormally,
+      );
+    });
+
     test('遮蔽常见供应商 token 与 JWT', () {
       const jwt = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signature';
       final redacted = redactText(
@@ -163,6 +181,11 @@ void main() {
         {
           'nested': {'token': 'sk-testsecret'},
         },
+        {'header': 'Authorization: Token raw-secret-value'},
+        {'header': 'Proxy-Authorization: Custom proxy-secret'},
+        {'rawJson': '{"token": 12345}'},
+        {'rawJson': '{"authorization": 9999}'},
+        {'rawJson': '{"api_key": true}'},
       ];
 
       for (final payload in payloads) {
@@ -171,6 +194,15 @@ void main() {
           throwsA(isA<DiagnosticRedactionException>()),
         );
       }
+      expect(
+        () => assertNoSensitivePayload({
+          'header': 'Authorization: <redacted>',
+          'proxyHeader': 'Proxy-Authorization: <redacted>',
+          'bearerHeader': 'Authorization: Bearer <redacted>',
+          'rawJson': '{"token": "<redacted>", "accountKey": 42}',
+        }),
+        returnsNormally,
+      );
     });
 
     test('拒绝敏感键名，即使值本身看似普通字符串', () {

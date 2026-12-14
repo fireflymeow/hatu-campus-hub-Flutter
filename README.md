@@ -268,19 +268,14 @@ flutter run            # 连接设备或启动模拟器后运行
 #### 提交前校验与 Release APK 构建
 
 ```powershell
-# 1. 提交前四步校验
-dart format --output=none --set-exit-if-changed lib test
-flutter analyze
-flutter test
-
-# 2. Release APK（仅 arm64-v8a；产物：build\app\outputs\flutter-apk\app-release.apk）
-flutter build apk --release --target-platform android-arm64
-
-# 3. 每次构建结束（含失败）务必释放 Gradle daemon
-.\android\gradlew.bat --stop
+# 从仓库根目录使用 PowerShell 7 运行
+pwsh -File tool/verify.ps1 -Mode Full
+# 需要本地测试 APK 时改用 Release，包含完整检查和 Gradle 停机
+pwsh -File tool/verify.ps1 -Mode Release
 ```
 
-- Release 构建目前沿用调试签名，仅用于本地安装验证，**不要用于对外分发**；产物仅含 `arm64-v8a` ABI，x86_64 模拟器无法安装。
+- 本地验收快照和每夜版显式使用调试签名，**仅供测试**。正式发布必须使用正式签名。
+- 验收报告位于构建根目录的 `output/verification/<运行编号>/summary.json`。按报告中的 `snapshot` 找到快照，APK 位于快照下的 `build/app/outputs/flutter-apk/app-release.apk`。
 - 同一时间只运行一个构建任务；`android/gradle.properties` 中的 `-Xmx2g` 为内存红线，请勿调大。
 - 每夜版工作流配置见 [`.github/workflows/nightly-apk.yml`](.github/workflows/nightly-apk.yml)（版本号 `0.0.0-dev.<GITHUB_RUN_NUMBER>`，`versionCode` 取运行号）。
 

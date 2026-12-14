@@ -26,6 +26,7 @@ class SchoolCacheDatabase extends GeneratedDatabase
             sleep(Duration(milliseconds: 10 * (attempt + 1)));
           }
         }
+        db.execute('PRAGMA secure_delete = ON');
         db.execute('PRAGMA synchronous = NORMAL');
         db.execute('PRAGMA temp_store = MEMORY');
         db.execute('PRAGMA cache_size = -4000');
@@ -66,6 +67,15 @@ class SchoolCacheDatabase extends GeneratedDatabase
     'DELETE FROM cache_entries WHERE scope = ?',
     [AcademicCacheEntries.prefixFor(suiteId)],
   );
+
+  /// 将 WAL 日志截断回主库，缩短清理缓存后旧页面在 `-wal` 中残留的窗口。
+  Future<void> truncateWal() async {
+    try {
+      await customSelect('PRAGMA wal_checkpoint(TRUNCATE)').get();
+    } on Object {
+      // 内存库或未启用 WAL 的连接安全忽略。
+    }
+  }
 
   @override
   Future<int> readRevision(

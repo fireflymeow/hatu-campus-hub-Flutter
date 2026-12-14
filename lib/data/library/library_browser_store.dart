@@ -18,6 +18,17 @@ abstract interface class LibraryBrowserOriginCleaner {
   Future<void> clearIfUsed();
 }
 
+extension LibraryBrowserOriginCleanerLogout on LibraryBrowserOriginCleaner {
+  /// 登出/切号强制按源清理，消除仅内存态 `_used` 在强杀重启后的清理盲区。
+  Future<void> clearOnLogout({Duration timeout = libraryBrowserClearTimeout}) {
+    final self = this;
+    if (self is InAppWebViewLibraryBrowserCleaner) {
+      return self.clearOnLogout();
+    }
+    return clearLibraryOrigin().timeout(timeout);
+  }
+}
+
 typedef DeleteOriginStorage = Future<void> Function(String origin);
 typedef ReadOriginCookies = Future<List<Cookie>> Function(WebUri url);
 typedef ExpireCookie = Future<bool> Function({
@@ -64,6 +75,9 @@ class InAppWebViewLibraryBrowserCleaner implements LibraryBrowserOriginCleaner {
     if (!_used) return;
     await clearLibraryOrigin().timeout(timeout);
   }
+
+  /// 登出/切号强制执行带超时保护的按源清理，不依赖本次进程是否曾标记 `_used`。
+  Future<void> clearOnLogout() => clearLibraryOrigin().timeout(timeout);
 
   @override
   Future<void> clearLibraryOrigin() async {

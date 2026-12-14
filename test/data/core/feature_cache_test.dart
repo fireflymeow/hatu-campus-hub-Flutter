@@ -146,4 +146,78 @@ void main() {
       expect(await cache.load(key, validate: _validate), isNull);
     }
   });
+
+  test('rejectsExpandedSecretKeysWithoutBlockingAcademicFields', () async {
+    final key = FeatureCacheKey(_account, _path);
+    final version = (await cache.version(key))!;
+    const sensitiveKeys = [
+      'access_token',
+      'clientSecret',
+      'userPassword',
+      'PASSWD',
+      'user_pwd',
+      'oldPwd',
+      'Set-Cookie',
+      'Authorization',
+      'sessionId',
+      'JSESSIONID',
+      'apiKey',
+      'api_key',
+      'x-api-key',
+      'sfzh',
+      'xs_sfzh',
+      'idCard',
+      'id_card',
+    ];
+    for (final secretKey in sensitiveKeys) {
+      await expectLater(
+        cache.save(
+          key,
+          FeatureResponse({
+            'code': 1,
+            'data': [
+              {secretKey: 'synthetic'},
+            ],
+          }),
+          validate: _validate,
+          expectedVersion: version,
+        ),
+        throwsA(isA<SchoolResponseException>()),
+        reason: 'Expected sensitive key `$secretKey` to be rejected',
+      );
+    }
+
+    final normalResponse = FeatureResponse({
+      'code': 1,
+      'data': [
+        {
+          'kcmc': '高等数学',
+          'jsxm': '教师A',
+          'jsbh': 'A101',
+          'studentID': '20990001',
+          'courseId': 'MATH101',
+          'semesterId': '2099-2100-1',
+          'nodeId': '12',
+          'ywcode': '007',
+          'gpa': '3.85',
+          'credit': '4.0',
+          'buildingName': '一号楼',
+          'classroomName': '101',
+        },
+      ],
+    });
+    expect(
+      await cache.save(
+        key,
+        normalResponse,
+        validate: _validate,
+        expectedVersion: version,
+      ),
+      isTrue,
+    );
+    expect(
+      (await cache.load(key, validate: _validate))!.body,
+      normalResponse.body,
+    );
+  });
 }

@@ -20,9 +20,13 @@ class AndroidKeySecurityLevelProbe implements KeySecurityLevelProbe {
       );
       return mapLevel(level, debug: kDebugMode, create: create);
     } on Object {
-      return KeySecurityLevel.unavailable;
+      return fallbackOnError(debug: kDebugMode);
     }
   }
+
+  @visibleForTesting
+  static KeySecurityLevel fallbackOnError({required bool debug}) =>
+      debug ? KeySecurityLevel.unavailable : KeySecurityLevel.unverified;
 
   @visibleForTesting
   static KeySecurityLevel mapLevel(
@@ -37,6 +41,7 @@ class AndroidKeySecurityLevelProbe implements KeySecurityLevelProbe {
       debug ? KeySecurityLevel.debugSoftware : KeySecurityLevel.software,
     'unknownSecure' || 'unknown' =>
       debug ? KeySecurityLevel.debugSoftware : KeySecurityLevel.unverified,
+    'debuggerAttached' => KeySecurityLevel.unverified,
     'missing' =>
       create ? KeySecurityLevel.unavailable : KeySecurityLevel.notSaved,
     _ => KeySecurityLevel.unavailable,

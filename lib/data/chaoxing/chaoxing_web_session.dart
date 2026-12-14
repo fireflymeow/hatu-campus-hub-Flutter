@@ -2,6 +2,15 @@ import 'package:dio/dio.dart';
 
 import '../homework/homework_transport.dart';
 
+/// 超星登录/SSO 跳转链路与任务详情页中受信任的域名后缀。
+const chaoxingTrustedHttpHostSuffixes = <String>{
+  'chaoxing.com',
+  'xuexi365.com',
+  'chaoxing.net',
+  'superlib.net',
+  'chaoxing.edu.cn',
+};
+
 const cxHosts = [
   'chaoxing.com',
   'i.chaoxing.com',
@@ -98,8 +107,15 @@ class ChaoxingWebSession {
     }
   }
 
-  Future<void> openTask(Uri uri) {
+  Future<void> openTask(
+    Uri uri, {
+    Set<String>? allowedHttpsHosts = chaoxingTrustedHttpHostSuffixes,
+  }) {
     if (!trustedCx(uri)) throw const FormatException('Invalid task URL');
-    return port.openTask(uri, homeworkDesktopUa);
+    return port.openTask(
+      uri,
+      homeworkDesktopUa,
+      allowedHttpsHosts: allowedHttpsHosts,
+    );
   }
 }

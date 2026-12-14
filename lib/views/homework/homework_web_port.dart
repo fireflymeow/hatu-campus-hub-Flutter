@@ -1,5 +1,9 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:hatucampushub/data/homework/homework_transport.dart';
+import 'package:prism_ui/prism_ui.dart';
+
+import 'homework_web_view.dart';
 
 typedef OpenHomeworkPage = Future<void> Function(
   Uri uri,
@@ -7,10 +11,46 @@ typedef OpenHomeworkPage = Future<void> Function(
   required bool allowAttachments,
 });
 
-class InAppHomeworkWebPort implements HomeworkWebPort {
-  InAppHomeworkWebPort(this._openPage);
+typedef OpenHomeworkTaskPage = Future<void> Function(
+  Uri uri,
+  String userAgent, {
+  required bool allowAttachments,
+  Set<String>? allowedHttpsHosts,
+});
 
-  final OpenHomeworkPage _openPage;
+class InAppHomeworkWebPort implements HomeworkWebPort {
+  factory InAppHomeworkWebPort(OpenHomeworkPage openPage) =>
+      InAppHomeworkWebPort.withAllowedHosts(
+        (uri, userAgent, {required allowAttachments, allowedHttpsHosts}) =>
+            openPage(uri, userAgent, allowAttachments: allowAttachments),
+      );
+
+  InAppHomeworkWebPort.withAllowedHosts(this._openTask);
+
+  factory InAppHomeworkWebPort.push(
+    BuildContext context, {
+    required String title,
+    Set<String> allowedHttpHostSuffixes = const {},
+  }) => InAppHomeworkWebPort.withAllowedHosts((
+    uri,
+    userAgent, {
+    required allowAttachments,
+    allowedHttpsHosts,
+  }) async {
+    await BaseNavigator.push<String>(
+      context,
+      HomeworkWebView(
+        title: title,
+        uri: uri,
+        userAgent: userAgent,
+        allowAttachments: allowAttachments,
+        allowedHttpHostSuffixes: allowedHttpHostSuffixes,
+        allowedHttpsHosts: allowedHttpsHosts,
+      ),
+    );
+  });
+
+  final OpenHomeworkTaskPage _openTask;
 
   @override
   Future<List<HomeworkCookie>> cookies(Uri origin) async {
@@ -52,5 +92,11 @@ class InAppHomeworkWebPort implements HomeworkWebPort {
     Uri uri,
     String userAgent, {
     bool allowAttachments = false,
-  }) => _openPage(uri, userAgent, allowAttachments: allowAttachments);
+    Set<String>? allowedHttpsHosts,
+  }) => _openTask(
+    uri,
+    userAgent,
+    allowAttachments: allowAttachments,
+    allowedHttpsHosts: allowedHttpsHosts,
+  );
 }

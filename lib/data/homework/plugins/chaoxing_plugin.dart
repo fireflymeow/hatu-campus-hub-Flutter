@@ -23,13 +23,7 @@ final chaoxingPluginManifest = HomeworkPluginManifest(
   loginUrl: cxLoginUrl,
   loginTitle: _l10n.homeworkChaoxingLoginTitle,
   loginHint: _l10n.homeworkChaoxingLoginHint,
-  trustedHttpHosts: {
-    'chaoxing.com',
-    'xuexi365.com',
-    'chaoxing.net',
-    'superlib.net',
-    'chaoxing.edu.cn',
-  },
+  trustedHttpHosts: chaoxingTrustedHttpHostSuffixes,
   capabilities: {
     HomeworkPluginCapability.courseList,
     HomeworkPluginCapability.courseCover,
@@ -241,7 +235,8 @@ class ChaoxingPlatformSession extends HomeworkPlatformSession {
     if (uri == null) {
       throw const FormatException('Invalid task URL');
     }
-    return ChaoxingWebSession(port).openTask(uri);
+    return ChaoxingWebSession(port)
+        .openTask(uri, allowedHttpsHosts: chaoxingTrustedHttpHostSuffixes);
   }
 
   @override

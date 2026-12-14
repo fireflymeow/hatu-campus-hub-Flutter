@@ -774,4 +774,19 @@ void main() {
     );
     expect(normalizeItyxbCoverUrl('data:image/png;base64,xx'), isEmpty);
   });
+  test('ItyxbController.logout 触发 WebView 清理且异常不阻塞注销', () async {
+    var cleared = 0;
+    final c = ItyxbController(
+      storage: MemorySecrets(),
+      clearWebSession: () async {
+        cleared++;
+        throw StateError('webview unavailable');
+      },
+    );
+    addTearDown(c.dispose);
+    await c.logout();
+    expect(cleared, 1);
+    expect(c.needLogin, isTrue);
+    expect(c.cookie, isNull);
+  });
 }

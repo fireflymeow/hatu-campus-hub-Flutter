@@ -25,6 +25,8 @@ const _excludedSuiteId = 'com.hatu.feature.homework_tools';
 File _repoFile(String relativePath) {
   final direct = File(relativePath);
   if (direct.existsSync()) return direct;
+  final nested = File('worker/hatu-campus-hub/$relativePath');
+  if (nested.existsSync()) return nested;
   throw StateError('无法定位测试资源文件: $relativePath');
 }
 

@@ -32,6 +32,8 @@ import '../homework/homework_fakes.dart';
 File _resolveRepoFile(String relativePath) {
   final direct = File(relativePath);
   if (direct.existsSync()) return direct;
+  final nested = File('worker/hatu-campus-hub/$relativePath');
+  if (nested.existsSync()) return nested;
   throw StateError('无法定位测试资源文件: $relativePath');
 }
 
@@ -135,33 +137,40 @@ void main() {
       String id,
       List<Map<String, Object?>> hooks, {
       bool open = false,
-    }) => HatuPluginSuite.fromMap({
-      'schemaVersion': 2,
-      'id': id,
-      'name': id,
-      'category': 'feature',
-      'description': '测试',
-      'author': '测试',
-      'version': '1.0.0',
-      'contributes': {
-        'hooks': hooks,
-        if (open)
-          'featureSections': [
-            {
-              'id': 'group',
-              'title': '测试',
-              'nodes': [
-                {
-                  'id': 'button',
-                  'title': '测试',
-                  'openHook': true,
-                  'template': 'guidePage',
-                },
-              ],
-            },
-          ],
-      },
-    });
+      List<String>? permissions,
+    }) {
+      final hasClickJump = hooks.any(
+        (h) => (h['click'] as Map?)?['action'] == 'quickJump',
+      );
+      return HatuPluginSuite.fromMap({
+        'schemaVersion': 2,
+        'id': id,
+        'name': id,
+        'category': 'feature',
+        'description': '测试',
+        'author': '测试',
+        'version': '1.0.0',
+        'permissions': permissions ?? [if (hasClickJump) 'navigation:jump'],
+        'contributes': {
+          'hooks': hooks,
+          if (open)
+            'featureSections': [
+              {
+                'id': 'group',
+                'title': '测试',
+                'nodes': [
+                  {
+                    'id': 'button',
+                    'title': '测试',
+                    'openHook': true,
+                    'template': 'guidePage',
+                  },
+                ],
+              },
+            ],
+        },
+      });
+    }
 
     late _MemoryAppStore store;
     late ProviderContainer container;
@@ -259,6 +268,7 @@ void main() {
         ...base,
         'id': id,
         'category': 'academic',
+        'permissions': ['webview:login'],
         'contributes': {
           ...(Map<String, dynamic>.from(base['contributes'] as Map)
             ..remove('hooks')),
@@ -361,6 +371,7 @@ void main() {
       'description': '测试',
       'author': '测试',
       'version': version,
+      'permissions': ['webview:login'],
       'contributes': {
         'homeworkProviders': [
           {
@@ -835,6 +846,7 @@ void main() {
           'author': '测试',
           'version': '1.0.0',
           'description': '一阶段提取课程及作业。',
+          'permissions': ['webview:login'],
           'contributes': {
             'homeworkProviders': [
               {
@@ -939,6 +951,7 @@ void main() {
             'author': '测试',
             'version': '1.0.0',
             'description': '两阶段抓取课程与子任务。',
+            'permissions': ['webview:login'],
             'contributes': {
               'homeworkProviders': [
                 {
@@ -1046,6 +1059,7 @@ void main() {
           'author': '测试',
           'version': '1.0.0',
           'description': 'JS 沙箱解析作业响应。',
+          'permissions': ['webview:login', 'script:sandbox_js'],
           'contributes': {
             'homeworkProviders': [
               {
@@ -1073,7 +1087,8 @@ void main() {
         if (returnAuthError) {
           return jsonEncode({'authError': true});
         }
-        expect(args['session'], 'js_sess=abc');
+        expect(args.containsKey('session'), isFalse);
+        expect(args['hasSession'], isTrue);
         expect((args['responseJson'] as Map)['rawItems'], ['item1']);
         return jsonEncode({
           'courses': [
@@ -1138,6 +1153,7 @@ void main() {
           'author': '测试',
           'version': '1.0.0',
           'description': '覆盖课表、功能、作业、扩展与 HTTPS 探测。',
+          'permissions': ['webview:login', 'script:sandbox_js'],
           'allowedHosts': ['school.example.edu.cn'],
           'contributes': {
             'timetable': {
@@ -1206,6 +1222,7 @@ void main() {
           'author': '测试',
           'version': '1.0.0',
           'description': '缺少 jsParser。',
+          'permissions': ['script:sandbox_js'],
           'contributes': {
             'timetable': {'driver': 'aischedule_js', 'schoolName': '示例大学'},
           },

@@ -34,14 +34,17 @@ class FeatureCache {
     : _now = now ?? DateTime.now;
 
   static const _epoch = 'feature-epoch';
-  static const _secretKeys = {
-    'authorization',
-    'cookie',
-    'set-cookie',
-    'token',
-    'password',
-    'pwd',
-  };
+  static final _secretSubstringPattern = RegExp(
+    r'token|secret|password|passwd|cookie|authorization|session|api[-_]?key|sfzh|id[-_]?card',
+    caseSensitive: false,
+  );
+  static final _pwdBoundaryPattern = RegExp(
+    r'(?:^|[-_])pwd(?:$|[-_])',
+    caseSensitive: false,
+  );
+  static final _pwdCamelCasePattern = RegExp(
+    r'(?:^|[a-z0-9])Pwd(?:$|[A-Z0-9])|^pwd(?=[A-Z0-9])',
+  );
 
   final SchoolCacheEntries _database;
   final DateTime Function() _now;
@@ -123,11 +126,14 @@ class FeatureCache {
     validate(body);
   }
 
+  static bool _isSecretKey(String key) =>
+      _secretSubstringPattern.hasMatch(key) ||
+      _pwdBoundaryPattern.hasMatch(key) ||
+      _pwdCamelCasePattern.hasMatch(key);
+
   static bool _containsSecret(Object? value) => switch (value) {
     JsonObject() => value.entries.any(
-      (entry) =>
-          _secretKeys.contains(entry.key.toLowerCase()) ||
-          _containsSecret(entry.value),
+      (entry) => _isSecretKey(entry.key) || _containsSecret(entry.value),
     ),
     List<Object?>() => value.any(_containsSecret),
     _ => false,

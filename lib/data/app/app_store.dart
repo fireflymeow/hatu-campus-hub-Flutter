@@ -121,14 +121,21 @@ class AppStore {
     await _academic.replaceEntry(account, _success, time.toString());
   });
 
-  Future<void> clearAccount(String account) => _academic.transaction(() async {
-    // 借用未确认锁在独立命名空间，退出和换号按 D03 保留，等人工二次确认。
-    // 个人日程与作业覆盖层跨退登保留，仅由 ReminderController 撤销系统闹钟，不在此处清理快照。
-    await timetable.clear(account);
-    await features.clear(account);
-    await _academic.replaceEntry(account, _attempt, null);
-    await _academic.replaceEntry(account, _success, null);
-  });
+  Future<void> clearAccount(String account) async {
+    await _academic.transaction(() async {
+      // 借用未确认锁在独立命名空间，退出和换号按 D03 保留，等人工二次确认。
+      // 个人日程与作业覆盖层跨退登保留，仅由 ReminderController 撤销系统闹钟，不在此处清理快照。
+      await timetable.clear(account);
+      await features.clear(account);
+      await _academic.replaceEntry(account, _attempt, null);
+      await _academic.replaceEntry(account, _success, null);
+    });
+    try {
+      await _database.truncateWal();
+    } on Object {
+      // WAL 截断为非关键收尾动作，避免在锁争用时阻塞退出或切号流程。
+    }
+  }
 }
 
 final class StaleTimetableWrite implements Exception {

@@ -74,12 +74,42 @@ class GithubContributor {
 
 typedef GithubContributorsFetcher = Future<List<GithubContributor>> Function();
 
-bool _isHttpsUrl(String value) {
-  final uri = Uri.tryParse(value);
-  return uri != null && uri.scheme == 'https' && uri.host.isNotEmpty;
+final _githubLoginPattern = RegExp(r'^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,38})$');
+final _contributorControlChars = RegExp(r'[\x00-\x1f\x7f]');
+final _contributorDisallowedChars = RegExp(r'[\x00-\x20\x7f]');
+
+bool _isTrustedHttpsHost(String raw, Set<String> allowedHosts) {
+  if (_contributorControlChars.hasMatch(raw)) return false;
+  final text = raw.trim();
+  if (text.isEmpty || _contributorDisallowedChars.hasMatch(text)) return false;
+  final afterScheme = text.indexOf('://');
+  if (afterScheme < 0) return false;
+  final authorityEnd = text.indexOf(RegExp(r'[/?#]'), afterScheme + 3);
+  final authority = authorityEnd < 0
+      ? text.substring(afterScheme + 3)
+      : text.substring(afterScheme + 3, authorityEnd);
+  if (authority.contains('@')) return false;
+  final uri = Uri.tryParse(text);
+  if (uri == null ||
+      uri.scheme != 'https' ||
+      !uri.hasAuthority ||
+      uri.host.isEmpty ||
+      uri.userInfo.isNotEmpty ||
+      uri.port > 65535) {
+    return false;
+  }
+  return allowedHosts.contains(uri.host.toLowerCase());
 }
 
-/// 解析 GitHub `/contributors` 响应，仅保留 HTTPS 链接且过滤 Bot 账号。
+bool _isTrustedProfileUrl(String raw) =>
+    _isTrustedHttpsHost(raw, const {'github.com'});
+
+bool _isTrustedAvatarUrl(String raw) => _isTrustedHttpsHost(raw, const {
+  'avatars.githubusercontent.com',
+  'github.com',
+});
+
+/// 解析 GitHub `/contributors` 响应，严格校验登录名与可信 GitHub HTTPS 域名，并过滤 Bot 账号。
 List<GithubContributor> parseGithubContributors(Object? raw) {
   if (raw is! List) return const <GithubContributor>[];
   final result = <GithubContributor>[];
@@ -87,21 +117,26 @@ List<GithubContributor> parseGithubContributors(Object? raw) {
     if (item is! Map) continue;
     final type = item['type']?.toString() ?? 'User';
     if (type != 'User') continue;
-    final login = item['login']?.toString().trim() ?? '';
+    final rawLogin = item['login']?.toString() ?? '';
+    if (_contributorControlChars.hasMatch(rawLogin)) continue;
+    final login = rawLogin.trim();
     final displayName = item['name']?.toString().trim() ?? '';
-    final avatarUrl = item['avatar_url']?.toString().trim() ?? '';
-    final profileUrl = item['html_url']?.toString().trim() ?? '';
+    final rawAvatarUrl = item['avatar_url']?.toString() ?? '';
+    final rawProfileUrl = item['html_url']?.toString() ?? '';
     final contributionsRaw = item['contributions'];
     final contributions = contributionsRaw is num
         ? contributionsRaw.toInt()
         : 0;
-    if (login.isEmpty || !_isHttpsUrl(profileUrl)) continue;
+    if (!_githubLoginPattern.hasMatch(login) ||
+        !_isTrustedProfileUrl(rawProfileUrl)) {
+      continue;
+    }
     result.add(
       GithubContributor(
         login: login,
         displayName: displayName,
-        avatarUrl: _isHttpsUrl(avatarUrl) ? avatarUrl : '',
-        profileUrl: profileUrl,
+        avatarUrl: _isTrustedAvatarUrl(rawAvatarUrl) ? rawAvatarUrl.trim() : '',
+        profileUrl: rawProfileUrl.trim(),
         contributions: contributions < 0 ? 0 : contributions,
       ),
     );
@@ -117,7 +152,10 @@ Future<String> _fetchGithubUserDisplayName(
 ) async {
   try {
     final encoded = Uri.encodeComponent(login);
-    final response = await client.get<Object?>('$apiBase/users/$encoded');
+    final response = await client.get<Object?>(
+      '$apiBase/users/$encoded',
+      options: Options(followRedirects: false, maxRedirects: 0),
+    );
     if (response.statusCode == 200 && response.data is Map) {
       final map = response.data! as Map;
       return map['name']?.toString().trim() ?? '';

@@ -135,4 +135,77 @@ void main() {
       'campus-helper',
     ]);
   });
+
+  test('parseGithubContributors 严格校验 login、profileUrl 与 avatarUrl 域名', () {
+    final parsed = parseGithubContributors([
+      {
+        'login': 'valid-user01',
+        'type': 'User',
+        'avatar_url': 'https://avatars.githubusercontent.com/u/123?v=4',
+        'html_url': 'https://github.com/valid-user01',
+        'contributions': 10,
+      },
+      {
+        'login': 'github-avatar-user',
+        'type': 'User',
+        'avatar_url': 'https://github.com/github-avatar-user.png',
+        'html_url': 'https://github.com/github-avatar-user',
+        'contributions': 8,
+      },
+      {
+        'login': 'evil-avatar-user',
+        'type': 'User',
+        'avatar_url': 'https://evil.example/a.png',
+        'html_url': 'https://github.com/evil-avatar-user',
+        'contributions': 5,
+      },
+      {
+        'login': '-invalid-leading-dash',
+        'type': 'User',
+        'avatar_url': 'https://avatars.githubusercontent.com/u/2',
+        'html_url': 'https://github.com/a',
+        'contributions': 99,
+      },
+      {
+        'login': 'a' * 40,
+        'type': 'User',
+        'avatar_url': 'https://avatars.githubusercontent.com/u/3',
+        'html_url': 'https://github.com/b',
+        'contributions': 99,
+      },
+      {
+        'login': '../traversal',
+        'type': 'User',
+        'avatar_url': 'https://avatars.githubusercontent.com/u/4',
+        'html_url': 'https://github.com/c',
+        'contributions': 99,
+      },
+      {
+        'login': 'evil-profile',
+        'type': 'User',
+        'avatar_url': 'https://avatars.githubusercontent.com/u/5',
+        'html_url': 'https://evil.example/evil-profile',
+        'contributions': 99,
+      },
+      {
+        'login': 'userinfo-profile',
+        'type': 'User',
+        'avatar_url': 'https://avatars.githubusercontent.com/u/6',
+        'html_url': 'https://user@github.com/userinfo-profile',
+        'contributions': 99,
+      },
+    ]);
+
+    expect(parsed.map((item) => item.login).toList(), [
+      'valid-user01',
+      'github-avatar-user',
+      'evil-avatar-user',
+    ]);
+    expect(
+      parsed[0].avatarUrl,
+      'https://avatars.githubusercontent.com/u/123?v=4',
+    );
+    expect(parsed[1].avatarUrl, 'https://github.com/github-avatar-user.png');
+    expect(parsed[2].avatarUrl, isEmpty);
+  });
 }

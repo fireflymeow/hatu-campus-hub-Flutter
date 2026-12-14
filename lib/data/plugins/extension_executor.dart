@@ -880,13 +880,27 @@ abstract final class PluginExtensionExecutor {
       .replaceAll(',', r'\,')
       .replaceAll(';', r'\;');
 
+  static bool _startsWithCsvFormulaTrigger(String raw) {
+    if (raw.isEmpty) return false;
+    final first = raw.codeUnitAt(0);
+    return first == 0x3D || // '='
+        first == 0x2B || // '+'
+        first == 0x2D || // '-'
+        first == 0x40 || // '@'
+        first == 0x09 || // '\t'
+        first == 0x0D; // '\r'
+  }
+
   static String _escapeCsvField(String raw) {
+    final formulaRisk = _startsWithCsvFormulaTrigger(raw);
+    final safe = formulaRisk ? "'$raw" : raw;
     final needsQuote =
-        raw.contains(',') ||
-        raw.contains('"') ||
-        raw.contains('\n') ||
-        raw.contains('\r');
-    if (!needsQuote) return raw;
-    return '"${raw.replaceAll('"', '""')}"';
+        formulaRisk ||
+        safe.contains(',') ||
+        safe.contains('"') ||
+        safe.contains('\n') ||
+        safe.contains('\r');
+    if (!needsQuote) return safe;
+    return '"${safe.replaceAll('"', '""')}"';
   }
 }

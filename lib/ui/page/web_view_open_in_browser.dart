@@ -14,13 +14,29 @@ typedef WebViewExternalLauncher = Future<void> Function(String url);
 Future<void> launchWebViewInBrowser(String url) =>
     AndroidIntent(action: 'action_view', data: url).launch();
 
+final _openableControlChars = RegExp(r'[\x00-\x1f\x7f]');
+final _openableDisallowedChars = RegExp(r'[\x00-\x20\x7f]');
+
 bool isOpenableWebUrl(String? raw) {
-  final text = raw?.trim() ?? '';
-  if (text.isEmpty) return false;
+  if (raw == null || _openableControlChars.hasMatch(raw)) return false;
+  final text = raw.trim();
+  if (text.isEmpty || _openableDisallowedChars.hasMatch(text)) return false;
   final uri = Uri.tryParse(text);
-  return uri != null &&
-      (uri.scheme == 'http' || uri.scheme == 'https') &&
-      uri.host.isNotEmpty;
+  if (uri == null ||
+      (uri.scheme != 'http' && uri.scheme != 'https') ||
+      !uri.hasAuthority ||
+      uri.host.isEmpty ||
+      uri.userInfo.isNotEmpty ||
+      uri.port > 65535) {
+    return false;
+  }
+  final afterScheme = text.indexOf('://');
+  if (afterScheme < 0) return false;
+  final authorityEnd = text.indexOf(RegExp(r'[/?#]'), afterScheme + 3);
+  final authority = authorityEnd < 0
+      ? text.substring(afterScheme + 3)
+      : text.substring(afterScheme + 3, authorityEnd);
+  return !authority.contains('@');
 }
 
 Future<void> openWebViewInBrowser(

@@ -2,14 +2,17 @@ package com.fireflyneko.hatucampushub
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.os.Bundle
+import android.os.Debug
 import android.os.Handler
 import android.os.Looper
 import android.security.keystore.KeyInfo
 import android.security.keystore.KeyProperties
 import android.webkit.CookieManager
 import android.webkit.WebSettings
+import android.webkit.WebView
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -154,6 +157,10 @@ class MainActivity : FlutterActivity() {
 
     // 首帧渲染稳定后的主线程空闲期预热 Chromium WebView Provider，避免首次打开网页页卡顿。
     private fun scheduleIdleWebViewWarmup() {
+        val isDebuggable = (applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        if (!isDebuggable) {
+            runCatching { WebView.setWebContentsDebuggingEnabled(false) }
+        }
         if (webViewWarmupScheduled) return
         webViewWarmupScheduled = true
         val appContext = applicationContext
@@ -177,8 +184,17 @@ class MainActivity : FlutterActivity() {
     }
 }
 
+private val ALLOWED_SECURE_STORAGE_NAMESPACES = setOf(
+    "hatu.school.session",
+    "hatu.school.password",
+    "hatu.library.password",
+    "hatu.homework.vault",
+    "hatu.ai.provider_keys",
+)
+
 internal fun registerSecureStorageChannel(context: Context, engine: FlutterEngine) {
     val messenger = engine.dartExecutor.binaryMessenger
+    val main = Handler(Looper.getMainLooper())
     MethodChannel(
         messenger,
         "hatucampushub/secure_storage",
@@ -187,29 +203,40 @@ internal fun registerSecureStorageChannel(context: Context, engine: FlutterEngin
     ).setMethodCallHandler { call, result ->
         val namespace = call.arguments as? String
         if (namespace.isNullOrEmpty()) {
-            result.error("missing_namespace", null, null)
+            main.post { result.error("missing_namespace", null, null) }
             return@setMethodCallHandler
         }
-        try {
+        if (namespace !in ALLOWED_SECURE_STORAGE_NAMESPACES) {
+            main.post { result.error("invalid_namespace", null, null) }
+            return@setMethodCallHandler
+        }
+        // 文件、Keystore 和同步落盘留在通道队列，主线程只负责回送结果。
+        val value: Any? = try {
             when (call.method) {
-                "hasStoredNamespace" -> result.success(
-                    File(context.dataDir, "shared_prefs/$namespace.xml").exists(),
-                )
-                "keySecurityLevel" -> result.success(keySecurityLevel(context, namespace))
+                "hasStoredNamespace" -> File(context.dataDir, "shared_prefs/$namespace.xml").exists()
+                "keySecurityLevel" -> keySecurityLevel(context, namespace)
                 "commit" -> {
                     val prefs = context.getSharedPreferences(namespace, Context.MODE_PRIVATE)
-                    result.success(prefs.edit().commit())
+                    prefs.edit().commit()
                 }
-                else -> result.notImplemented()
+                else -> null
             }
         } catch (_: Exception) {
-            result.error("secure_storage_failure", null, null)
+            main.post { result.error("secure_storage_failure", null, null) }
+            return@setMethodCallHandler
+        }
+        main.post {
+            if (value == null) result.notImplemented() else result.success(value)
         }
     }
 }
 
 @Suppress("DEPRECATION")
 private fun keySecurityLevel(context: Context, namespace: String): String {
+    val isDebuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    if (!isDebuggable && (Debug.isDebuggerConnected() || Debug.waitingForDebugger())) {
+        return "debuggerAttached"
+    }
     val provider = "AndroidKeyStore"
     val store = KeyStore.getInstance(provider).apply { load(null) }
     // 与 flutter_secure_storage 10.3.4 的 RSA OAEP 命名空间别名一致。

@@ -34,6 +34,9 @@ val hasReleaseSigning = if (keystorePropertiesFile.exists()) {
     false
 }
 
+val allowDebugReleaseSigning =
+    providers.gradleProperty("allowDebugReleaseSigning").orNull == "true"
+
 android {
     namespace = "com.fireflyneko.hatucampushub"
     compileSdk = flutter.compileSdkVersion
@@ -82,10 +85,10 @@ android {
             if (!isSplitPerAbi) {
                 ndk.abiFilters.add("arm64-v8a")
             }
-            signingConfig = if (hasReleaseSigning) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            } else if (allowDebugReleaseSigning) {
+                signingConfig = signingConfigs.getByName("debug")
             }
             isMinifyEnabled = true
             isShrinkResources = true
@@ -93,6 +96,22 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
+        }
+    }
+}
+
+if (!hasReleaseSigning && !allowDebugReleaseSigning) {
+    val releaseSigningErrorMessage =
+        "缺少 Release 签名配置（android/key.properties）。禁止在未配置正式签名时静默回退 debug 签名打包 Release；" +
+            "请先配置 android/key.properties，若仅作本地调试验证请显式传入 -PallowDebugReleaseSigning=true。" +
+            " (Missing release signing configuration in android/key.properties; " +
+            "pass -PallowDebugReleaseSigning=true only for local debug-signed release testing.)"
+    val releaseGuardPattern = Regex(
+        "^(?:preReleaseBuild|validateSigningRelease|assembleRelease|bundleRelease|packageRelease(?:Bundle|UniversalApk)?|signReleaseBundle|installRelease)$",
+    )
+    tasks.matching { releaseGuardPattern.matches(it.name) }.configureEach {
+        doFirst {
+            throw org.gradle.api.GradleException(releaseSigningErrorMessage)
         }
     }
 }
