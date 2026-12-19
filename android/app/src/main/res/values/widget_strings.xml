@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name_next_course">下一节课程</string>
+    <string name="widget_desc_next_course">智能展示当前或下一节课程、放学明日预告与待办角标</string>
+    <string name="widget_name_today_hub">今日融合看板</string>
+    <string name="widget_desc_today_hub">左栏展示今日课程，右上支持直勾日程与作业 DDL，右下可定制 2 个快捷入口</string>
+    <string name="widget_name_week_grid">全局周课表</string>
+    <string name="widget_desc_week_grid">可自由拉伸的整周课程网格，支持离线翻周与快速刷新</string>
+
+    <string name="widget_label_next_course">课程小组件</string>
+    <string name="widget_empty_timetable_title">尚未导入课表</string>
+    <string name="widget_empty_timetable_subtitle">点击打开湖应通导入后自动同步</string>
+    <string name="widget_hub_today_courses">今日课程</string>
+    <string name="widget_hub_tomorrow_preview">明日首节预告</string>
+    <string name="widget_hub_todos">待办与作业</string>
+    <string name="widget_hub_todos_with_count">待办与作业 (%1$d)</string>
+    <string name="widget_hub_todos_empty">今日待办已清零</string>
+    <string name="widget_no_courses_today">今日无课</string>
+    <string name="widget_no_courses_tomorrow">明日无课</string>
+    <string name="widget_tag_overdue">已逾期</string>
+    <string name="widget_tag_today">今日</string>
+    <string name="widget_week_title_current">第 %1$d 周</string>
+    <string name="widget_week_title_preview">第 %1$d 周 · 预览</string>
+    <string name="widget_cd_prev_week">上一周</string>
+    <string name="widget_cd_next_week">下一周</string>
+    <string name="widget_cd_refresh">刷新课表</string>
+    <string name="widget_cd_add_shortcut">添加快捷入口</string>
+
+    <string name="widget_shortcut_classroom">空教室</string>
+    <string name="widget_shortcut_ai">AI 助手</string>
+    <string name="widget_shortcut_quick_schedule">快录日程</string>
+    <string name="widget_shortcut_homework">作业</string>
+    <string name="widget_shortcut_grades">成绩</string>
+    <string name="widget_shortcut_cultivate_plan">培养方案</string>
+    <string name="widget_shortcut_announcement">通知</string>
+    <string name="widget_shortcut_library">图书馆</string>
+    <string name="widget_shortcut_night_checkin">晚归打卡</string>
+</resources>

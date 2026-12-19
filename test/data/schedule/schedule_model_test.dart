@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hatucampushub/data/schedule/schedule_import_api.dart';
 import 'package:hatucampushub/data/schedule/schedule_models.dart';
@@ -45,6 +46,88 @@ ScheduleTask task({
 );
 
 void main() {
+  test('日历标记与完整查询一致，快照之间不共享索引', () {
+    for (final tasks in [
+      [task(id: 'done', date: day(-2), done: true), task(unscheduled: true)],
+      [task(date: day(-3))],
+      for (final kind in RepeatKind.values)
+        [
+          task(date: day(-7), repeat: RepeatRule(kind, {2, 3}, day(45))),
+        ],
+    ]) {
+      final data = ScheduleData(tasks);
+      for (var i = -10; i <= 50; i++) {
+        final date = day(i).add(const Duration(hours: 9));
+        expect(
+          data.hasOverdueBefore(date),
+          data.overdueBefore(date).isNotEmpty,
+        );
+        expect(
+          data.hasScheduledOrOverdueOn(date, today),
+          data.occurrences(date, includeOverdue: i == 0).isNotEmpty,
+        );
+      }
+    }
+  });
+
+  test('月历 42 格标记基准，首次查询包含惰性索引构建', () {
+    final tasks = [
+      for (var i = 0; i < 1000; i++) task(id: 't$i', date: day(i % 365 - 180)),
+    ];
+    final days = [for (var i = -14; i < 28; i++) day(i)];
+    final original = <int>[];
+    final originalWarm = <int>[];
+    final indexed = <int>[];
+    final warm = <int>[];
+    for (var run = 0; run < 9; run++) {
+      final before = ScheduleData(tasks);
+      final after = ScheduleData(tasks);
+      bool previousHasTask(DateTime day) {
+        final date = calendarDay(day);
+        if (before.occurrencesOn(date).isNotEmpty) return true;
+        return date == calendarDay(today) &&
+            before.overdueBefore(date).isNotEmpty;
+      }
+
+      List<(bool, bool)> previousMarkers() => [
+        for (final date in days)
+          (
+            previousHasTask(date),
+            date == today && before.overdueBefore(date).isNotEmpty,
+          ),
+      ];
+
+      final watch = Stopwatch()..start();
+      final expected = previousMarkers();
+      original.add(watch.elapsedMicroseconds);
+      watch.reset();
+      final repeated = previousMarkers();
+      originalWarm.add(watch.elapsedMicroseconds);
+      expect(repeated, expected);
+      for (final times in [indexed, warm]) {
+        watch.reset();
+        final actual = [
+          for (final date in days)
+            (
+              after.hasScheduledOrOverdueOn(date, today),
+              date == today && after.hasOverdueBefore(date),
+            ),
+        ];
+        times.add(watch.elapsedMicroseconds);
+        expect(actual, expected);
+      }
+    }
+    // 耗时仅供同机对照，不对共享机器的调度抖动设置断言。
+    original.sort();
+    originalWarm.sort();
+    indexed.sort();
+    warm.sort();
+    debugPrint(
+      '月历标记中位数 µs 旧首次 ${original[4]} 旧热 ${originalWarm[4]} '
+      '新首次 ${indexed[4]} 新热 ${warm[4]}',
+    );
+  });
+
   test('ScheduleOwner 区分访客与登录账号且校验非空', () {
     final guest = ScheduleOwner.fromAccount('   ');
     expect(guest, const GuestScheduleOwner());

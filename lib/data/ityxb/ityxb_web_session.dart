@@ -10,7 +10,6 @@ const ityxbTrustedHttpHostSuffixes = <String>{
   'itcast.cn',
 };
 
-const _ityxbPollInterval = Duration(milliseconds: 600);
 const _ityxbCookieDomain = '.${ItyxbRepository.host}';
 
 /// 服务端确认候选会话是否已生效；验证失败或异常都不会关闭登录页。
@@ -74,7 +73,12 @@ class ItyxbWebSession {
     Uri? Function() address,
     CancelToken token, {
     required ItyxbSessionValidator validateSession,
-  }) async {
+  }) => runHomeworkLoginPoll(token, () => _poll(token, validateSession));
+
+  Future<String> _poll(
+    CancelToken token,
+    ItyxbSessionValidator validateSession,
+  ) async {
     while (true) {
       checkActive(token);
       // 扫码重定向链会先发中间态 Cookie；服务端确认登录信息后才允许关页。
@@ -92,10 +96,7 @@ class ItyxbWebSession {
         if (valid) return raw;
       }
       // 与取消令牌竞速：关闭页面后立刻退出，不再多等一轮或再读 Cookie。
-      await Future.any<void>([
-        Future<void>.delayed(_ityxbPollInterval),
-        token.whenCancel.then<void>((_) {}),
-      ]);
+      await waitForHomeworkLoginPoll(token);
     }
   }
 

@@ -10,6 +10,7 @@ import 'package:hatucampushub/data/diagnostics/diagnostic_event_log.dart';
 import 'package:hatucampushub/data/plugins/bundled_plugin_suites.dart';
 import 'package:hatucampushub/data/reminder/android_reminder_platform.dart';
 import 'package:hatucampushub/data/reminder/schedule_focus_target.dart';
+import 'package:hatucampushub/data/widget/widget_sync_connector.dart';
 import 'package:hatucampushub/ui/shell/destination.dart';
 import 'package:hatucampushub/ui/shell/navigation_state.dart';
 
@@ -23,6 +24,7 @@ Future<void> startApp(ProviderContainer container) async {
   // 首启播种随包官方套组：不阻塞首帧，失败只降级为未安装。
   unawaited(seedBundledPluginSuites(container));
   unawaited(connectAiSystemShare(container));
+  unawaited(connectAndroidWidgets(container));
   final platform = container.read(reminderPlatformProvider);
   if (platform is AndroidReminderPlatform) {
     var showing = false;
@@ -73,6 +75,7 @@ class _ForegroundRemindersState extends ConsumerState<_ForegroundReminders>
     with WidgetsBindingObserver {
   final _foreground = StreamController<bool>.broadcast();
   ForegroundRefreshConnector? _refreshConnector;
+  WidgetSyncConnector? _widgetSyncConnector;
   bool _drewFirstFrame = false;
 
   @override
@@ -89,6 +92,9 @@ class _ForegroundRemindersState extends ConsumerState<_ForegroundReminders>
         initiallyForeground: resumed,
         refresh: _refreshOnForeground,
       );
+      _widgetSyncConnector = WidgetSyncConnector(
+        ProviderScope.containerOf(context, listen: false),
+      );
       if (resumed) {
         unawaited(_reconcile());
       }
@@ -98,6 +104,7 @@ class _ForegroundRemindersState extends ConsumerState<_ForegroundReminders>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _widgetSyncConnector?.dispose();
     unawaited(_refreshConnector?.dispose());
     unawaited(_foreground.close());
     super.dispose();
@@ -114,6 +121,7 @@ class _ForegroundRemindersState extends ConsumerState<_ForegroundReminders>
       _foreground.add(resumed);
     }
     if (resumed) {
+      _widgetSyncConnector?.scheduleSync(force: true);
       unawaited(_reconcile());
     }
   }

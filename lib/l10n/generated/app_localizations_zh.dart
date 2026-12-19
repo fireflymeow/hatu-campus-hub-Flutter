@@ -8584,4 +8584,374 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get messageSummaryWarnings => '学籍预警数';
+
+  @override
+  String get settingsEntryWidgets => '桌面小组件';
+
+  @override
+  String get widgetSettingsTitle => '桌面小组件';
+
+  @override
+  String get widgetSettingsRefreshAction => '刷新列表';
+
+  @override
+  String get widgetSettingsSyncNowAction => '立即同步桌面数据';
+
+  @override
+  String get widgetSettingsSyncedToast => '已刷新桌面小组件数据';
+
+  @override
+  String get widgetSettingsSyncFailedToast => '桌面小组件同步失败，请稍后重试';
+
+  @override
+  String get widgetSettingsActiveSection => '已添加到桌面';
+
+  @override
+  String get widgetSettingsActiveEmptyTitle => '桌面还没有添加小组件';
+
+  @override
+  String get widgetSettingsActiveEmptyDesc =>
+      '点击下方模板一键添加到桌面，或在系统桌面长按空白处添加「湖应通」小组件。';
+
+  @override
+  String get widgetSettingsLoadFailed => '未能读取桌面小组件列表';
+
+  @override
+  String get widgetSettingsRetryAction => '重试';
+
+  @override
+  String get widgetSettingsTemplatesSection => '小组件样式与模板';
+
+  @override
+  String get widgetSettingsFooterHint =>
+      '在系统桌面长按小组件可快速进入个性化配置；所有外观与快捷槽修改保存后立即生效。';
+
+  @override
+  String get widgetKindNextCourseTitle => '下一节课程';
+
+  @override
+  String get widgetKindNextCourseSize => '2×2';
+
+  @override
+  String get widgetKindNextCourseDesc => '智能切换上课倒计时、放学明日预告、待办角标与情景贴图';
+
+  @override
+  String get widgetKindTodayHubTitle => '今日融合看板';
+
+  @override
+  String get widgetKindTodayHubSize => '4×2';
+
+  @override
+  String get widgetKindTodayHubDesc => '左栏展示今日课程卡片，右上直勾日程与作业 DDL，右下自定义双快捷入口';
+
+  @override
+  String get widgetKindWeekGridTitle => '全局周课表';
+
+  @override
+  String get widgetKindWeekGridSize => '4×4';
+
+  @override
+  String get widgetKindWeekGridDesc => '整周课程网格，支持桌面离线翻周、5/7 天切换与透明壁纸融合';
+
+  @override
+  String get widgetTemplatePreviewAction => '预览与定制';
+
+  @override
+  String get widgetPinToDesktopAction => '添加到桌面';
+
+  @override
+  String get widgetPinRequestedToast => '已请求系统添加到桌面';
+
+  @override
+  String get widgetPinUnsupportedToast => '当前桌面不支持一键固定，请在桌面长按空白处手动添加小组件';
+
+  @override
+  String get widgetPinFailedToast => '添加到桌面失败，请重试';
+
+  @override
+  String widgetInstanceTitleTemplate(String kind, int id) {
+    return '$kind #$id';
+  }
+
+  @override
+  String widgetInstanceMetaTemplate(String art, String background) {
+    return '$art · $background';
+  }
+
+  @override
+  String widgetInstanceGridMetaTemplate(String days, String background) {
+    return '$days · $background';
+  }
+
+  @override
+  String get widgetEditorTitle => '小组件自定义';
+
+  @override
+  String get widgetEditorPreviewTitle => '实时预览';
+
+  @override
+  String get widgetEditorPreviewOnlyHint => '当前为模板预览模式，添加到桌面后可独立保存每个实例的外观设置。';
+
+  @override
+  String get widgetEditorSaveAction => '保存并应用';
+
+  @override
+  String get widgetEditorSavingAction => '正在应用…';
+
+  @override
+  String get widgetEditorSavedToast => '已应用到桌面小组件';
+
+  @override
+  String get widgetEditorSaveFailedToast => '保存小组件设置失败，请重试';
+
+  @override
+  String get widgetEditorResetAction => '恢复默认';
+
+  @override
+  String get widgetEditorResetToast => '已恢复默认样式，记得保存应用';
+
+  @override
+  String get widgetEditorArtSection => '情景贴图风格';
+
+  @override
+  String get widgetEditorArtClay => '3D 黏土';
+
+  @override
+  String get widgetEditorArtSticker => '潮玩贴纸';
+
+  @override
+  String get widgetEditorArtNone => '隐藏贴图';
+
+  @override
+  String get widgetEditorArtSceneHint => '预览情景';
+
+  @override
+  String get widgetEditorSceneInClass => '上课中';
+
+  @override
+  String get widgetEditorSceneMorning => '早八出发';
+
+  @override
+  String get widgetEditorSceneFreeDay => '无课放松';
+
+  @override
+  String get widgetEditorSceneNight => '晚间预告';
+
+  @override
+  String get widgetEditorBackgroundSection => '卡片背景';
+
+  @override
+  String get widgetEditorBgTheme => '跟随主题';
+
+  @override
+  String get widgetEditorBgColor => '纯色';
+
+  @override
+  String get widgetEditorBgImage => '相册图片';
+
+  @override
+  String get widgetEditorPickColorLabel => '背景纯色';
+
+  @override
+  String get widgetEditorCustomColorAction => '自定义颜色';
+
+  @override
+  String get widgetEditorPickImageAction => '从相册选择图片';
+
+  @override
+  String get widgetEditorReplaceImageAction => '更换背景图片';
+
+  @override
+  String get widgetEditorClearImageAction => '清除背景图';
+
+  @override
+  String get widgetEditorImageSelectedHint => '已设置自定义背景图';
+
+  @override
+  String get widgetEditorImageEmptyHint => '尚未选择背景图，点击下方从相册选取';
+
+  @override
+  String get widgetEditorImagePreviewOnlyHint => '先将小组件添加到桌面，即可从相册选取专属背景图';
+
+  @override
+  String get widgetEditorImagePickedToast => '背景图已更新到桌面';
+
+  @override
+  String get widgetEditorImageClearedToast => '已清除自定义背景图';
+
+  @override
+  String get widgetEditorImageFailedToast => '处理背景图片失败，请重试';
+
+  @override
+  String get widgetEditorAppearanceSection => '透明、圆角与字号';
+
+  @override
+  String get widgetEditorAlphaLabel => '背景不透明度';
+
+  @override
+  String get widgetEditorScrimLabel => '可读性遮罩';
+
+  @override
+  String get widgetEditorCornerLabel => '卡片圆角';
+
+  @override
+  String get widgetEditorFontScaleLabel => '字体大小';
+
+  @override
+  String widgetEditorPercentTemplate(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String widgetEditorDpTemplate(int dp) {
+    return '$dp dp';
+  }
+
+  @override
+  String get widgetEditorTextColorLabel => '文字颜色';
+
+  @override
+  String get widgetEditorTextColorAuto => '自动对比色';
+
+  @override
+  String get widgetEditorTextColorWhite => '纯白';
+
+  @override
+  String get widgetEditorTextColorDark => '深炭黑';
+
+  @override
+  String get widgetEditorTextColorWarm => '暖米白';
+
+  @override
+  String get widgetEditorTextColorAccent => '主题主色';
+
+  @override
+  String get widgetEditorShortcutsSection => '右下快捷入口（2 槽位）';
+
+  @override
+  String get widgetEditorShortcutSlot1 => '快捷槽 1';
+
+  @override
+  String get widgetEditorShortcutSlot2 => '快捷槽 2';
+
+  @override
+  String get widgetEditorShortcutEmpty => '留空（显示 + 号）';
+
+  @override
+  String widgetEditorShortcutPickerTitleTemplate(int slot) {
+    return '选择快捷槽 $slot 功能';
+  }
+
+  @override
+  String get widgetEditorGridSection => '周课表显示';
+
+  @override
+  String get widgetEditorShowWeekendTitle => '显示周末（7 天视图）';
+
+  @override
+  String get widgetEditorShowWeekendSubtitle => '关闭为仅显示周一至周五（5 天）';
+
+  @override
+  String get widgetEditorDaysFive => '5 天视图';
+
+  @override
+  String get widgetEditorDaysSeven => '7 天视图';
+
+  @override
+  String get widgetEditorDaysAuto => '智能 5/7 天';
+
+  @override
+  String get widgetShortcutClassroom => '空教室';
+
+  @override
+  String get widgetShortcutAi => 'AI 助手';
+
+  @override
+  String get widgetShortcutQuickSchedule => '快录日程';
+
+  @override
+  String get widgetShortcutHomework => '作业';
+
+  @override
+  String get widgetShortcutGrades => '成绩';
+
+  @override
+  String get widgetShortcutCultivatePlan => '培养方案';
+
+  @override
+  String get widgetShortcutAnnouncement => '站内通知';
+
+  @override
+  String get widgetShortcutLibrary => '图书馆';
+
+  @override
+  String get widgetShortcutTimetable => '课表';
+
+  @override
+  String get widgetShortcutNightCheckin => '晚归打卡';
+
+  @override
+  String get widgetPreviewStatusUpcoming => '距上课 15 分钟';
+
+  @override
+  String get widgetPreviewSampleCourse1 => '高等数学 A';
+
+  @override
+  String get widgetPreviewSampleCourse1Meta => '08:00–09:40 · 教二 301';
+
+  @override
+  String get widgetPreviewSampleCourse2 => '大学英语';
+
+  @override
+  String get widgetPreviewSampleCourse2Meta => '10:00–11:40 · 外语楼 204';
+
+  @override
+  String get widgetPreviewSampleCourse3 => '数据结构';
+
+  @override
+  String get widgetPreviewSampleCourse3Meta => '14:00–15:40 · 实验楼 402';
+
+  @override
+  String get widgetPreviewSampleTodo1 => '提交实验报告';
+
+  @override
+  String get widgetPreviewSampleTodo1Meta => '18:00';
+
+  @override
+  String get widgetPreviewSampleTodo2 => '高数第三章作业';
+
+  @override
+  String get widgetPreviewSampleTodo2Meta => '明日截止';
+
+  @override
+  String get widgetPreviewHubCoursesTitle => '今日课程';
+
+  @override
+  String get widgetPreviewHubTodosTitle => '待办与作业 (2)';
+
+  @override
+  String widgetPreviewWeekHeaderTemplate(int week) {
+    return '第 $week 周';
+  }
+
+  @override
+  String get widgetPreviewWeekdayMon => '一';
+
+  @override
+  String get widgetPreviewWeekdayTue => '二';
+
+  @override
+  String get widgetPreviewWeekdayWed => '三';
+
+  @override
+  String get widgetPreviewWeekdayThu => '四';
+
+  @override
+  String get widgetPreviewWeekdayFri => '五';
+
+  @override
+  String get widgetPreviewWeekdaySat => '六';
+
+  @override
+  String get widgetPreviewWeekdaySun => '日';
 }

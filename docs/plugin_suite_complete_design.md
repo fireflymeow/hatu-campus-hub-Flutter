@@ -1,6 +1,6 @@
 # 湖应通微内核空白容器与插件套组（Schema v2）完整设计方案
 
-> 适用项目：湖应通（hatu-campus-hub）
+> 适用仓库：`worker/hatu-campus-hub/`
 > 文档定位：湖应通插件套组体系的权威架构设计蓝图，配套规范见 [标准插件套组包规范（v2）](plugin_package_spec.md) 与 [插件与拓展开发约束规范](foundation/plugin-and-extension-rules.md)。
 > 官方套组仓库索引：[plugins/index.json](../plugins/index.json)
 

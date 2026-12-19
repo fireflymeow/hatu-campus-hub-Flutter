@@ -10,6 +10,9 @@ final _hostAndPort = RegExp(
 final _rawControl = RegExp(r'[\x00-\x1f\x7f]');
 final _control = RegExp(r'[\x00-\x20\x7f]');
 
+final _suffixStart = RegExp(r'[?#]');
+final _authorityEnd = RegExp(r'[/?#]');
+
 Uri? normalizeWebLoginAddress(String? address) {
   if (address == null || _rawControl.hasMatch(address)) return null;
   final text = address.trim();
@@ -24,19 +27,25 @@ Uri? normalizeWebLoginAddress(String? address) {
 Uri? httpsWebLoginUrl(String? url) {
   if (url == null || _rawControl.hasMatch(url)) return null;
   final text = url.trim();
-  if (!text.toLowerCase().startsWith('https://') || _control.hasMatch(text)) {
+  if (text.length < 8 ||
+      (!text.startsWith('https://') &&
+          text.substring(0, 8).toLowerCase() != 'https://') ||
+      _control.hasMatch(text)) {
     return null;
   }
-  final suffix = text.indexOf(RegExp(r'[?#]'));
-  // Chromium treats a backslash before the query/fragment as a slash.
-  final limit = suffix < 0 ? text.length : suffix;
-  final normalized =
-      text.substring(0, limit).replaceAll(r'\', '/') + text.substring(limit);
-  final authorityEnd = normalized.indexOf(RegExp(r'[/?#]'), 8);
-  final authority = authorityEnd < 0
-      ? normalized.substring(8)
-      : normalized.substring(8, authorityEnd);
-  if (authority.contains('@')) return null;
+  var normalized = text;
+  // Chromium 仅将查询串与片段之前的反斜杠视作路径分隔符。
+  if (text.contains(r'\')) {
+    final suffix = text.indexOf(_suffixStart);
+    final limit = suffix < 0 ? text.length : suffix;
+    normalized =
+        text.substring(0, limit).replaceAll(r'\', '/') + text.substring(limit);
+  }
+  final at = normalized.indexOf('@', 8);
+  if (at >= 0) {
+    final end = normalized.indexOf(_authorityEnd, 8);
+    if (end < 0 || at < end) return null;
+  }
   try {
     final uri = Uri.parse(normalized);
     if (!uri.hasAuthority ||

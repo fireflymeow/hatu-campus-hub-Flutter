@@ -53,6 +53,7 @@ class AiMermaidView extends StatefulWidget {
 
 class _AiMermaidViewState extends State<AiMermaidView> {
   InAppWebViewController? _controller;
+  Widget? _browser;
   Timer? _watchdog;
   var _prepared = false;
   var _exporting = false;
@@ -104,6 +105,9 @@ class _AiMermaidViewState extends State<AiMermaidView> {
   @override
   void didUpdateWidget(covariant AiMermaidView oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.fullScreen != widget.fullScreen || !_transferable) {
+      _browser = null;
+    }
     final controller = _controller;
     if (oldWidget.source != widget.source && controller != null && !_loading) {
       unawaited(_deliverSource(controller));
@@ -181,6 +185,7 @@ class _AiMermaidViewState extends State<AiMermaidView> {
     _watchdog?.cancel();
     setState(() {
       _attempt += 1;
+      _browser = null;
       _loading = true;
       _failure = null;
     });
@@ -348,7 +353,7 @@ class _AiMermaidViewState extends State<AiMermaidView> {
     if (!_browserAvailable) {
       return const Center(child: ActivityIndicator());
     }
-    return InAppWebView(
+    return _browser ??= InAppWebView(
       gestureRecognizers: const {
         Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new),
       },

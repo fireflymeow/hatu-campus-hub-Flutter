@@ -22,7 +22,7 @@ Future<void> openHomeworkPluginLogin(
 ) async {
   final manifest = session.manifest;
   final accept = session.beginLoginCallback();
-  final token = CancelToken();
+  final token = HomeworkLoginToken();
   final autoOnly = manifest.id == chaoxingPluginId;
   final l10n = context.l10n;
   Future<void>? preparation;
@@ -40,6 +40,7 @@ Future<void> openHomeworkPluginLogin(
           _ => manifest.loginHint,
         },
         prepare: () => preparation = session.prepareWebLogin(port),
+        onPageReady: token.pageReady,
         waitForLogin: (address) =>
             _waitForPluginLogin(session, port, address, token),
         capture: autoOnly ? null : () => session.captureWebSession(port),

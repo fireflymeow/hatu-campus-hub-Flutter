@@ -1,6 +1,6 @@
 # 湖应通插件与拓展开发约束规范
 
-> 适用项目：湖应通（hatu-campus-hub）
+> 适用仓库：`worker/hatu-campus-hub/`（湖应通）
 > 文档定位：固化湖应通微内核空白容器与 `schemaVersion: 2` 插件套组体系的**贡献域边界、架构隔离、安全确认与演进约束**。
 > 关联权威文档：[标准插件套组包规范（v2）](../plugin_package_spec.md) · [插件套组完整设计方案](../plugin_suite_complete_design.md) · [官方套组仓库](../../plugins/index.json) · [单能力示例套组](../examples/) · [UI/UX 开发总规范](ui-ux-guidelines.md)
 

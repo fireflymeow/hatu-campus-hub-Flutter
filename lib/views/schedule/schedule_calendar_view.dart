@@ -222,6 +222,12 @@ class _ScheduleCalendarViewState extends State<ScheduleCalendarView> {
               ? widget.selectedDay
               : weekStart);
 
+    final markers = homeworkCalendarMarkers(
+      todos: widget.homeworkTodos,
+      overlays: widget.data.homeworkOverlays,
+      now: moment,
+      today: widget.today,
+    );
     final rows = <List<DateTime>>[];
     if (isMonth) {
       final firstOfMonth = DateTime.utc(anchor.year, anchor.month, 1);
@@ -390,7 +396,7 @@ class _ScheduleCalendarViewState extends State<ScheduleCalendarView> {
                                   !isMonth ||
                                   (date.year == anchor.year &&
                                       date.month == anchor.month),
-                              moment: moment,
+                              homeworkUrgent: markers[calendarDay(date)],
                             ),
                           ),
                       ],
@@ -408,25 +414,16 @@ class _ScheduleCalendarViewState extends State<ScheduleCalendarView> {
     BuildContext context, {
     required DateTime date,
     required bool inMonth,
-    required DateTime moment,
+    required bool? homeworkUrgent,
   }) {
     final colorScheme = context.colorScheme;
     final isSelected = date == widget.selectedDay;
     final isToday = date == widget.today;
 
     final hasTask = widget.data.hasScheduledOrOverdueOn(date, widget.today);
-    final hasTaskOverdue =
-        date == widget.today &&
-        widget.data.overdueBefore(widget.today).isNotEmpty;
-    final hwSummary = homeworkDaySummary(
-      todos: widget.homeworkTodos,
-      overlays: widget.data.homeworkOverlays,
-      day: date,
-      now: moment,
-      today: widget.today,
-    );
-    final hasAny = hasTask || hwSummary.hasItems;
-    final hasUrgent = hasTaskOverdue || hwSummary.hasUrgentOrOverdue;
+    final hasTaskOverdue = isToday && widget.data.hasOverdueBefore(date);
+    final hasAny = hasTask || homeworkUrgent != null;
+    final hasUrgent = hasTaskOverdue || homeworkUrgent == true;
 
     return Padding(
       padding: const EdgeInsets.all(2),

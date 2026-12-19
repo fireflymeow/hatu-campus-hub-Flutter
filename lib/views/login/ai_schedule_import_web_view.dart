@@ -40,6 +40,8 @@ bool shouldBlockAiScheduleSubresourceRequest({
           isMainFrame: true,
         );
   }
+  // 普通浏览阶段的 HTTPS 不属于禁用协议，无须解析路径、查询串和片段。
+  if (trimmed.startsWith('https://')) return false;
   final scheme = Uri.tryParse(trimmed)?.scheme.toLowerCase() ?? '';
   return scheme == 'http' || scheme == 'file' || scheme == 'content';
 }
@@ -396,7 +398,9 @@ class _AiScheduleImportWebViewState
     }
   }
 
-  Widget _buildWebView(BuildContext context) {
+  late final Widget _browser = _buildWebView();
+
+  Widget _buildWebView() {
     final initialUri = _resolveInitialUri();
     return InAppWebView(
       initialUrlRequest: URLRequest(url: WebUri.uri(initialUri)),
@@ -563,7 +567,7 @@ class _AiScheduleImportWebViewState
                   child: !_ready
                       ? const Center(child: ActivityIndicator())
                       : _browserAvailable
-                      ? _buildWebView(context)
+                      ? _browser
                       : const SizedBox.shrink(),
                 ),
               ),

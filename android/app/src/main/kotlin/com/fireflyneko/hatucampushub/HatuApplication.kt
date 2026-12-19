@@ -13,6 +13,7 @@ class HatuApplication : Application() {
     internal val reminderHost by lazy { ReminderHost(this) }
     internal val libraryQrGalleryHost by lazy { LibraryQrGalleryHost(this) }
     internal val nativeBridgeHost by lazy { NativeBridgeHost(this) }
+    internal val widgetHost by lazy { WidgetHost(this) }
 
     @Suppress("DEPRECATION")
     override fun onCreate() {
@@ -34,6 +35,7 @@ class HatuApplication : Application() {
             reminderHost.bind(engine)
             libraryQrGalleryHost.bind(engine)
             nativeBridgeHost.bind(engine)
+            widgetHost.bind(engine)
             cache.put(ENGINE_ID, engine)
             engine.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault())
         }

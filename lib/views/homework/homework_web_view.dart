@@ -109,6 +109,7 @@ class HomeworkWebView extends StatefulWidget {
     this.loginHint,
     this.prepare,
     this.waitForLogin,
+    this.onPageReady,
     this.capture,
     this.allowAttachments = false,
     this.allowedHttpHostSuffixes = const {},
@@ -121,6 +122,7 @@ class HomeworkWebView extends StatefulWidget {
   final String? loginHint;
   final Future<void> Function()? prepare;
   final Future<String> Function(Uri? Function())? waitForLogin;
+  final VoidCallback? onPageReady;
   final Future<String?> Function()? capture;
   final bool allowAttachments;
   final Set<String> allowedHttpHostSuffixes;
@@ -456,6 +458,7 @@ class _HomeworkWebViewState extends State<HomeworkWebView> {
         _address =
             _allowedHttpsUrl(raw) ??
             _trustedHttpUrl(raw)?.replace(scheme: 'https');
+        if (_address != null) widget.onPageReady?.call();
       }
     },
     onUpdateVisitedHistory: (_, url, _) {
@@ -464,7 +467,9 @@ class _HomeworkWebViewState extends State<HomeworkWebView> {
       final next = _allowedHttpsUrl(raw);
       if (!_closing && !_failed && _address != null && next != null) {
         _openInBrowserUrl.value = raw;
+        final changed = _address != next;
         _address = next;
+        if (changed) widget.onPageReady?.call();
       }
     },
     onReceivedError: (_, request, error) {

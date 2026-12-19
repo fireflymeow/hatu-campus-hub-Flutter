@@ -69,6 +69,18 @@ class _CacheDatabase extends SchoolCacheDatabase {
   _CacheDatabase() : super(NativeDatabase.memory());
 
   Future<void> Function(String?)? beforeAccountCommit;
+  Future<void> Function(String, String)? beforeRead;
+
+  @override
+  Future<({int revision, String? body})> readEntry(
+    String account,
+    String key, {
+    String scope = '',
+  }) async {
+    if (beforeRead != null) await beforeRead!(account, key);
+    return super.readEntry(account, key, scope: scope);
+  }
+
   bool failFeatureVersion = false;
 
   @override
@@ -207,6 +219,45 @@ void main() {
       },
     );
     addTearDown(app.dispose);
+  });
+
+  test('账号恢复并发读取三项数据，全部读取结束前不发布状态', () async {
+    await store.setActiveAccount('first');
+    final gate = Completer<void>();
+    final started = <String>{};
+    final allStarted = Completer<void>();
+    Future<void> onRead(String account, String key) async {
+      if (account != 'first' || gate.isCompleted) return;
+      started.add(key);
+      if (started.length == 3) allStarted.complete();
+      await gate.future;
+    }
+
+    database.beforeRead = onRead;
+    final controller = AppController(
+      store: store,
+      sessions: sessions,
+      credentials: credentials,
+      source: school,
+      login: school.login,
+      requestFeature: school.readFeature,
+      hasPendingBorrow: (account) async {
+        await onRead(account, 'borrow');
+        return true;
+      },
+    );
+    addTearDown(controller.dispose);
+    final loading = controller.initialize();
+    try {
+      await allStarted.future.timeout(const Duration(seconds: 5));
+      expect(started, {'timetable', 'borrow', 'refresh-success'});
+      expect(controller.state.restoring, isTrue);
+    } finally {
+      gate.complete();
+      await loading;
+    }
+    expect(controller.state.account, 'first');
+    expect(controller.state.borrowSubmissionPending, isTrue);
   });
 
   test('同号双教务独立保存业务数据，卸载仅清目标且保留个人日程', () async {

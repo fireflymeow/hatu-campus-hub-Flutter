@@ -35,7 +35,8 @@ class MainActivity : FlutterActivity() {
         val incoming = intent
         val reminder = incoming.isReminderOpen()
         val share = incoming.isShareOpen()
-        if (reminder || share) setIntent(launcherIntent())
+        val widgetOpen = incoming.isWidgetOpen()
+        if (reminder || share || widgetOpen) setIntent(launcherIntent())
         // 在 FlutterActivity 附着前初始化共享引擎与原生通道。
         hatu.sharedEngine()
         super.onCreate(savedInstanceState)
@@ -44,23 +45,25 @@ class MainActivity : FlutterActivity() {
         hatu.reminderHost.attach(this)
         hatu.libraryQrGalleryHost.attach(this)
         hatu.nativeBridgeHost.attach(this)
+        hatu.widgetHost.attach(this)
         if (savedInstanceState == null &&
             incoming.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
         ) {
             if (reminder) openReminder(incoming)
             if (share) hatu.nativeBridgeHost.handleShareIntent(incoming)
+            if (widgetOpen) hatu.widgetHost.handleOpenIntent(incoming)
         }
     }
 
     override fun onNewIntent(intent: Intent) {
-        if (intent.isReminderOpen() || intent.isShareOpen()) {
+        if (intent.isReminderOpen() || intent.isShareOpen() || intent.isWidgetOpen()) {
             val consumed = launcherIntent()
             setIntent(consumed)
             super.onNewIntent(consumed)
-            if (intent.isReminderOpen()) {
-                openReminder(intent)
-            } else {
-                hatu.nativeBridgeHost.handleShareIntent(intent)
+            when {
+                intent.isReminderOpen() -> openReminder(intent)
+                intent.isWidgetOpen() -> hatu.widgetHost.handleOpenIntent(intent)
+                else -> hatu.nativeBridgeHost.handleShareIntent(intent)
             }
         } else {
             super.onNewIntent(intent)
@@ -72,12 +75,16 @@ class MainActivity : FlutterActivity() {
         hatu.reminderHost.detach(this)
         hatu.libraryQrGalleryHost.detach(this)
         hatu.nativeBridgeHost.detach(this)
+        hatu.widgetHost.detach(this)
         super.onDestroy()
     }
 
     @Suppress("DEPRECATION")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (hatu.nativeBridgeHost.onActivityResult(requestCode, resultCode, data)) {
+            return
+        }
+        if (hatu.widgetHost.onActivityResult(requestCode, resultCode, data)) {
             return
         }
         super.onActivityResult(requestCode, resultCode, data)
@@ -93,6 +100,7 @@ class MainActivity : FlutterActivity() {
     private fun launcherIntent() = Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN)
     private fun Intent.isReminderOpen() = action == OPEN_COURSE_REMINDER || action == OPEN_SCHEDULE_REMINDER
     private fun Intent.isShareOpen() = action == Intent.ACTION_SEND || action == Intent.ACTION_SEND_MULTIPLE
+    private fun Intent.isWidgetOpen() = action == OPEN_WIDGET_TARGET
 
     private fun openReminder(intent: Intent) {
         val uri = intent.data ?: return

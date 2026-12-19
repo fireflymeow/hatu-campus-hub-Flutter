@@ -1,24 +1,37 @@
 # 湖应通（hatu-campus-hub）项目总地图（Architecture Atlas）
 
-> 本文档面向需要快速定位源码的开发者与协作者，基于本仓库真实源码与配置整理，所有路径均为仓库相对路径。
+> 本文档面向需要快速定位源码的开发者与协作者，基于 `worker/hatu-campus-hub/` 真实源码与配置整理，所有路径均为仓库相对路径。
 
 ---
 
-## 一、仓库根目录全清单
+## 一、工作区与仓库拓扑
+
+### 1.1 上级工作区结构
+
+上级工作区包含主开发仓库与可选外部只读参考目录：
+
+| 目录（相对上级工作区） | 角色与状态 | 说明 |
+|---|---|---|
+| `worker/hatu-campus-hub/` | **主开发仓（读写）** | 湖应通 Flutter Android 客户端，包名 `com.fireflyneko.hatucampushub`，版本 `0.1.0+1`（全栈零旧版兼容）。 |
+| `worker/湖应通/` | **可选外部只读旧 Kotlin 仓** | 外部历史参照（干净交接包不含该目录；若挂载则绝对只读），本工程不保留对旧版的兼容性与迁移逻辑。 |
+| `flclash/` | **可选外部只读上游参考仓** | `chen08209/FlClash`（GPL-3.0）源码（干净交接包不含该目录；若挂载仅作只读参考）。 |
+| `AGENTS.md` / `CLAUDE.md` | 工作区级规则 | 上级工作区协作总纲（`CLAUDE.md` 仅作指向 `AGENTS.md` 的单行入口）。 |
+
+### 1.2 `worker/hatu-campus-hub/` 根目录全清单
 
 | 路径 | 职责说明 |
 |---|---|
 | `lib/` | Dart 应用源码（入口、应用壳层、本地化、UI 骨架、数据域、业务视图）。 |
 | `android/` | Android 原生薄壳（`HatuApplication`、`MainActivity`、4 个原生 `MethodChannel` 宿主、提醒广播/通知/闹钟、安全配置、ProGuard、Gradle 构建配置）。 |
 | `plugins/` | 官方与社区示范插件套组包仓库（`schemaVersion: 2`）：`湖应教务.hatuplugin.json`（教务、图书馆与钉钉校园入口）、`chaoxing_homework_suite.hatuplugin.json`、`ityxb_homework_suite.hatuplugin.json`、`homework_tools_suite.hatuplugin.json`、`aischedule_demo_suite.hatuplugin.json`、`hatu_export.hatuplugin.json`、`demo_export.hatuplugin.json` 与静态索引 `index.json`。 |
-| `assets/` | 运行时静态资源：`assets/about/`（应用图标、赞助二维码与随包兜底 `sponsors.json`）、`assets/library/`（公众号二维码与馆务图文）、`assets/ai_mermaid/`（离线 Mermaid 渲染宿主）与 `assets/ai/personas/`（AI 人设矢量头像）已注册进 `pubspec.yaml`；`assets/plugins/` 存放首启播种的 3 个官方套组包（ASCII 文件名，与 `plugins/` 下原件逐字节一致，由 `lib/data/plugins/bundled_plugin_suites.dart` 读取）。 |
-| `assets_source/` | 不打进 APK 的高分辨率母版资源：`launcher/hatucampushub_campus_launcher.png`（1254×1254 启动图标母版）、`icons/`（Lucide SVG 图标源文件）与 `README.md`。 |
+| `assets/` | 运行时静态资源：`assets/about/`（应用图标、赞助二维码与随包兜底 `sponsors.json`）、`assets/library/`（公众号二维码与馆务图文）、`assets/ai_mermaid/`（离线 Mermaid 渲染宿主）与 `assets/ai/personas/`（AI 人设矢量头像）已注册进 `pubspec.yaml`；`assets/plugins/` 存放首启播种的 3 个官方套组包（ASCII 文件名，与 `plugins/` 下原件逐字节一致，由 `lib/data/plugins/bundled_plugin_suites.dart` 读取）；`assets/widget/` 存放 512×512 小组件与快捷入口透明 PNG（小组件功能暂缓，尚未在 `pubspec.yaml` 注册）。 |
+| `assets_source/` | 不打进 APK 的高分辨率母版资源：`launcher/hatucampushub_campus_launcher.png`（1254×1254 启动图标母版）、`widget/widget_art_*.png`（小组件插画母版）、`icons/`（Lucide SVG 图标源文件）与 `README.md`。 |
 | `third_party/prism_ui/` | vendored 的 `prism_ui` 0.1.3 UI 库（源自 FlClash，`VENDORED.md` 记录 commit 与本地补丁）；另有 `third_party/licenses/` 存放第三方开源许可。 |
 | `docs/` | 技术文档集合：含 `docs/foundation/`、`docs/ui-system/`、`docs/examples/`、插件套组完整设计方案与 package v2 规范。 |
 | `test/` | Flutter 单元测试、Widget 测试、图标测试及导入与架构规范守卫（`test/lint/`）。 |
 | `tool/` | 仓库维护脚本：`lucide_to_glyph.py`（24 格 Lucide SVG 转 `HatuGlyphs` 代码）。 |
 | `output/` | 本地构建日志、截图与临时脚本输出目录（已在 `.gitignore` 中忽略，禁止提交到其他目录）。 |
-| 根目录配置文件 | `pubspec.yaml`、`analysis_options.yaml`、`lint_options.yaml`、`l10n.yaml`、`README.md`、`CONTRIBUTING.md`、`SECURITY.md`、`THIRD_PARTY_NOTICES.md`。 |
+| 根目录配置文件 | `pubspec.yaml`、`analysis_options.yaml`、`lint_options.yaml`、`l10n.yaml`、`AGENTS.md`、`AGENT.md`、`CLAUDE.md`、`README.md`、`THIRD_PARTY_NOTICES.md`。 |
 
 ---
 
@@ -225,6 +238,7 @@
 | `plugins/` | 官方与示范套组仓库：`index.json`、`湖应教务.hatuplugin.json`（教务、图书馆与钉钉校园入口）、`chaoxing_homework_suite.hatuplugin.json`、`ityxb_homework_suite.hatuplugin.json`、`homework_tools_suite.hatuplugin.json`、`aischedule_demo_suite.hatuplugin.json`、`hatu_export.hatuplugin.json`、`demo_export.hatuplugin.json`。 |
 | `docs/examples/*.hatuplugin.json` | 单能力示例套组（v2）：`export_homework_txt.hatuplugin.json`、`quick_floating_ball.hatuplugin.json`。 |
 | [UI/UX 开发规范](ui-ux-guidelines.md)、[图标动效](../ui-system/icon-motion.md) | prism_ui 组件约定与 Lucide Animated 动效参数。 |
+| [后续计划](../后续计划.md)、[校园功能路线档案](../campus_feature_expansion_roadmap.md) | 首轮决策与待办。现行 AI 协议和工具见[架构手册](architecture-and-native.md)。 |
 | [Mermaid 资源维护](../../assets/ai_mermaid/README.md)、[Lucide 来源清单](../../assets_source/icons/lucide/hatu-manifest.json) | 离线图示、许可证与图标生成溯源。 |
 
 ### 5.2 `test/` 测试全图

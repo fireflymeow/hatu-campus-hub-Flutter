@@ -1,6 +1,6 @@
 # 湖应通（hatu-campus-hub）架构、存储、原生桥接、安全、性能与避坑总手册
 
-> 本文档为工程地基与底层避坑总手册，所有类名、Provider、Channel、请求码与数值约束均核自本仓库真实源码。
+> 本文档为工程地基与底层避坑总手册，所有类名、Provider、Channel、请求码与数值约束均核自 `worker/hatu-campus-hub/` 真实源码。
 
 ---
 
@@ -16,7 +16,7 @@
 
 - **UI 组件禁区（强校验）**：整个 `lib/`、`test/`、`tool/`（除生成的 `lib/l10n/generated/` 外）**严禁 import** `package:flutter/material.dart`、`package:flutter/cupertino.dart`、`package:material_ui/`、`package:cupertino_icons/`。UI 只能引入 `package:flutter/widgets.dart`（含 `foundation`/`services`/`rendering` 等非 Material 包）与 `package:prism_ui/prism_ui.dart`。CI/提交前由 `test/lint/import_rules_test.dart` 自动拦截。
 - **视觉原语规范**：圆角统一走 `AppCorner` / `AppRadius` / `AppShape`（superellipse）；字号统一走 `AppTextStyle.xxx.of(context)`；图标统一走 `GlyphIcon(AppGlyphs.xxx)`；容器层次依赖 `Card` / `SurfaceScope` 自动递增明度，不手写边框或硬编码 `SurfaceLevel`。
-- **第三方依赖红线**：`third_party/prism_ui/` 禁止随意修改（确需补丁须在 `VENDORED.md` 记录并同步 `THIRD_PARTY_NOTICES.md`）。
+- **第三方与参考仓红线**：`third_party/prism_ui/` 禁止随意修改（确需补丁须在 `VENDORED.md` 记录并同步 `THIRD_PARTY_NOTICES.md`）；只读旧仓 `worker/湖应通/` 与上游参考仓 `flclash/` 禁止修改。
 
 ### 1.2 Riverpod 3 工程规范
 
@@ -117,7 +117,7 @@
   - `detach(activity)` 时仅当 `!activity.isChangingConfigurations` 才取消正在等待的权限或选择器 `Result`，保证屏幕旋转/配置变更不中断用户操作。
 - **备份隔离与混淆规则**：
   - `AndroidManifest.xml` 设置 `android:allowBackup="false"` 与 `android:dataExtractionRules="@xml/data_extraction_rules"`（排除 `file:school-data/` 与全部 `sharedpref`）。
-  - Release 开启 `isMinifyEnabled` 与 `isShrinkResources`，具体保留规则见 [ProGuard 配置](../../android/app/proguard-rules.pro)。正式发布必须提供有效的签名配置和密钥库。没有签名配置时，构建默认失败。只有本地验收快照和每夜版显式启用 `allowDebugReleaseSigning`，产物仅供测试。
+  - Release 开启 `isMinifyEnabled = true` 与 `isShrinkResources = true`，`android/app/proguard-rules.pro` 保留了 `com.fireflyneko.hatucampushub.**`、`io.flutter.**`、`com.pichillilorenzo.flutter_inappwebview_android.**`、`@JavascriptInterface`、`com.it_nomads.fluttersecurestorage.**`、`com.google.crypto.tink.**`、`androidx.security.crypto.**`、`dev.fluttercommunity.plus.**`、`com.github.dart_lang.jni.**`、`eu.simonbinder.sqlite3_flutter_libs.**`。（注：`build.gradle.kts` 已支持通过未入库的 `android/key.properties` 与密钥库创建正式 `release` 签名；在干净源码 checkout 或 `key.properties` 缺失时，`release` 回退到 `debug` 签名；`key.properties` 存在但缺少必填字段或指向的密钥库不存在时，构建直接失败。）
 - **核心工具链版本锁定（严禁降级）**：
   - AGP `9.3.1`、Kotlin `2.4.20`（`android/settings.gradle.kts`）、Gradle `9.5.0`（`gradle-wrapper.properties`）、`minSdk = 26`、`compileOptions / jvmTarget = 17`、`androidx.core:core:1.17.0`。
   - `flutter_inappwebview: 6.2.0-beta.3`（`6.1.x` 仍引用 AGP 9 已移除的 `proguard-android.txt`，禁止降级）。

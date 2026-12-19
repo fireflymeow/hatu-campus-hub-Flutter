@@ -14,6 +14,7 @@ import 'package:hatucampushub/views/settings/diagnostic_report_tile.dart';
 import 'package:hatucampushub/views/settings/plugins_view.dart';
 import 'package:hatucampushub/views/settings/reminder_settings_view.dart';
 import 'package:hatucampushub/views/settings/settings_list.dart';
+import 'package:hatucampushub/views/settings/widget_settings_view.dart';
 import 'package:prism_ui/prism_ui.dart';
 
 class SettingsView extends StatelessWidget {
@@ -47,6 +48,12 @@ class SettingsView extends StatelessWidget {
                 l10n.settingsEntryReminders,
                 HatuGlyphs.bell,
                 const ReminderSettingsView(),
+              ),
+              _entry(
+                context,
+                l10n.settingsEntryWidgets,
+                AppGlyphs.dashboard,
+                const WidgetSettingsView(),
               ),
               _entry(
                 context,
