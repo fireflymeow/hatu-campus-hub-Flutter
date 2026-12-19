@@ -44,7 +44,7 @@
   3. **规则 3（脱敏路径）**：源码、测试、脚本与文档中禁止出现本机绝对路径与个人路径；
   4. **规则 4（插件边界）**：禁止占位词（`规划中` / `多校扩展引擎`）及 `features_view.dart` 引入 `lib/data/plugins/`；
   5. **规则 5（L10n 基线）**：校验 `_legacyChineseStringBaseline` 登记路径真实存在，且 `lib/views` 与 `lib/ui` 不得新增或超出基线的硬编码中文（见第 6 节）；
-  6. **规则 6（文档与溯源）**：强制校验关键地基文档存在且非空，所有 `Derived from chen08209/FlClash` 文件均在 `THIRD_PARTY_NOTICES.md` 登记；
+  6. **规则 6（文档与溯源）**：强制校验关键地基文档存在且非空、`AGENTS.md <= 20000` 字节、`CLAUDE.md <= 200` 字节且单入口指向 `AGENTS.md`、所有 `Derived from chen08209/FlClash` 文件均在 `THIRD_PARTY_NOTICES.md` 登记；
   7. **规则 7（排版字阶）**：`lib/**` 禁止硬编码 `fontSize:` 与 `fontWeight:`，统一走 `AppTextStyle.*`；
   8. **规则 8（图标唯一入口）**：仅 `lib/ui/icons/` 允许直接引入底层图标子文件（`prism_ui/icons/`、`app_glyphs.dart`、`hatu_glyphs.dart`、`glyph_motion.dart`），业务代码统一经 `package:hatucampushub/ui/icons/icons.dart` 引入；
   9. **规则 9（WebView 与平台性能安全）**：含 `InAppWebView` 的文件必须显式设置 `floatingBar: false`；`lib/**` 严禁调用 `initializeTimeZones()`、`CookieManager...flush()` 或正式代码中的 `print()`；
@@ -551,7 +551,7 @@ FilledButton(
 
 ---
 
-跨页统一错误 Banner 与目的地页「再次点击回到顶部」为待推进交互，落地后在相应规范登记。
+桌面小组件的素材与原生接入条件见[后续计划](../后续计划.md)。跨页统一错误 Banner 与目的地页「再次点击回到顶部」为待推进交互，落地后在相应规范登记。
 
 ## 5. 图标双轨制与新增流程
 

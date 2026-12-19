@@ -6356,5 +6356,181 @@
   "messageSummaryRead": "已读消息",
   "messageSummaryUnreadNotices": "未读通知数",
   "messageSummaryUnreadAnnouncements": "未读公告数",
-  "messageSummaryWarnings": "学籍预警数"
+  "messageSummaryWarnings": "学籍预警数",
+  "settingsEntryWidgets": "桌面小组件",
+  "widgetSettingsTitle": "桌面小组件",
+  "widgetSettingsRefreshAction": "刷新列表",
+  "widgetSettingsSyncNowAction": "立即同步桌面数据",
+  "widgetSettingsSyncedToast": "已刷新桌面小组件数据",
+  "widgetSettingsSyncFailedToast": "桌面小组件同步失败，请稍后重试",
+  "widgetSettingsActiveSection": "已添加到桌面",
+  "widgetSettingsActiveEmptyTitle": "桌面还没有添加小组件",
+  "widgetSettingsActiveEmptyDesc": "点击下方模板一键添加到桌面，或在系统桌面长按空白处添加「湖应通」小组件。",
+  "widgetSettingsLoadFailed": "未能读取桌面小组件列表",
+  "widgetSettingsRetryAction": "重试",
+  "widgetSettingsTemplatesSection": "小组件样式与模板",
+  "widgetSettingsFooterHint": "在系统桌面长按小组件可快速进入个性化配置；所有外观与快捷槽修改保存后立即生效。",
+  "widgetKindNextCourseTitle": "下一节课程",
+  "widgetKindNextCourseSize": "2×2",
+  "widgetKindNextCourseDesc": "智能切换上课倒计时、放学明日预告、待办角标与情景贴图",
+  "widgetKindTodayHubTitle": "今日融合看板",
+  "widgetKindTodayHubSize": "4×2",
+  "widgetKindTodayHubDesc": "左栏展示今日课程卡片，右上直勾日程与作业 DDL，右下自定义双快捷入口",
+  "widgetKindWeekGridTitle": "全局周课表",
+  "widgetKindWeekGridSize": "4×4",
+  "widgetKindWeekGridDesc": "整周课程网格，支持桌面离线翻周、5/7 天切换与透明壁纸融合",
+  "widgetTemplatePreviewAction": "预览与定制",
+  "widgetPinToDesktopAction": "添加到桌面",
+  "widgetPinRequestedToast": "已请求系统添加到桌面",
+  "widgetPinUnsupportedToast": "当前桌面不支持一键固定，请在桌面长按空白处手动添加小组件",
+  "widgetPinFailedToast": "添加到桌面失败，请重试",
+  "widgetInstanceTitleTemplate": "{kind} #{id}",
+  "@widgetInstanceTitleTemplate": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetInstanceMetaTemplate": "{art} · {background}",
+  "@widgetInstanceMetaTemplate": {
+    "placeholders": {
+      "art": {
+        "type": "String"
+      },
+      "background": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetInstanceGridMetaTemplate": "{days} · {background}",
+  "@widgetInstanceGridMetaTemplate": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "background": {
+        "type": "String"
+      }
+    }
+  },
+  "widgetEditorTitle": "小组件自定义",
+  "widgetEditorPreviewTitle": "实时预览",
+  "widgetEditorPreviewOnlyHint": "当前为模板预览模式，添加到桌面后可独立保存每个实例的外观设置。",
+  "widgetEditorSaveAction": "保存并应用",
+  "widgetEditorSavingAction": "正在应用…",
+  "widgetEditorSavedToast": "已应用到桌面小组件",
+  "widgetEditorSaveFailedToast": "保存小组件设置失败，请重试",
+  "widgetEditorResetAction": "恢复默认",
+  "widgetEditorResetToast": "已恢复默认样式，记得保存应用",
+  "widgetEditorArtSection": "情景贴图风格",
+  "widgetEditorArtClay": "3D 黏土",
+  "widgetEditorArtSticker": "潮玩贴纸",
+  "widgetEditorArtNone": "隐藏贴图",
+  "widgetEditorArtSceneHint": "预览情景",
+  "widgetEditorSceneInClass": "上课中",
+  "widgetEditorSceneMorning": "早八出发",
+  "widgetEditorSceneFreeDay": "无课放松",
+  "widgetEditorSceneNight": "晚间预告",
+  "widgetEditorBackgroundSection": "卡片背景",
+  "widgetEditorBgTheme": "跟随主题",
+  "widgetEditorBgColor": "纯色",
+  "widgetEditorBgImage": "相册图片",
+  "widgetEditorPickColorLabel": "背景纯色",
+  "widgetEditorCustomColorAction": "自定义颜色",
+  "widgetEditorPickImageAction": "从相册选择图片",
+  "widgetEditorReplaceImageAction": "更换背景图片",
+  "widgetEditorClearImageAction": "清除背景图",
+  "widgetEditorImageSelectedHint": "已设置自定义背景图",
+  "widgetEditorImageEmptyHint": "尚未选择背景图，点击下方从相册选取",
+  "widgetEditorImagePreviewOnlyHint": "先将小组件添加到桌面，即可从相册选取专属背景图",
+  "widgetEditorImagePickedToast": "背景图已更新到桌面",
+  "widgetEditorImageClearedToast": "已清除自定义背景图",
+  "widgetEditorImageFailedToast": "处理背景图片失败，请重试",
+  "widgetEditorAppearanceSection": "透明、圆角与字号",
+  "widgetEditorAlphaLabel": "背景不透明度",
+  "widgetEditorScrimLabel": "可读性遮罩",
+  "widgetEditorCornerLabel": "卡片圆角",
+  "widgetEditorFontScaleLabel": "字体大小",
+  "widgetEditorPercentTemplate": "{percent}%",
+  "@widgetEditorPercentTemplate": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetEditorDpTemplate": "{dp} dp",
+  "@widgetEditorDpTemplate": {
+    "placeholders": {
+      "dp": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetEditorTextColorLabel": "文字颜色",
+  "widgetEditorTextColorAuto": "自动对比色",
+  "widgetEditorTextColorWhite": "纯白",
+  "widgetEditorTextColorDark": "深炭黑",
+  "widgetEditorTextColorWarm": "暖米白",
+  "widgetEditorTextColorAccent": "主题主色",
+  "widgetEditorShortcutsSection": "右下快捷入口（2 槽位）",
+  "widgetEditorShortcutSlot1": "快捷槽 1",
+  "widgetEditorShortcutSlot2": "快捷槽 2",
+  "widgetEditorShortcutEmpty": "留空（显示 + 号）",
+  "widgetEditorShortcutPickerTitleTemplate": "选择快捷槽 {slot} 功能",
+  "@widgetEditorShortcutPickerTitleTemplate": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetEditorGridSection": "周课表显示",
+  "widgetEditorShowWeekendTitle": "显示周末（7 天视图）",
+  "widgetEditorShowWeekendSubtitle": "关闭为仅显示周一至周五（5 天）",
+  "widgetEditorDaysFive": "5 天视图",
+  "widgetEditorDaysSeven": "7 天视图",
+  "widgetEditorDaysAuto": "智能 5/7 天",
+  "widgetShortcutClassroom": "空教室",
+  "widgetShortcutAi": "AI 助手",
+  "widgetShortcutQuickSchedule": "快录日程",
+  "widgetShortcutHomework": "作业",
+  "widgetShortcutGrades": "成绩",
+  "widgetShortcutCultivatePlan": "培养方案",
+  "widgetShortcutAnnouncement": "站内通知",
+  "widgetShortcutLibrary": "图书馆",
+  "widgetShortcutTimetable": "课表",
+  "widgetShortcutNightCheckin": "晚归打卡",
+  "widgetPreviewStatusUpcoming": "距上课 15 分钟",
+  "widgetPreviewSampleCourse1": "高等数学 A",
+  "widgetPreviewSampleCourse1Meta": "08:00–09:40 · 教二 301",
+  "widgetPreviewSampleCourse2": "大学英语",
+  "widgetPreviewSampleCourse2Meta": "10:00–11:40 · 外语楼 204",
+  "widgetPreviewSampleCourse3": "数据结构",
+  "widgetPreviewSampleCourse3Meta": "14:00–15:40 · 实验楼 402",
+  "widgetPreviewSampleTodo1": "提交实验报告",
+  "widgetPreviewSampleTodo1Meta": "18:00",
+  "widgetPreviewSampleTodo2": "高数第三章作业",
+  "widgetPreviewSampleTodo2Meta": "明日截止",
+  "widgetPreviewHubCoursesTitle": "今日课程",
+  "widgetPreviewHubTodosTitle": "待办与作业 (2)",
+  "widgetPreviewWeekHeaderTemplate": "第 {week} 周",
+  "@widgetPreviewWeekHeaderTemplate": {
+    "placeholders": {
+      "week": {
+        "type": "int"
+      }
+    }
+  },
+  "widgetPreviewWeekdayMon": "一",
+  "widgetPreviewWeekdayTue": "二",
+  "widgetPreviewWeekdayWed": "三",
+  "widgetPreviewWeekdayThu": "四",
+  "widgetPreviewWeekdayFri": "五",
+  "widgetPreviewWeekdaySat": "六",
+  "widgetPreviewWeekdaySun": "日"
 }

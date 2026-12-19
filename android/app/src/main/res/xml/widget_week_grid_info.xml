@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.fireflyneko.hatucampushub.WidgetConfigActivity"
+    android:description="@string/widget_desc_week_grid"
+    android:initialLayout="@layout/widget_week_grid"
+    android:minWidth="250dp"
+    android:minHeight="250dp"
+    android:minResizeWidth="220dp"
+    android:minResizeHeight="200dp"
+    android:targetCellWidth="4"
+    android:targetCellHeight="4"
+    android:resizeMode="horizontal|vertical"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable" />

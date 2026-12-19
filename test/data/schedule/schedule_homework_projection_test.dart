@@ -118,6 +118,32 @@ void main() {
       ),
     };
 
+    // 单独验证每条作业，避免同一日期的紧急项掩盖其他标记错误。
+    for (final batch in [
+      todos,
+      for (final todo in todos) [todo],
+      [_todo(taskId: 'boundary', deadline: checkedTime(2026, 10, 1, 10, 0, 0))],
+    ]) {
+      final markers = homeworkCalendarMarkers(
+        todos: batch,
+        overlays: overlays,
+        now: now,
+        today: today,
+      );
+      for (var offset = -3; offset <= 14; offset++) {
+        final day = today.add(Duration(days: offset));
+        final summary = homeworkDaySummary(
+          todos: batch,
+          overlays: overlays,
+          day: day,
+          now: now,
+          today: today,
+        );
+        expect(markers.containsKey(day), summary.hasItems);
+        expect(markers[day] ?? false, summary.hasUrgentOrOverdue);
+      }
+    }
+
     final todayView = projectTodayHomeworks(
       todos: todos,
       overlays: overlays,

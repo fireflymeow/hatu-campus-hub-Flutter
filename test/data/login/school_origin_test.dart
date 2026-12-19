@@ -3,6 +3,29 @@ import 'package:hatucampushub/data/login/school_origin.dart';
 import 'package:hatucampushub/ui/page/web_view_open_in_browser.dart';
 
 void main() {
+  test('HTTPS 前缀与授权段边界保持原语义', () {
+    for (final url in [
+      'hTtPs://hatu.edu.cn/path@name',
+      'https://hatu.edu.cn?name=@value',
+      'https://hatu.edu.cn#@fragment',
+      'https://hatu.edu.cn:65535/',
+      ' https://hatu.edu.cn/课程 ',
+    ]) {
+      expect(httpsWebLoginUrl(url), Uri.parse(url.trim()));
+    }
+    expect(
+      httpsWebLoginUrl(r'https://hatu.edu.cn\a?b=\c#d\e'),
+      Uri.parse(r'https://hatu.edu.cn/a?b=\c#d\e'),
+    );
+    for (final url in [
+      'https:/',
+      'httpS://@hatu.edu.cn',
+      'https://u@hatu.edu.cn?a=@',
+    ]) {
+      expect(httpsWebLoginUrl(url), isNull);
+    }
+  });
+
   test('schoolHostsAreAllowed', () {
     expect(isSchoolUrl(webLoginDefaultUrl), isTrue);
     expect(isSchoolUrl('https://HATU.EDU.CN:443/login'), isTrue);

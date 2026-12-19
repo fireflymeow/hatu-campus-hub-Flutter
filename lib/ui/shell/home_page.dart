@@ -12,8 +12,15 @@ import 'package:hatucampushub/app/appearance_preferences.dart';
 import 'package:hatucampushub/app/brand.dart';
 import 'package:hatucampushub/data/ai/ai_assistant_controller.dart';
 import 'package:hatucampushub/data/ai/ai_assistant_models.dart';
+import 'package:hatucampushub/data/dingtalk/dingtalk_launcher.dart';
+import 'package:hatucampushub/data/dingtalk/dingtalk_provider.dart';
 import 'package:hatucampushub/data/homework/homework_providers.dart';
+import 'package:hatucampushub/data/plugins/plugin_manager.dart';
+import 'package:hatucampushub/data/plugins/plugin_package.dart';
+import 'package:hatucampushub/data/widget/widget_models.dart';
+import 'package:hatucampushub/data/widget/widget_sync_connector.dart';
 import 'package:hatucampushub/l10n/l10n.dart';
+import 'package:hatucampushub/ui/feedback/app_message.dart';
 import 'package:hatucampushub/ui/icons/icons.dart';
 import 'package:hatucampushub/ui/shell/ai_entry_button.dart';
 import 'package:hatucampushub/ui/shell/destination.dart';
@@ -21,9 +28,16 @@ import 'package:hatucampushub/ui/shell/homework_badge.dart';
 import 'package:hatucampushub/ui/shell/navigation_state.dart';
 import 'package:hatucampushub/ui/shell/plugin_floating_ball.dart';
 import 'package:hatucampushub/views/ai/ai_assistant_overlay.dart';
+import 'package:hatucampushub/views/features/announcement_view.dart';
+import 'package:hatucampushub/views/features/classroom_query_view.dart';
+import 'package:hatucampushub/views/features/cultivate_plan_view.dart';
+import 'package:hatucampushub/views/features/features_view.dart';
+import 'package:hatucampushub/views/features/grades_view.dart';
 import 'package:hatucampushub/views/homework/homework_view.dart';
+import 'package:hatucampushub/views/library/library_web_view.dart';
 import 'package:hatucampushub/views/profile_view.dart';
 import 'package:hatucampushub/views/schedule/schedule_view.dart';
+import 'package:hatucampushub/views/settings/widget_editor_view.dart';
 import 'package:hatucampushub/views/timetable/timetable_view.dart';
 import 'package:prism_ui/prism_ui.dart';
 
@@ -40,9 +54,152 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) setState(() => _drewFirstFrame = true);
+    ref.listenManual<WidgetConfigureRequest?>(widgetConfigureRequestProvider, (
+      _,
+      next,
+    ) {
+      if (next != null) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _consumeWidgetConfigureRequest(),
+        );
+      }
     });
+    ref.listenManual<WidgetShortcutRequest?>(widgetShortcutRequestProvider, (
+      _,
+      next,
+    ) {
+      if (next != null) {
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _consumeWidgetShortcutRequest(),
+        );
+      }
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() => _drewFirstFrame = true);
+      _consumeWidgetConfigureRequest();
+      _consumeWidgetShortcutRequest();
+    });
+  }
+
+  void _consumeWidgetConfigureRequest() {
+    if (!mounted) return;
+    final req = ref.read(widgetConfigureRequestProvider);
+    if (req == null) return;
+    ref.read(widgetConfigureRequestProvider.notifier).consume();
+    unawaited(
+      BaseNavigator.push<void>(
+        context,
+        WidgetEditorView(
+          appWidgetId: req.appWidgetId,
+          initialKind: req.widgetKind,
+          initialHighlightSlot: req.slotIndex,
+        ),
+      ),
+    );
+  }
+
+  void _consumeWidgetShortcutRequest() {
+    if (!mounted) return;
+    final req = ref.read(widgetShortcutRequestProvider);
+    if (req == null) return;
+    ref.read(widgetShortcutRequestProvider.notifier).consume();
+    unawaited(_dispatchWidgetShortcut(req.shortcutId));
+  }
+
+  ResolvedFeatureNode? _findFeatureNodeByDriver(String driver) {
+    final sections = ref.read(activeFeatureSectionsProvider);
+    for (final section in sections) {
+      for (final resolved in section.nodes) {
+        if (resolved.node.driver?.trim() == driver) {
+          return resolved;
+        }
+      }
+    }
+    return null;
+  }
+
+  Future<void> _dispatchWidgetShortcut(String shortcutId) async {
+    if (!mounted) return;
+    switch (shortcutId) {
+      case 'timetable':
+        ref
+            .read(currentDestinationProvider.notifier)
+            .select(AppDestination.timetable);
+      case 'homework':
+        ref
+            .read(currentDestinationProvider.notifier)
+            .select(AppDestination.homework);
+      case 'ai':
+        ref
+            .read(aiOverlayControllerProvider.notifier)
+            .openHalfScreen(
+              source: _entrySourceOf(ref.read(currentDestinationProvider)),
+            );
+      case 'quick_schedule':
+        ref
+            .read(currentDestinationProvider.notifier)
+            .select(AppDestination.schedule);
+        await openHookScheduleAdd(context, ref, null);
+      case 'classroom':
+        final node = _findFeatureNodeByDriver('qiangzhi_classroom_borrow');
+        if (node != null) {
+          await activateFeatureNode(context, ref, node);
+        } else {
+          await BaseNavigator.push<void>(context, const ClassroomQueryView());
+        }
+      case 'grades':
+        final node = _findFeatureNodeByDriver('qiangzhi_grades');
+        if (node != null) {
+          await activateFeatureNode(context, ref, node);
+        } else {
+          await BaseNavigator.push<void>(context, const GradesView());
+        }
+      case 'cultivate_plan':
+        final node = _findFeatureNodeByDriver('qiangzhi_cultivate_plan');
+        if (node != null) {
+          await activateFeatureNode(context, ref, node);
+        } else {
+          await BaseNavigator.push<void>(context, const CultivatePlanView());
+        }
+      case 'announcement':
+        final node = _findFeatureNodeByDriver('qiangzhi_announcement');
+        if (node != null) {
+          await activateFeatureNode(context, ref, node);
+        } else {
+          await BaseNavigator.push<void>(context, const AnnouncementView());
+        }
+      case 'library':
+        final node = _findFeatureNodeByDriver('hatu_library_web');
+        if (node != null) {
+          await activateFeatureNode(context, ref, node);
+        } else {
+          await BaseNavigator.push<void>(context, const LibraryWebView());
+        }
+      case 'night_checkin':
+        final node = _findFeatureNodeByDriver('dingtalk_night_check_in');
+        if (node != null) {
+          await activateFeatureNode(context, ref, node);
+        } else {
+          final result = await ref
+              .read(dingTalkLauncherProvider)
+              .open(DingTalkService.nightCheckIn);
+          if (!mounted) return;
+          if (result == DingTalkOpenResult.requested) {
+            showAppToast(
+              context,
+              context.l10n.dingtalkOpenRequested,
+              level: BannerLevel.success,
+            );
+          } else if (result == DingTalkOpenResult.failed) {
+            showAppToast(
+              context,
+              context.l10n.dingtalkOpenFailed,
+              level: BannerLevel.warning,
+            );
+          }
+        }
+    }
   }
 
   @override

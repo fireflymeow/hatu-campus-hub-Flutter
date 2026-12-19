@@ -15347,6 +15347,714 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'学籍预警数'**
   String get messageSummaryWarnings;
+
+  /// No description provided for @settingsEntryWidgets.
+  ///
+  /// In zh, this message translates to:
+  /// **'桌面小组件'**
+  String get settingsEntryWidgets;
+
+  /// No description provided for @widgetSettingsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'桌面小组件'**
+  String get widgetSettingsTitle;
+
+  /// No description provided for @widgetSettingsRefreshAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'刷新列表'**
+  String get widgetSettingsRefreshAction;
+
+  /// No description provided for @widgetSettingsSyncNowAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'立即同步桌面数据'**
+  String get widgetSettingsSyncNowAction;
+
+  /// No description provided for @widgetSettingsSyncedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'已刷新桌面小组件数据'**
+  String get widgetSettingsSyncedToast;
+
+  /// No description provided for @widgetSettingsSyncFailedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'桌面小组件同步失败，请稍后重试'**
+  String get widgetSettingsSyncFailedToast;
+
+  /// No description provided for @widgetSettingsActiveSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'已添加到桌面'**
+  String get widgetSettingsActiveSection;
+
+  /// No description provided for @widgetSettingsActiveEmptyTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'桌面还没有添加小组件'**
+  String get widgetSettingsActiveEmptyTitle;
+
+  /// No description provided for @widgetSettingsActiveEmptyDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'点击下方模板一键添加到桌面，或在系统桌面长按空白处添加「湖应通」小组件。'**
+  String get widgetSettingsActiveEmptyDesc;
+
+  /// No description provided for @widgetSettingsLoadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'未能读取桌面小组件列表'**
+  String get widgetSettingsLoadFailed;
+
+  /// No description provided for @widgetSettingsRetryAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'重试'**
+  String get widgetSettingsRetryAction;
+
+  /// No description provided for @widgetSettingsTemplatesSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'小组件样式与模板'**
+  String get widgetSettingsTemplatesSection;
+
+  /// No description provided for @widgetSettingsFooterHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在系统桌面长按小组件可快速进入个性化配置；所有外观与快捷槽修改保存后立即生效。'**
+  String get widgetSettingsFooterHint;
+
+  /// No description provided for @widgetKindNextCourseTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'下一节课程'**
+  String get widgetKindNextCourseTitle;
+
+  /// No description provided for @widgetKindNextCourseSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'2×2'**
+  String get widgetKindNextCourseSize;
+
+  /// No description provided for @widgetKindNextCourseDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'智能切换上课倒计时、放学明日预告、待办角标与情景贴图'**
+  String get widgetKindNextCourseDesc;
+
+  /// No description provided for @widgetKindTodayHubTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日融合看板'**
+  String get widgetKindTodayHubTitle;
+
+  /// No description provided for @widgetKindTodayHubSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'4×2'**
+  String get widgetKindTodayHubSize;
+
+  /// No description provided for @widgetKindTodayHubDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'左栏展示今日课程卡片，右上直勾日程与作业 DDL，右下自定义双快捷入口'**
+  String get widgetKindTodayHubDesc;
+
+  /// No description provided for @widgetKindWeekGridTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'全局周课表'**
+  String get widgetKindWeekGridTitle;
+
+  /// No description provided for @widgetKindWeekGridSize.
+  ///
+  /// In zh, this message translates to:
+  /// **'4×4'**
+  String get widgetKindWeekGridSize;
+
+  /// No description provided for @widgetKindWeekGridDesc.
+  ///
+  /// In zh, this message translates to:
+  /// **'整周课程网格，支持桌面离线翻周、5/7 天切换与透明壁纸融合'**
+  String get widgetKindWeekGridDesc;
+
+  /// No description provided for @widgetTemplatePreviewAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'预览与定制'**
+  String get widgetTemplatePreviewAction;
+
+  /// No description provided for @widgetPinToDesktopAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加到桌面'**
+  String get widgetPinToDesktopAction;
+
+  /// No description provided for @widgetPinRequestedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'已请求系统添加到桌面'**
+  String get widgetPinRequestedToast;
+
+  /// No description provided for @widgetPinUnsupportedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前桌面不支持一键固定，请在桌面长按空白处手动添加小组件'**
+  String get widgetPinUnsupportedToast;
+
+  /// No description provided for @widgetPinFailedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加到桌面失败，请重试'**
+  String get widgetPinFailedToast;
+
+  /// No description provided for @widgetInstanceTitleTemplate.
+  ///
+  /// In zh, this message translates to:
+  /// **'{kind} #{id}'**
+  String widgetInstanceTitleTemplate(String kind, int id);
+
+  /// No description provided for @widgetInstanceMetaTemplate.
+  ///
+  /// In zh, this message translates to:
+  /// **'{art} · {background}'**
+  String widgetInstanceMetaTemplate(String art, String background);
+
+  /// No description provided for @widgetInstanceGridMetaTemplate.
+  ///
+  /// In zh, this message translates to:
+  /// **'{days} · {background}'**
+  String widgetInstanceGridMetaTemplate(String days, String background);
+
+  /// No description provided for @widgetEditorTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'小组件自定义'**
+  String get widgetEditorTitle;
+
+  /// No description provided for @widgetEditorPreviewTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'实时预览'**
+  String get widgetEditorPreviewTitle;
+
+  /// No description provided for @widgetEditorPreviewOnlyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前为模板预览模式，添加到桌面后可独立保存每个实例的外观设置。'**
+  String get widgetEditorPreviewOnlyHint;
+
+  /// No description provided for @widgetEditorSaveAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存并应用'**
+  String get widgetEditorSaveAction;
+
+  /// No description provided for @widgetEditorSavingAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在应用…'**
+  String get widgetEditorSavingAction;
+
+  /// No description provided for @widgetEditorSavedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'已应用到桌面小组件'**
+  String get widgetEditorSavedToast;
+
+  /// No description provided for @widgetEditorSaveFailedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存小组件设置失败，请重试'**
+  String get widgetEditorSaveFailedToast;
+
+  /// No description provided for @widgetEditorResetAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复默认'**
+  String get widgetEditorResetAction;
+
+  /// No description provided for @widgetEditorResetToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'已恢复默认样式，记得保存应用'**
+  String get widgetEditorResetToast;
+
+  /// No description provided for @widgetEditorArtSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'情景贴图风格'**
+  String get widgetEditorArtSection;
+
+  /// No description provided for @widgetEditorArtClay.
+  ///
+  /// In zh, this message translates to:
+  /// **'3D 黏土'**
+  String get widgetEditorArtClay;
+
+  /// No description provided for @widgetEditorArtSticker.
+  ///
+  /// In zh, this message translates to:
+  /// **'潮玩贴纸'**
+  String get widgetEditorArtSticker;
+
+  /// No description provided for @widgetEditorArtNone.
+  ///
+  /// In zh, this message translates to:
+  /// **'隐藏贴图'**
+  String get widgetEditorArtNone;
+
+  /// No description provided for @widgetEditorArtSceneHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'预览情景'**
+  String get widgetEditorArtSceneHint;
+
+  /// No description provided for @widgetEditorSceneInClass.
+  ///
+  /// In zh, this message translates to:
+  /// **'上课中'**
+  String get widgetEditorSceneInClass;
+
+  /// No description provided for @widgetEditorSceneMorning.
+  ///
+  /// In zh, this message translates to:
+  /// **'早八出发'**
+  String get widgetEditorSceneMorning;
+
+  /// No description provided for @widgetEditorSceneFreeDay.
+  ///
+  /// In zh, this message translates to:
+  /// **'无课放松'**
+  String get widgetEditorSceneFreeDay;
+
+  /// No description provided for @widgetEditorSceneNight.
+  ///
+  /// In zh, this message translates to:
+  /// **'晚间预告'**
+  String get widgetEditorSceneNight;
+
+  /// No description provided for @widgetEditorBackgroundSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'卡片背景'**
+  String get widgetEditorBackgroundSection;
+
+  /// No description provided for @widgetEditorBgTheme.
+  ///
+  /// In zh, this message translates to:
+  /// **'跟随主题'**
+  String get widgetEditorBgTheme;
+
+  /// No description provided for @widgetEditorBgColor.
+  ///
+  /// In zh, this message translates to:
+  /// **'纯色'**
+  String get widgetEditorBgColor;
+
+  /// No description provided for @widgetEditorBgImage.
+  ///
+  /// In zh, this message translates to:
+  /// **'相册图片'**
+  String get widgetEditorBgImage;
+
+  /// No description provided for @widgetEditorPickColorLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'背景纯色'**
+  String get widgetEditorPickColorLabel;
+
+  /// No description provided for @widgetEditorCustomColorAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义颜色'**
+  String get widgetEditorCustomColorAction;
+
+  /// No description provided for @widgetEditorPickImageAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'从相册选择图片'**
+  String get widgetEditorPickImageAction;
+
+  /// No description provided for @widgetEditorReplaceImageAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'更换背景图片'**
+  String get widgetEditorReplaceImageAction;
+
+  /// No description provided for @widgetEditorClearImageAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除背景图'**
+  String get widgetEditorClearImageAction;
+
+  /// No description provided for @widgetEditorImageSelectedHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'已设置自定义背景图'**
+  String get widgetEditorImageSelectedHint;
+
+  /// No description provided for @widgetEditorImageEmptyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'尚未选择背景图，点击下方从相册选取'**
+  String get widgetEditorImageEmptyHint;
+
+  /// No description provided for @widgetEditorImagePreviewOnlyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'先将小组件添加到桌面，即可从相册选取专属背景图'**
+  String get widgetEditorImagePreviewOnlyHint;
+
+  /// No description provided for @widgetEditorImagePickedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'背景图已更新到桌面'**
+  String get widgetEditorImagePickedToast;
+
+  /// No description provided for @widgetEditorImageClearedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'已清除自定义背景图'**
+  String get widgetEditorImageClearedToast;
+
+  /// No description provided for @widgetEditorImageFailedToast.
+  ///
+  /// In zh, this message translates to:
+  /// **'处理背景图片失败，请重试'**
+  String get widgetEditorImageFailedToast;
+
+  /// No description provided for @widgetEditorAppearanceSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'透明、圆角与字号'**
+  String get widgetEditorAppearanceSection;
+
+  /// No description provided for @widgetEditorAlphaLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'背景不透明度'**
+  String get widgetEditorAlphaLabel;
+
+  /// No description provided for @widgetEditorScrimLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'可读性遮罩'**
+  String get widgetEditorScrimLabel;
+
+  /// No description provided for @widgetEditorCornerLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'卡片圆角'**
+  String get widgetEditorCornerLabel;
+
+  /// No description provided for @widgetEditorFontScaleLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'字体大小'**
+  String get widgetEditorFontScaleLabel;
+
+  /// No description provided for @widgetEditorPercentTemplate.
+  ///
+  /// In zh, this message translates to:
+  /// **'{percent}%'**
+  String widgetEditorPercentTemplate(int percent);
+
+  /// No description provided for @widgetEditorDpTemplate.
+  ///
+  /// In zh, this message translates to:
+  /// **'{dp} dp'**
+  String widgetEditorDpTemplate(int dp);
+
+  /// No description provided for @widgetEditorTextColorLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'文字颜色'**
+  String get widgetEditorTextColorLabel;
+
+  /// No description provided for @widgetEditorTextColorAuto.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动对比色'**
+  String get widgetEditorTextColorAuto;
+
+  /// No description provided for @widgetEditorTextColorWhite.
+  ///
+  /// In zh, this message translates to:
+  /// **'纯白'**
+  String get widgetEditorTextColorWhite;
+
+  /// No description provided for @widgetEditorTextColorDark.
+  ///
+  /// In zh, this message translates to:
+  /// **'深炭黑'**
+  String get widgetEditorTextColorDark;
+
+  /// No description provided for @widgetEditorTextColorWarm.
+  ///
+  /// In zh, this message translates to:
+  /// **'暖米白'**
+  String get widgetEditorTextColorWarm;
+
+  /// No description provided for @widgetEditorTextColorAccent.
+  ///
+  /// In zh, this message translates to:
+  /// **'主题主色'**
+  String get widgetEditorTextColorAccent;
+
+  /// No description provided for @widgetEditorShortcutsSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'右下快捷入口（2 槽位）'**
+  String get widgetEditorShortcutsSection;
+
+  /// No description provided for @widgetEditorShortcutSlot1.
+  ///
+  /// In zh, this message translates to:
+  /// **'快捷槽 1'**
+  String get widgetEditorShortcutSlot1;
+
+  /// No description provided for @widgetEditorShortcutSlot2.
+  ///
+  /// In zh, this message translates to:
+  /// **'快捷槽 2'**
+  String get widgetEditorShortcutSlot2;
+
+  /// No description provided for @widgetEditorShortcutEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'留空（显示 + 号）'**
+  String get widgetEditorShortcutEmpty;
+
+  /// No description provided for @widgetEditorShortcutPickerTitleTemplate.
+  ///
+  /// In zh, this message translates to:
+  /// **'选择快捷槽 {slot} 功能'**
+  String widgetEditorShortcutPickerTitleTemplate(int slot);
+
+  /// No description provided for @widgetEditorGridSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'周课表显示'**
+  String get widgetEditorGridSection;
+
+  /// No description provided for @widgetEditorShowWeekendTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'显示周末（7 天视图）'**
+  String get widgetEditorShowWeekendTitle;
+
+  /// No description provided for @widgetEditorShowWeekendSubtitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'关闭为仅显示周一至周五（5 天）'**
+  String get widgetEditorShowWeekendSubtitle;
+
+  /// No description provided for @widgetEditorDaysFive.
+  ///
+  /// In zh, this message translates to:
+  /// **'5 天视图'**
+  String get widgetEditorDaysFive;
+
+  /// No description provided for @widgetEditorDaysSeven.
+  ///
+  /// In zh, this message translates to:
+  /// **'7 天视图'**
+  String get widgetEditorDaysSeven;
+
+  /// No description provided for @widgetEditorDaysAuto.
+  ///
+  /// In zh, this message translates to:
+  /// **'智能 5/7 天'**
+  String get widgetEditorDaysAuto;
+
+  /// No description provided for @widgetShortcutClassroom.
+  ///
+  /// In zh, this message translates to:
+  /// **'空教室'**
+  String get widgetShortcutClassroom;
+
+  /// No description provided for @widgetShortcutAi.
+  ///
+  /// In zh, this message translates to:
+  /// **'AI 助手'**
+  String get widgetShortcutAi;
+
+  /// No description provided for @widgetShortcutQuickSchedule.
+  ///
+  /// In zh, this message translates to:
+  /// **'快录日程'**
+  String get widgetShortcutQuickSchedule;
+
+  /// No description provided for @widgetShortcutHomework.
+  ///
+  /// In zh, this message translates to:
+  /// **'作业'**
+  String get widgetShortcutHomework;
+
+  /// No description provided for @widgetShortcutGrades.
+  ///
+  /// In zh, this message translates to:
+  /// **'成绩'**
+  String get widgetShortcutGrades;
+
+  /// No description provided for @widgetShortcutCultivatePlan.
+  ///
+  /// In zh, this message translates to:
+  /// **'培养方案'**
+  String get widgetShortcutCultivatePlan;
+
+  /// No description provided for @widgetShortcutAnnouncement.
+  ///
+  /// In zh, this message translates to:
+  /// **'站内通知'**
+  String get widgetShortcutAnnouncement;
+
+  /// No description provided for @widgetShortcutLibrary.
+  ///
+  /// In zh, this message translates to:
+  /// **'图书馆'**
+  String get widgetShortcutLibrary;
+
+  /// No description provided for @widgetShortcutTimetable.
+  ///
+  /// In zh, this message translates to:
+  /// **'课表'**
+  String get widgetShortcutTimetable;
+
+  /// No description provided for @widgetShortcutNightCheckin.
+  ///
+  /// In zh, this message translates to:
+  /// **'晚归打卡'**
+  String get widgetShortcutNightCheckin;
+
+  /// No description provided for @widgetPreviewStatusUpcoming.
+  ///
+  /// In zh, this message translates to:
+  /// **'距上课 15 分钟'**
+  String get widgetPreviewStatusUpcoming;
+
+  /// No description provided for @widgetPreviewSampleCourse1.
+  ///
+  /// In zh, this message translates to:
+  /// **'高等数学 A'**
+  String get widgetPreviewSampleCourse1;
+
+  /// No description provided for @widgetPreviewSampleCourse1Meta.
+  ///
+  /// In zh, this message translates to:
+  /// **'08:00–09:40 · 教二 301'**
+  String get widgetPreviewSampleCourse1Meta;
+
+  /// No description provided for @widgetPreviewSampleCourse2.
+  ///
+  /// In zh, this message translates to:
+  /// **'大学英语'**
+  String get widgetPreviewSampleCourse2;
+
+  /// No description provided for @widgetPreviewSampleCourse2Meta.
+  ///
+  /// In zh, this message translates to:
+  /// **'10:00–11:40 · 外语楼 204'**
+  String get widgetPreviewSampleCourse2Meta;
+
+  /// No description provided for @widgetPreviewSampleCourse3.
+  ///
+  /// In zh, this message translates to:
+  /// **'数据结构'**
+  String get widgetPreviewSampleCourse3;
+
+  /// No description provided for @widgetPreviewSampleCourse3Meta.
+  ///
+  /// In zh, this message translates to:
+  /// **'14:00–15:40 · 实验楼 402'**
+  String get widgetPreviewSampleCourse3Meta;
+
+  /// No description provided for @widgetPreviewSampleTodo1.
+  ///
+  /// In zh, this message translates to:
+  /// **'提交实验报告'**
+  String get widgetPreviewSampleTodo1;
+
+  /// No description provided for @widgetPreviewSampleTodo1Meta.
+  ///
+  /// In zh, this message translates to:
+  /// **'18:00'**
+  String get widgetPreviewSampleTodo1Meta;
+
+  /// No description provided for @widgetPreviewSampleTodo2.
+  ///
+  /// In zh, this message translates to:
+  /// **'高数第三章作业'**
+  String get widgetPreviewSampleTodo2;
+
+  /// No description provided for @widgetPreviewSampleTodo2Meta.
+  ///
+  /// In zh, this message translates to:
+  /// **'明日截止'**
+  String get widgetPreviewSampleTodo2Meta;
+
+  /// No description provided for @widgetPreviewHubCoursesTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'今日课程'**
+  String get widgetPreviewHubCoursesTitle;
+
+  /// No description provided for @widgetPreviewHubTodosTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'待办与作业 (2)'**
+  String get widgetPreviewHubTodosTitle;
+
+  /// No description provided for @widgetPreviewWeekHeaderTemplate.
+  ///
+  /// In zh, this message translates to:
+  /// **'第 {week} 周'**
+  String widgetPreviewWeekHeaderTemplate(int week);
+
+  /// No description provided for @widgetPreviewWeekdayMon.
+  ///
+  /// In zh, this message translates to:
+  /// **'一'**
+  String get widgetPreviewWeekdayMon;
+
+  /// No description provided for @widgetPreviewWeekdayTue.
+  ///
+  /// In zh, this message translates to:
+  /// **'二'**
+  String get widgetPreviewWeekdayTue;
+
+  /// No description provided for @widgetPreviewWeekdayWed.
+  ///
+  /// In zh, this message translates to:
+  /// **'三'**
+  String get widgetPreviewWeekdayWed;
+
+  /// No description provided for @widgetPreviewWeekdayThu.
+  ///
+  /// In zh, this message translates to:
+  /// **'四'**
+  String get widgetPreviewWeekdayThu;
+
+  /// No description provided for @widgetPreviewWeekdayFri.
+  ///
+  /// In zh, this message translates to:
+  /// **'五'**
+  String get widgetPreviewWeekdayFri;
+
+  /// No description provided for @widgetPreviewWeekdaySat.
+  ///
+  /// In zh, this message translates to:
+  /// **'六'**
+  String get widgetPreviewWeekdaySat;
+
+  /// No description provided for @widgetPreviewWeekdaySun.
+  ///
+  /// In zh, this message translates to:
+  /// **'日'**
+  String get widgetPreviewWeekdaySun;
 }
 
 class _AppLocalizationsDelegate

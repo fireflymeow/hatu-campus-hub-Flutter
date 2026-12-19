@@ -23,7 +23,6 @@ const cxSessionCookies = {'_uid', 'UID'};
 const cxLoginUrl =
     'https://passport2.chaoxing.com/login?fid=&refer=https%3A%2F%2Fi.chaoxing.com';
 const _cxCookieDomain = '.chaoxing.com';
-const _cxPollInterval = Duration(milliseconds: 600);
 bool trustedCx(Uri uri) =>
     uri.scheme == 'https' &&
     uri.port == 443 &&
@@ -67,10 +66,10 @@ class ChaoxingWebSession {
     if (failed) throw const HomeworkCookieExpiryFailed();
   }
 
-  Future<String> waitForLogin(
-    Uri? Function() address,
-    CancelToken token,
-  ) async {
+  Future<String> waitForLogin(Uri? Function() address, CancelToken token) =>
+      runHomeworkLoginPoll(token, () => _poll(address, token));
+
+  Future<String> _poll(Uri? Function() address, CancelToken token) async {
     // 登录后可能跳到名单外的超星子域；地址只决定何时开始读固定域的 Cookie。
     var left = false;
     while (true) {
@@ -100,10 +99,7 @@ class ChaoxingWebSession {
         }
       }
       // 与取消令牌竞速：关闭页面后立刻退出，不再多等一轮或再读 Cookie。
-      await Future.any<void>([
-        Future<void>.delayed(_cxPollInterval),
-        token.whenCancel.then<void>((_) {}),
-      ]);
+      await waitForHomeworkLoginPoll(token);
     }
   }
 

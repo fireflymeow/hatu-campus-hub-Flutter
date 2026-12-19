@@ -4,7 +4,7 @@
 
 ## 开始之前
 
-1. 阅读 [docs/foundation/](docs/foundation/) 四份架构与规范手册，了解分层、UI 与插件边界。
+1. 阅读根目录 [AGENTS.md](AGENTS.md) 与 [docs/foundation/](docs/foundation/) 四份地基手册，了解分层、UI 与插件边界。
 2. 按 [README 的快速开始](README.md#快速开始) 配置 Flutter 3.50.1、JDK 21 与 Android SDK。
 3. 搜索现有 Issue，避免重复报告；大改动请先开 Issue 描述动机与方案。
 
@@ -23,15 +23,9 @@ flutter analyze
 flutter test
 ```
 
-- 涉及打包、资源、依赖升级、清单、ProGuard 或 Android 原生代码时，使用 `pwsh -File tool/verify.ps1 -Mode Release` 运行完整校验与隔离构建。调试签名产物仅供测试。
+- 涉及打包、资源、清单、ProGuard 或 Android 原生代码时，追加 `flutter build apk --release`，结束后执行 `.\android\gradlew.bat --stop`。
 - PR 描述中按「**已验证 / 仅编译 / 未验证**」写明验证范围，不要用历史测试结果代替本轮验证。
-- 一个提交只做一件事，**Git 提交信息必须使用英文（遵循 Conventional Commits，如 `feat: ...`、`fix: ...`、`docs: ...`、`chore: ...`，禁止包含中文字符）**。
-- 克隆仓库后请先启用内置提交校验钩子：
-  ```powershell
-  git config core.hooksPath .githooks
-  ```
-  `.githooks/commit-msg` 与 GitHub Actions（`commit-lint.yml`）会自动拒绝包含中文字符或不符合规范的提交信息。
-- 不提交 `build/`、`output/`、本机绝对路径、签名文件或任何凭据。
+- 一个提交只做一件事，提交信息使用中文；不提交 `build/`、`output/`、本机绝对路径、签名文件或任何凭据。
 - 遵循「全栈零旧版兼容」：不添加旧字段兜底、旧数据清理或历史迁移逻辑。
 - 界面改动遵守 [UI/UX 总规范](docs/foundation/ui-ux-guidelines.md)：不使用 Material / Cupertino，不硬编码字号与中文文案，圆角走 `AppCorner` / `AppShape`。
 

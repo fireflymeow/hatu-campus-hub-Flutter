@@ -257,6 +257,47 @@ projectDayHomeworks({
   );
 }
 
+/// 日期存在表示有作业，值表示是否紧急或逾期。每次日历构建只扫描一次。
+Map<DateTime, bool> homeworkCalendarMarkers({
+  required List<AggregatedHomeworkTodo> todos,
+  required Map<String, HomeworkScheduleOverlay> overlays,
+  required DateTime now,
+  required DateTime today,
+}) {
+  final todayDay = calendarDay(today);
+  final horizon = schoolWallTime(now).add(const Duration(hours: 72));
+  final markers = <DateTime, bool>{};
+  void mark(DateTime day, bool urgent) {
+    markers[day] = urgent || (markers[day] ?? false);
+  }
+
+  for (final todo in todos) {
+    final overlay = overlays[projectedHomeworkKey(todo)];
+    if (overlay?.disposition == HomeworkOverlayDisposition.ignored) continue;
+    if (overlay?.disposition == HomeworkOverlayDisposition.manuallyDone) {
+      mark(overlay!.doneDate ?? todayDay, false);
+      continue;
+    }
+
+    final planned = overlay?.plannedDate;
+    final deadline = _deadlineWallTime(todo.task.deadline);
+    final dueSoonOrExpired = deadline != null && !deadline.isAfter(horizon);
+    final overdue = planned != null && planned.isBefore(todayDay);
+    final urgent = overdue || dueSoonOrExpired;
+    final effective =
+        planned ?? (deadline == null ? null : calendarDay(deadline));
+    if (effective != null && effective != todayDay) mark(effective, urgent);
+
+    // 今日聚合逾期计划、今日计划，以及无计划且无截止或在窗口内的作业。
+    if (planned == null
+        ? deadline == null || dueSoonOrExpired
+        : overdue || planned == todayDay) {
+      mark(todayDay, urgent);
+    }
+  }
+  return markers;
+}
+
 ({bool hasItems, bool hasUrgentOrOverdue}) homeworkDaySummary({
   required List<AggregatedHomeworkTodo> todos,
   required Map<String, HomeworkScheduleOverlay> overlays,

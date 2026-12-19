@@ -225,10 +225,22 @@ class AppController implements FeatureReader {
   }
 
   Future<(AppState, int)> _loadAccount(String account) async {
-    final snapshot = await _store.timetable.snapshot(account);
+    // 三项只读操作共享账号和串行边界。全部结束后仍按原顺序传播首个错误。
+    Future<bool> readPending() async =>
+        await hasPendingBorrow?.call(account) ?? false;
+    final (snapshot, pending, success) =
+        await (
+          _store.timetable.snapshot(account),
+          readPending(),
+          _store.lastSuccess(account),
+        ).wait.onError<ParallelWaitError>((error, stack) {
+          final (timetable, borrow, sync) =
+              error.errors as (AsyncError?, AsyncError?, AsyncError?);
+          final first = timetable ?? borrow ?? sync;
+          if (first == null) Error.throwWithStackTrace(error, stack);
+          Error.throwWithStackTrace(first.error, first.stackTrace);
+        });
     final tables = snapshot.data?.timetables ?? const <int, WeekTimetable>{};
-    final pending = await hasPendingBorrow?.call(account) ?? false;
-    final success = await _store.lastSuccess(account);
     final current = _weekForToday(tables);
     final maximum = tables.isEmpty ? 0 : tables.values.first.maxWeek;
     final weeks =

@@ -738,10 +738,38 @@ class ScheduleData {
     ];
   }
 
+  // 快照不可变，按需建立标记索引。重复任务沿用原规则，不展开无限日期。
+  late final _calendarIndex = _buildCalendarIndex();
+
+  ({Set<DateTime> dates, List<ScheduleTask> repeats, DateTime? earliestPending})
+  _buildCalendarIndex() {
+    final dates = <DateTime>{};
+    final repeats = <ScheduleTask>[];
+    DateTime? earliestPending;
+    for (final task in tasks) {
+      final date = task.date;
+      if (date == null) continue;
+      if (task.repeat != null) {
+        repeats.add(task);
+        continue;
+      }
+      dates.add(date);
+      if (!task.done &&
+          (earliestPending == null || date.isBefore(earliestPending))) {
+        earliestPending = date;
+      }
+    }
+    return (dates: dates, repeats: repeats, earliestPending: earliestPending);
+  }
+
+  bool hasOverdueBefore(DateTime day) =>
+      _calendarIndex.earliestPending?.isBefore(calendarDay(day)) ?? false;
+
   bool hasScheduledOrOverdueOn(DateTime day, DateTime today) {
     final date = calendarDay(day);
-    if (occurrencesOn(date).isNotEmpty) return true;
-    return date == calendarDay(today) && overdueBefore(date).isNotEmpty;
+    return _calendarIndex.dates.contains(date) ||
+        _calendarIndex.repeats.any((task) => task.occursOn(date)) ||
+        (date == calendarDay(today) && hasOverdueBefore(date));
   }
 
   ({List<ScheduleTask> tasks, List<HomeworkScheduleOverlay> overlays})

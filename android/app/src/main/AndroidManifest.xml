@@ -42,6 +42,14 @@
                 <data android:mimeType="*/*"/>
             </intent-filter>
         </activity>
+        <activity
+            android:name=".WidgetConfigActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
         <receiver android:name=".CourseReminderReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="com.fireflyneko.hatucampushub.COURSE_REMINDER_ALARM" />
@@ -64,6 +72,49 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".NextCourseWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name_next_course">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_next_course_info" />
+        </receiver>
+        <receiver
+            android:name=".TodayHubWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name_today_hub">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_today_hub_info" />
+        </receiver>
+        <receiver
+            android:name=".WeekGridWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name_week_grid">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_week_grid_info" />
+        </receiver>
+        <receiver
+            android:name=".WidgetActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.fireflyneko.hatucampushub.WIDGET_TICK" />
+                <action android:name="com.fireflyneko.hatucampushub.WIDGET_TOGGLE_SCHEDULE" />
+                <action android:name="com.fireflyneko.hatucampushub.WIDGET_WEEK_OFFSET" />
+                <action android:name="com.fireflyneko.hatucampushub.WIDGET_REFRESH" />
             </intent-filter>
         </receiver>
         <!-- Don't delete the meta-data below.

@@ -2,20 +2,37 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:prism_ui/prism_ui.dart';
 
-Object? _configuredPlatform;
+// 只按平台实例共享关闭调试的结果，不缓存页面、控制器或会话数据。
+final _configured = Expando<bool>();
+final _configuring = Expando<Future<void>>();
 
-/// 等待当前路由入场动画结束后，再关闭 WebView 调试开关。
-///
-/// Android 首次初始化 Chromium 与 Hybrid Composition 平台视图会占用主线程；
-/// 等页面滑入完成再挂载可避免转场掉帧，并对同一平台实例在进程内只配置一次。
+Future<void> _disableDebugging(InAppWebViewPlatform platform) async {
+  try {
+    await Future<void>.sync(
+      () => InAppWebViewController.setWebContentsDebuggingEnabled(false),
+    );
+    _configured[platform] = true;
+  } finally {
+    // 完成后释放 Future，避免保留首次调用的异步执行环境。
+    _configuring[platform] = null;
+  }
+}
+
+/// 路由稳定后才挂载。首次初始化 Chromium 前保留一帧，已配置的平台无需再等。
 Future<void> prepareWebView(BuildContext context) async {
   PlatformInAppWebViewController.debugLoggingSettings.enabled = false;
   await whenRouteSettled(context);
-  if (!context.mounted) return;
-  await WidgetsBinding.instance.endOfFrame;
-  if (!context.mounted) return;
-  final platform = InAppWebViewPlatform.instance;
-  if (identical(_configuredPlatform, platform)) return;
-  await InAppWebViewController.setWebContentsDebuggingEnabled(false);
-  _configuredPlatform = platform;
+  while (context.mounted) {
+    final platform = InAppWebViewPlatform.instance;
+    if (platform == null) return;
+    if (_configured[platform] == true) return;
+    if (_configuring[platform] == null) {
+      await WidgetsBinding.instance.endOfFrame;
+      if (!context.mounted) return;
+      if (!identical(platform, InAppWebViewPlatform.instance)) continue;
+      if (_configured[platform] == true) return;
+    }
+    await (_configuring[platform] ??= _disableDebugging(platform));
+    if (identical(platform, InAppWebViewPlatform.instance)) return;
+  }
 }

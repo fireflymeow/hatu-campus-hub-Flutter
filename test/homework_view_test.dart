@@ -864,6 +864,27 @@ void main() {
     expect(web.controller.stopCalls, 1);
   });
 
+  testWidgets('有效加载完成立即唤醒超星登录，关闭后不再触发', (tester) async {
+    final cx = _Cx()..needLogin = true;
+    await _pump(tester, cx, _Ityxb());
+    await _tap(tester, chaoxingPluginManifest.loginTitle);
+    final web = _browser.views.last;
+    final before = _browser.cookies.reads;
+    _browser.cookies.values['i.chaoxing.com'] = [
+      Cookie(name: '_uid', value: 'new'),
+      Cookie(name: 'UID', value: 'test'),
+    ];
+    web.finish('https://i.chaoxing.com/space');
+    await tester.idle();
+    expect(_browser.cookies.reads, before + cxHosts.length);
+    await tester.pumpAndSettle();
+    expect(cx.accepted, ['_uid=new; UID=test']);
+    web.finish('https://i.chaoxing.com/space');
+    await tester.pump(const Duration(milliseconds: 700));
+    expect(_browser.cookies.reads, before + cxHosts.length);
+    await _drainToast(tester);
+  });
+
   testWidgets('非 HTTPS 历史不锁死后续 HTTPS 地址', (tester) async {
     final cx = _Cx()..needLogin = true;
     await _pump(tester, cx, _Ityxb());
@@ -880,7 +901,10 @@ void main() {
       Cookie(name: '_uid', value: 'new'),
       Cookie(name: 'UID', value: 'test'),
     ];
+    final before = _browser.cookies.reads;
     history('https://i.chaoxing.com/space');
+    await tester.idle();
+    expect(_browser.cookies.reads, before + cxHosts.length);
     await tester.pump(const Duration(milliseconds: 700));
     await tester.pumpAndSettle();
     expect(cx.accepted, ['_uid=new; UID=test']);

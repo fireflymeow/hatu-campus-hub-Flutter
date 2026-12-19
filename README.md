@@ -24,7 +24,6 @@
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84.svg?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Flutter-3.50.1-02569B.svg?style=flat-square&logo=flutter&logoColor=white" alt="Flutter 3.50.1" />
   <img src="https://img.shields.io/badge/Version-0.1.0%2B1%20Preview-orange.svg?style=flat-square" alt="Version 0.1.0+1 Preview" />
-  <a href="https://github.com/fireflymeow/hatu-campus-hub-Flutter/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/fireflymeow/hatu-campus-hub-Flutter/ci.yml?branch=main&style=flat-square&label=CI" alt="CI" /></a>
   <a href="https://github.com/fireflymeow/hatu-campus-hub-Flutter/actions/workflows/nightly-apk.yml"><img src="https://img.shields.io/github/actions/workflow/status/fireflymeow/hatu-campus-hub-Flutter/nightly-apk.yml?branch=dev&style=flat-square&label=Nightly%20APK" alt="Nightly APK" /></a>
   <a href="https://github.com/fireflymeow/hatu-campus-hub-Flutter/stargazers"><img src="https://img.shields.io/github/stars/fireflymeow/hatu-campus-hub-Flutter?style=flat-square&color=F59E0B" alt="GitHub Stars" /></a>
   <a href="https://github.com/fireflymeow/hatu-campus-hub-Flutter/issues"><img src="https://img.shields.io/github/issues/fireflymeow/hatu-campus-hub-Flutter?style=flat-square&color=6366F1" alt="GitHub Issues" /></a>
@@ -138,6 +137,8 @@
 
 > [!TIP]
 > **空白容器机制**：应用以「空白容器宿主」启动，首次启动仅随包播种 **3 个官方套组**（湖应教务、学习通、传智）。播种只在用户从未做过任何插件选择时执行一次；卸载或禁用后不会自动回装。其他高校接入可参考 `plugins/` 中的 AISchedule 示例套组。
+>
+> 桌面小组件、点名模块、日程语音与离线 1B 模型等事项已明确推后，原因与接回前提见 [docs/后续计划.md](docs/后续计划.md)。
 
 ---
 
@@ -268,14 +269,19 @@ flutter run            # 连接设备或启动模拟器后运行
 #### 提交前校验与 Release APK 构建
 
 ```powershell
-# 从仓库根目录使用 PowerShell 7 运行
-pwsh -File tool/verify.ps1 -Mode Full
-# 需要本地测试 APK 时改用 Release，包含完整检查和 Gradle 停机
-pwsh -File tool/verify.ps1 -Mode Release
+# 1. 提交前四步校验
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze
+flutter test
+
+# 2. Release APK（仅 arm64-v8a；产物：build\app\outputs\flutter-apk\app-release.apk）
+flutter build apk --release --target-platform android-arm64
+
+# 3. 每次构建结束（含失败）务必释放 Gradle daemon
+.\android\gradlew.bat --stop
 ```
 
-- 本地验收快照和每夜版显式使用调试签名，**仅供测试**。正式发布必须使用正式签名。
-- 验收报告位于构建根目录的 `output/verification/<运行编号>/summary.json`。按报告中的 `snapshot` 找到快照，APK 位于快照下的 `build/app/outputs/flutter-apk/app-release.apk`。
+- Release 构建目前沿用调试签名，仅用于本地安装验证，**不要用于对外分发**；产物仅含 `arm64-v8a` ABI，x86_64 模拟器无法安装。
 - 同一时间只运行一个构建任务；`android/gradle.properties` 中的 `-Xmx2g` 为内存红线，请勿调大。
 - 每夜版工作流配置见 [`.github/workflows/nightly-apk.yml`](.github/workflows/nightly-apk.yml)（版本号 `0.0.0-dev.<GITHUB_RUN_NUMBER>`，`versionCode` 取运行号）。
 
@@ -308,7 +314,7 @@ dart run flutter_launcher_icons         # 由 assets_source/launcher/ 母版生�
 
 1. **搜索与反馈**：先检索现有 Issue 避免重复；学校接口类问题请附上出现时间、页面与错误提示（**切勿提交账号、密码或 Cookie**）。
 2. **校验与口径**：提交前跑通上文校验命令，并在 PR 描述中按「已验证 / 仅编译 / 未验证」如实说明验证范围。
-3. **英文规范提交**：一个提交只做一件事，**Git 提交信息统一使用英文（Conventional Commits，禁止包含中文字符）**；本地可通过 `git config core.hooksPath .githooks` 启用自动校验钩子，CI 也会在推送与 PR 阶段自动拦截中文提交信息；不提交 `build/`、`output/`、本机绝对路径或任何凭据。
+3. **干净提交**：一个提交只做一件事，提交信息与讨论统一使用中文；不提交 `build/`、`output/`、本机绝对路径或任何凭据。
 4. **插件优先**：新增单校或平台能力时优先做成套组；不得绕过导入确认、域名白名单与脚本沙箱。
 5. **上游依赖约束**：`third_party/prism_ui/` 为 vendored 依赖，如需修改请先在 Issue 中说明理由。
 
@@ -337,7 +343,7 @@ dart run flutter_launcher_icons         # 由 assets_source/launcher/ 母版生�
 - 本仓库以 **GNU General Public License v3.0** 授权，完整条款见 [LICENSE](LICENSE)。再分发或修改后分发时，请保留 `LICENSE` 与 `THIRD_PARTY_NOTICES.md`，并按 GPL-3.0 提供对应源码。
 - 界面库 [prism_ui](https://github.com/chen08209/prism_ui) 与 [FlClash](https://github.com/chen08209/FlClash) 均为 GPL-3.0；衍生文件已在文件头标注来源，并逐项登记在 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 - 图标与第三方组件：Lucide（ISC）、Lobe Icons（MIT）、Mermaid（MIT）、Flutter（BSD-3-Clause）、Riverpod（MIT）等，完整清单与许可原文见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-- 仓库图片与矢量素材：应用图标母版为仓库自带素材；`docs/assets/logo-256.png` 由 `assets_source/launcher/` 母版等比缩放生成，`docs/assets/readme-banner-light.svg` 与 `docs/assets/readme-banner-dark.svg` 为仓库原创矢量头图。仓库不包含从其他开源项目复制的品牌或美术资源。
+- 仓库图片与矢量素材：应用图标母版与小组件插画为仓库自带素材；`docs/assets/logo-256.png` 由 `assets_source/launcher/` 母版等比缩放生成，`docs/assets/readme-banner-light.svg` 与 `docs/assets/readme-banner-dark.svg` 为仓库原创矢量头图。仓库不包含从其他开源项目复制的品牌或美术资源。
 - 本项目与 FlClash、`prism_ui` 的作者无隶属关系，也未获其背书；不使用其名称或图标作为品牌。
 
 <div align="center">
