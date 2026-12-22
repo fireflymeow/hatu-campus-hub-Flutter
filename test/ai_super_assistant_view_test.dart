@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -1006,10 +1007,11 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('输入栏麦克风切换、NativeBridge 语音流识别发送与切回键盘', (tester) async {
+    testWidgets('输入栏麦克风切换 ChatGPT 语音录入态、实时听写预览、确认填入与取消', (tester) async {
       final speechController = StreamController<AiSpeechEvent>.broadcast();
       var startCalled = 0;
       var stopCalled = 0;
+      var cancelCalled = 0;
 
       NativeBridge.requestMicrophonePermissionOverride = () async => true;
       NativeBridge.startSpeechRecognitionOverride = (String locale) async {
@@ -1019,7 +1021,9 @@ void main() {
       NativeBridge.stopSpeechRecognitionOverride = () async {
         stopCalled += 1;
       };
-      NativeBridge.cancelSpeechRecognitionOverride = () async {};
+      NativeBridge.cancelSpeechRecognitionOverride = () async {
+        cancelCalled += 1;
+      };
       NativeBridge.speechEventsOverride = speechController.stream;
       addTearDown(() async {
         NativeBridge.resetTestOverrides();
@@ -1030,15 +1034,7 @@ void main() {
 
       await _openChat(tester);
 
-      // Switch to voice hold mode.
-      await tester.tap(
-        find.byKey(const ValueKey('ai_composer_mode_false_true')),
-      );
-      await _settle(tester, 4);
-      final holdFinder = find.byKey(const ValueKey('ai_voice_hold_button'));
-      expect(holdFinder, findsOneWidget);
-
-      expect(find.byTooltip(l10n.aiHubSwitchToKeyboardTooltip), findsOneWidget);
+      // 打开加号菜单确认正常可用
       final plus = find.byTooltip(l10n.aiComposerOptions);
       final plusCenter = tester.getCenter(plus);
       await tester.tap(plus);
@@ -1049,29 +1045,34 @@ void main() {
       );
       await tester.tapAt(plusCenter);
       await _settle(tester);
-      expect(
-        find.text(l10n.aiComposerSubmenu(l10n.aiComposerModels)),
-        findsNothing,
-      );
 
-      // Press and hold mic button, emit partial speech, release, then emit final result.
-      final gesture = await tester.startGesture(tester.getCenter(holdFinder));
+      // 点击麦克风进入 ChatGPT 风格录入态，实时听写并确认填入输入框
+      await tester.tap(
+        find.byKey(const ValueKey('ai_composer_mode_false_true')),
+      );
       await _settle(tester, 4);
+      expect(
+        find.byKey(const ValueKey('ai_voice_recording_bar')),
+        findsOneWidget,
+      );
       expect(startCalled, 1);
 
-      speechController.add(const AiSpeechEvent.partial('明天上午'));
+      speechController.add(const AiSpeechEvent.partial('明天上午有什么课'));
       await _settle(tester, 3);
-      expect(find.textContaining('明天上午'), findsWidgets);
+      expect(find.text('明天上午有什么课'), findsOneWidget);
 
-      await gesture.up();
-      await _settle(tester, 3);
+      await tester.tap(find.byKey(const ValueKey('ai_voice_confirm_true')));
+      await _settle(tester, 4);
       expect(stopCalled, 1);
-
-      speechController.add(const AiSpeechEvent.finalResult('明天上午有什么课'));
+      expect(
+        find.byKey(const ValueKey('ai_voice_recording_bar')),
+        findsNothing,
+      );
+      // 识别结果已填入输入框，点击发送后真正发出请求
+      expect(find.text('明天上午有什么课'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('ai_composer_action_send')));
       await _settle(tester, 8);
-
       expect(env.aiRequests, isNotEmpty);
-      expect(find.text('明天上午有什么课'), findsWidgets);
 
       final stop = find.byKey(const ValueKey('ai_composer_action_stop'));
       if (stop.evaluate().isNotEmpty) {
@@ -1079,12 +1080,41 @@ void main() {
         await _settle(tester);
       }
 
-      // Toggle back to keyboard mode.
+      // 再次点击麦克风后点击取消按钮返回键盘态
       await tester.tap(
-        find.byKey(const ValueKey('ai_composer_mode_true_true')),
+        find.byKey(const ValueKey('ai_composer_mode_false_true')),
       );
       await _settle(tester, 4);
-      expect(holdFinder, findsNothing);
+      expect(
+        find.byKey(const ValueKey('ai_voice_recording_bar')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('ai_voice_cancel_button')));
+      await _settle(tester, 4);
+      expect(cancelCalled, 1);
+      expect(
+        find.byKey(const ValueKey('ai_voice_recording_bar')),
+        findsNothing,
+      );
+
+      // 无 partial 文本时点击确认进入 awaitingFinal（禁用按钮防 debug 断言），随后收到 finalResult 填入输入框
+      await tester.tap(
+        find.byKey(const ValueKey('ai_composer_mode_false_true')),
+      );
+      await _settle(tester, 4);
+      await tester.tap(find.byKey(const ValueKey('ai_voice_confirm_true')));
+      await _settle(tester, 2);
+      expect(
+        find.byKey(const ValueKey('ai_voice_confirm_false')),
+        findsOneWidget,
+      );
+      speechController.add(const AiSpeechEvent.finalResult('等待终态转写结果'));
+      await _settle(tester, 4);
+      expect(
+        find.byKey(const ValueKey('ai_voice_recording_bar')),
+        findsNothing,
+      );
+      expect(find.text('等待终态转写结果'), findsOneWidget);
       await _drainToasts(tester);
       expect(tester.takeException(), isNull);
     });
@@ -1208,7 +1238,7 @@ void main() {
         of: find.byKey(const ValueKey('msg_fork_message_1')),
         matching: find.byType(AiPersonaAvatar),
       );
-      expect(tester.widget<AiPersonaAvatar>(assistantAvatar).size, 36);
+      expect(tester.widget<AiPersonaAvatar>(assistantAvatar).size, 22);
       expect(tester.getSize(shortBubble).width, lessThan(150));
       expect(tester.getSize(longBubble).width, greaterThan(220));
       expect(
@@ -1667,11 +1697,6 @@ void main() {
         );
         assistant.removePendingAttachment('floating-test');
         await _settle(tester);
-        await tester.tap(find.byTooltip(l10n.aiHubSwitchToVoiceTooltip));
-        await _settle(tester);
-        expectLastMessageClear();
-        await tester.tap(find.byTooltip(l10n.aiHubSwitchToKeyboardTooltip));
-        await _settle(tester);
 
         await tester.drag(scrollable, const Offset(0, 120));
         await _settle(tester);
@@ -1948,5 +1973,341 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets('用户消息上方图文分层排列：图片网格在文档卡之上，均在文字气泡上方', (tester) async {
+      final session = AiChatSession(
+        id: 'layered_attachments',
+        title: '图文分层',
+        personaId: AiPersona.defaultPersonaId,
+        createdAt: 1,
+        updatedAt: 2,
+        messages: [
+          AiChatTurnMessage(
+            id: 'user_layered',
+            role: AiConversationRole.user,
+            text: '帮我分析这张图和文档',
+            createdAt: 1,
+            attachments: const [
+              AiImageAttachment(
+                id: 'img_1',
+                path: 'non_existent_1.png',
+                mimeType: 'image/png',
+                name: 'pic1.png',
+                sizeBytes: 2048,
+              ),
+              AiImageAttachment(
+                id: 'img_2',
+                path: 'non_existent_2.png',
+                mimeType: 'image/png',
+                name: 'pic2.png',
+                sizeBytes: 4096,
+              ),
+              AiImageAttachment(
+                id: 'doc_1',
+                path: '',
+                mimeType: '',
+                name: 'report.pdf',
+                sizeBytes: 10240,
+                documentText: '报告正文',
+                documentUnits: 3,
+              ),
+            ],
+          ),
+        ],
+      );
+      await _mountHatuApp(
+        tester,
+        size: const Size(390, 844),
+        seededSession: session,
+      );
+      await _openChat(tester);
+
+      final images = find.byKey(const ValueKey('user_images_user_layered'));
+      final docs = find.byKey(const ValueKey('user_docs_user_layered'));
+      final bubble = find.byKey(const ValueKey('ai_user_bubble_user_layered'));
+      expect(images, findsOneWidget);
+      expect(docs, findsOneWidget);
+      expect(bubble, findsOneWidget);
+      expect(
+        tester.getBottomLeft(images).dy,
+        lessThanOrEqualTo(tester.getTopLeft(docs).dy),
+      );
+      expect(
+        tester.getBottomLeft(docs).dy,
+        lessThanOrEqualTo(tester.getTopLeft(bubble).dy),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('思考耗时、工具完成胶囊展开明细、断流半截内容保留与长按菜单', (tester) async {
+      final session = AiChatSession(
+        id: 'stream_p0_features',
+        title: '流式与长按',
+        personaId: AiPersona.defaultPersonaId,
+        createdAt: 1,
+        updatedAt: 5,
+        messages: [
+          AiChatTurnMessage(
+            id: 'u_1',
+            role: AiConversationRole.user,
+            text: '帮我查一下课表',
+            createdAt: 1,
+          ),
+          AiChatTurnMessage(
+            id: 'a_1',
+            role: AiConversationRole.assistant,
+            text: '**已查到**明天上午有两节课，不过网络中断了',
+            reasoning: '先检查课表工具再整理输出',
+            thinkingDurationMs: 2400,
+            completedToolNames: const ['get_timetable'],
+            isError: true,
+            errorMessage: '连接超时',
+            createdAt: 2,
+          ),
+        ],
+      );
+      await _mountHatuApp(
+        tester,
+        size: const Size(390, 844),
+        seededSession: session,
+      );
+      await _openChat(tester);
+
+      // 思考耗时标签
+      expect(find.text(l10n.aiHubThinkingDurationDone('2.4')), findsOneWidget);
+
+      // 工具完成胶囊点击展开明细
+      final toolPill = find.byKey(const ValueKey('tool_completed_a_1'));
+      expect(toolPill, findsOneWidget);
+      expect(find.text('get_timetable'), findsNothing);
+      await tester.tap(toolPill);
+      await _settle(tester, 4);
+      expect(find.text('get_timetable'), findsOneWidget);
+
+      // 断流错误卡片保留半截正文并提供「继续生成」与「重试」
+      expect(find.textContaining('明天上午有两节课'), findsOneWidget);
+      expect(find.byKey(const ValueKey('continue_a_1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('error_retry_a_1')), findsOneWidget);
+
+      // 长按助手消息头部弹出菜单（复制纯文本 / 复制 Markdown / 重新生成 / 删除）
+      await tester.longPress(
+        find.byKey(const ValueKey('assistant_menu_anchor_a_1')),
+      );
+      await _settle(tester, 4);
+      expect(find.text(l10n.aiHubCopyPlainText), findsOneWidget);
+      expect(find.text(l10n.aiHubCopyMarkdown), findsOneWidget);
+      expect(find.text(l10n.aiHubRegenerateAction), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('AiDocumentTile 解析进度条与失败态点击重试回调', (tester) async {
+      var retried = 0;
+      await _mountHatuApp(tester, size: const Size(390, 844));
+      final navigator = Navigator.of(
+        tester.element(find.byKey(const ValueKey('ai_standalone_orb_button'))),
+      );
+      unawaited(
+        navigator.push<void>(
+          PageRouteBuilder<void>(
+            pageBuilder: (_, _, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const AiDocumentTile(
+                  key: ValueKey('doc_uploading'),
+                  attachment: AiImageAttachment(
+                    id: 'u1',
+                    path: '',
+                    mimeType: '',
+                    name: 'notes.pdf',
+                    sizeBytes: 2048,
+                    documentText: '',
+                  ),
+                  uploadProgress: 0.45,
+                ),
+                AiDocumentTile(
+                  key: const ValueKey('doc_failed'),
+                  attachment: const AiImageAttachment(
+                    id: 'u2',
+                    path: '',
+                    mimeType: '',
+                    name: 'broken.docx',
+                    sizeBytes: 4096,
+                    documentText: '',
+                  ),
+                  failed: true,
+                  onRetry: () => retried += 1,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await _settle(tester);
+
+      expect(find.text('PDF'), findsOneWidget);
+      expect(find.text('2.0 KB · ${l10n.aiFileUploading}'), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('doc_uploading')),
+          matching: find.byType(FractionallySizedBox),
+        ),
+        findsOneWidget,
+      );
+
+      expect(find.text('DOC'), findsOneWidget);
+      expect(find.text(l10n.aiFileUploadFailed), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('doc_failed')));
+      await _settle(tester, 2);
+      expect(retried, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('文档上传失败态移除、同帧重复重试、切换会话与销毁均正确清理临时文件', (tester) async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      final tempDir = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('hatu_ai_doc_lifecycle_'),
+      ))!;
+      addTearDown(() async {
+        messenger.setMockMethodCallHandler(nativeBridgeChannel, null);
+        if (tempDir.existsSync()) {
+          tempDir.deleteSync(recursive: true);
+        }
+      });
+
+      var nextPicked = const <Map<String, Object?>>[];
+      var pickCalls = 0;
+      messenger.setMockMethodCallHandler(nativeBridgeChannel, (call) async {
+        if (call.method == 'pickAiFiles') {
+          pickCalls += 1;
+          return nextPicked;
+        }
+        return null;
+      });
+
+      Future<void> waitUntil(bool Function() condition) async {
+        for (var i = 0; i < 60; i++) {
+          if (condition()) return;
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 25)),
+          );
+          await tester.pump(const Duration(milliseconds: 30));
+        }
+      }
+
+      Future<void> triggerPickFile(File file, String name) async {
+        final beforeCalls = pickCalls;
+        nextPicked = [
+          {'path': file.path, 'name': name, 'sizeBytes': file.lengthSync()},
+        ];
+        await tester.tap(find.byKey(const ValueKey('ai_composer_plus_menu')));
+        await _settle(tester);
+        await tester.tap(find.text(l10n.aiComposerUploadFile));
+        await _settle(tester);
+        expect(pickCalls, beforeCalls + 1);
+      }
+
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      try {
+        await _mountHatuApp(tester, size: const Size(390, 844));
+        await _openChat(tester);
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(AiChatTimeline)),
+        );
+
+        // 1) 失败条目手动移除：立即删除临时文件并移除卡片
+        final removeFile = File('${tempDir.path}/remove_me.txt')
+          ..writeAsBytesSync(const [0xFF, 0xFE, 0x00]);
+        await triggerPickFile(removeFile, 'remove_me.txt');
+        await waitUntil(
+          () => find.text(l10n.aiFileUploadFailed).evaluate().isNotEmpty,
+        );
+        expect(find.byType(AiDocumentTile), findsOneWidget);
+        expect(removeFile.existsSync(), isTrue);
+        await _drainToasts(tester);
+
+        await tester.tap(find.byTooltip(l10n.aiFileRemove));
+        await _settle(tester, 4);
+        await waitUntil(() => !removeFile.existsSync());
+        expect(find.byType(AiDocumentTile), findsNothing);
+        expect(removeFile.existsSync(), isFalse);
+
+        // 2) 同帧重复触发 onRetry 防重入：仅入队 1 份文档并删除临时文件
+        final retryFile = File('${tempDir.path}/retry_once.txt')
+          ..writeAsBytesSync(const [0xFF, 0xFE, 0x00]);
+        await triggerPickFile(retryFile, 'retry_once.txt');
+        await waitUntil(
+          () => find.text(l10n.aiFileUploadFailed).evaluate().isNotEmpty,
+        );
+        expect(retryFile.existsSync(), isTrue);
+        await _drainToasts(tester);
+
+        retryFile.writeAsStringSync('重试成功正文');
+        final failedTile = tester.widget<AiDocumentTile>(
+          find.byType(AiDocumentTile),
+        );
+        expect(failedTile.failed, isTrue);
+        expect(failedTile.onRetry, isNotNull);
+        failedTile.onRetry!();
+        failedTile.onRetry!();
+        await waitUntil(
+          () =>
+              container
+                  .read(aiAssistantControllerProvider)
+                  .requireValue
+                  .pendingAttachments
+                  .isNotEmpty &&
+              !retryFile.existsSync(),
+        );
+        await _settle(tester, 4);
+        final pendingAfterRetry = container
+            .read(aiAssistantControllerProvider)
+            .requireValue
+            .pendingAttachments;
+        expect(pendingAfterRetry, hasLength(1));
+        expect(pendingAfterRetry.single.documentText, '重试成功正文');
+        expect(retryFile.existsSync(), isFalse);
+        expect(
+          find.text(l10n.aiFileError('retry_once.txt', l10n.aiFileReadFailed)),
+          findsNothing,
+        );
+
+        // 3) 切换会话时清理挂起失败条目并删除临时文件
+        final switchFile = File('${tempDir.path}/switch_session.txt')
+          ..writeAsBytesSync(const [0xFF, 0xFE, 0x00]);
+        await triggerPickFile(switchFile, 'switch_session.txt');
+        await waitUntil(
+          () => find.text(l10n.aiFileUploadFailed).evaluate().isNotEmpty,
+        );
+        expect(switchFile.existsSync(), isTrue);
+        await _drainToasts(tester);
+
+        await container
+            .read(aiAssistantControllerProvider.notifier)
+            .startNewSession();
+        await _settle(tester, 4);
+        await waitUntil(() => !switchFile.existsSync());
+        expect(find.text(l10n.aiFileUploadFailed), findsNothing);
+        expect(switchFile.existsSync(), isFalse);
+
+        // 4) dispose 时清理挂起失败条目并删除临时文件
+        final disposeFile = File('${tempDir.path}/dispose_me.txt')
+          ..writeAsBytesSync(const [0xFF, 0xFE, 0x00]);
+        await triggerPickFile(disposeFile, 'dispose_me.txt');
+        await waitUntil(
+          () => find.text(l10n.aiFileUploadFailed).evaluate().isNotEmpty,
+        );
+        expect(disposeFile.existsSync(), isTrue);
+        await _drainToasts(tester);
+
+        await tester.tap(find.text(l10n.aiHubDashboardViewLabel));
+        await _settle(tester, 6);
+        await waitUntil(() => !disposeFile.existsSync());
+        expect(disposeFile.existsSync(), isFalse);
+        expect(tester.takeException(), isNull);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
   });
 }

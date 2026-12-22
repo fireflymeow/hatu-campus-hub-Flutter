@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_math_fork/flutter_math.dart' as math;
@@ -34,79 +35,138 @@ class AiMarkdownView extends StatefulWidget {
   State<AiMarkdownView> createState() => _AiMarkdownViewState();
 }
 
-class _AiMarkdownViewState extends State<AiMarkdownView> {
+class _AiMarkdownViewState extends State<AiMarkdownView>
+    with SingleTickerProviderStateMixin {
   final _links = <TapGestureRecognizer>[];
   final _anchors = <String, GlobalKey>{};
   List<md.Node> _nodes = const [];
   int? _tailRevealOffset;
   Stopwatch? _renderClock;
-  Timer? _revealTimer;
+  Ticker? _revealTicker;
+  Duration _lastTickElapsed = Duration.zero;
   String _visibleText = '';
   bool _canAnimate = false;
-  int _catchUpSteps = 0;
-  static final _fence = RegExp(r'^[ \t]*(`{3,}|~{3,}|\$\$)');
+  int _catchUpFrames = 0;
+  static final _codeFence = RegExp(r'^[ \t]*(`{3,}|~{3,})');
+  static final _mathFence = RegExp(r'^[ \t]*\$\$');
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _canAnimate =
-        TickerMode.valuesOf(context).enabled &&
-        !MediaQuery.disableAnimationsOf(context);
+        TickerMode.valuesOf(context).enabled && !context.disableAnimations;
     _syncReveal();
+  }
+
+  void _stopTicker() {
+    _revealTicker?.stop();
+    _lastTickElapsed = Duration.zero;
   }
 
   void _syncReveal() {
     if (!_canAnimate || _visibleText == widget.text) {
-      _revealTimer?.cancel();
-      _revealTimer = null;
-      if (!widget.streaming || MediaQuery.disableAnimationsOf(context)) {
+      _stopTicker();
+      if (!widget.streaming || context.disableAnimations) {
         _show(widget.text);
       }
       return;
     }
     if (!widget.text.startsWith(_visibleText)) {
       _show(widget.text);
+      _stopTicker();
       return;
     }
-    _revealTimer ??= Timer.periodic(const Duration(milliseconds: 36), (_) {
-      final remaining = widget.text.substring(_visibleText.length);
-      if (remaining.isEmpty) {
-        _syncReveal();
-        return;
+    _revealTicker ??= createTicker(_onRevealTick);
+    if (!_revealTicker!.isActive) {
+      _lastTickElapsed = Duration.zero;
+      _revealTicker!.start();
+    }
+  }
+
+  void _onRevealTick(Duration elapsed) {
+    if (!mounted || !_canAnimate) {
+      _stopTicker();
+      return;
+    }
+    final remaining = widget.text.substring(_visibleText.length);
+    if (remaining.isEmpty) {
+      _stopTicker();
+      return;
+    }
+    final deltaMs = _lastTickElapsed == Duration.zero
+        ? 16
+        : (elapsed - _lastTickElapsed).inMilliseconds.clamp(16, 128);
+    _lastTickElapsed = elapsed;
+    final frameMultiplier = (deltaMs / 16).round().clamp(1, 6);
+
+    final int count;
+    if (widget.streaming) {
+      final baseStep = (remaining.length / 14).ceil().clamp(1, 12);
+      count = (baseStep * frameMultiplier).clamp(1, 48);
+    } else {
+      final divisor = _catchUpFrames.clamp(1, 4);
+      final baseStep = (remaining.length / divisor).ceil().clamp(1, 64);
+      count = (baseStep * frameMultiplier).clamp(1, remaining.length);
+      if (_catchUpFrames > 0) _catchUpFrames--;
+    }
+
+    final next = widget.streaming
+        ? _nextStreamingText(remaining, count)
+        : remaining.characters.take(count).toString();
+    if (next.isEmpty) {
+      _stopTicker();
+      return;
+    }
+    setState(() => _show(_visibleText + next));
+    if (_visibleText == widget.text) {
+      _stopTicker();
+    }
+  }
+
+  /// 判断当前已展示文本是否正处于未闭合的围栏代码块内部。
+  bool _isInsideOpenCodeFence(String text) {
+    String? openMarker;
+    for (final line in text.split('\n')) {
+      final match = _codeFence.firstMatch(line);
+      if (match == null) continue;
+      final marker = match.group(1)!;
+      if (openMarker == null) {
+        openMarker = marker;
+      } else if (marker[0] == openMarker[0] &&
+          marker.length >= openMarker.length &&
+          line.trim() == marker) {
+        openMarker = null;
       }
-      final count = widget.streaming
-          ? (remaining.length ~/ 18).clamp(1, 12)
-          : (remaining.length / _catchUpSteps.clamp(1, 4)).ceil();
-      if (_catchUpSteps > 0) _catchUpSteps--;
-      final next = widget.streaming
-          ? _nextStreamingText(remaining, count)
-          : remaining.characters.take(count).toString();
-      if (next.isEmpty) {
-        _revealTimer?.cancel();
-        _revealTimer = null;
-        return;
-      }
-      setState(() => _show(_visibleText + next));
-      _syncReveal();
-    });
+    }
+    return openMarker != null;
   }
 
   String _nextStreamingText(String remaining, int count) {
     final lineEnd = remaining.indexOf('\n');
-    if (_visibleText.isEmpty || _visibleText.endsWith('\n')) {
-      // 结构标记按完整边界提交，避免在正文和块级组件之间闪切。
-      if (_fence.firstMatch(remaining) case final match?) {
-        final marker = RegExp.escape(match.group(1)!);
+    final atLineStart = _visibleText.isEmpty || _visibleText.endsWith('\n');
+    final inCodeFence = _isInsideOpenCodeFence(_visibleText);
+
+    if (atLineStart && !inCodeFence) {
+      // 代码围栏首行（```lang\n）到达即开卡，后续代码行实时流式写入卡片内部。
+      if (_codeFence.hasMatch(remaining)) {
+        if (lineEnd < 0) return '';
+        return remaining.substring(0, lineEnd + 1);
+      }
+      // 块级公式 $$ 需完整闭合，避免半截 LaTeX 报错闪烁。
+      if (_mathFence.hasMatch(remaining)) {
+        if (lineEnd < 0) return '';
         final close = RegExp(
-          '^\\s*$marker[ \\t]*\$',
+          r'^\s*\$\$[ \t]*$',
           multiLine: true,
-        ).firstMatch(lineEnd < 0 ? '' : remaining.substring(lineEnd + 1));
+        ).firstMatch(remaining.substring(lineEnd + 1));
         if (close == null) return '';
         return remaining.substring(0, lineEnd + 1 + close.end);
       }
+      // 表格遇「表头 + 分隔行」即出框，后续数据行逐行流式渲染。
       if (remaining.startsWith('|')) {
         if (lineEnd < 0) return '';
-        if (!_visibleText.trimRight().split('\n').last.startsWith('|')) {
+        final prevLine = _visibleText.trimRight().split('\n').last;
+        if (!prevLine.startsWith('|')) {
           final delimiterEnd = remaining.indexOf('\n', lineEnd + 1);
           if (delimiterEnd < 0) return '';
           return remaining.substring(0, delimiterEnd + 1);
@@ -114,6 +174,7 @@ class _AiMarkdownViewState extends State<AiMarkdownView> {
         return remaining.substring(0, lineEnd + 1);
       }
     }
+
     final line = lineEnd < 0 ? remaining : remaining.substring(0, lineEnd + 1);
     return line.characters.take(count).toString();
   }
@@ -134,8 +195,8 @@ class _AiMarkdownViewState extends State<AiMarkdownView> {
   @override
   void didUpdateWidget(covariant AiMarkdownView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.streaming && !widget.streaming) _catchUpSteps = 4;
-    if (!oldWidget.streaming && !widget.streaming && _catchUpSteps == 0) {
+    if (oldWidget.streaming && !widget.streaming) _catchUpFrames = 4;
+    if (!oldWidget.streaming && !widget.streaming && _catchUpFrames == 0) {
       _show(widget.text);
     }
     _syncReveal();
@@ -183,9 +244,15 @@ class _AiMarkdownViewState extends State<AiMarkdownView> {
 
   @override
   void dispose() {
-    _revealTimer?.cancel();
+    _revealTicker?.dispose();
+    _revealTicker = null;
     _clearLinks();
     super.dispose();
+  }
+
+  bool _canAttachInlineCursor(md.Node? node) {
+    if (node is! md.Element) return false;
+    return const {'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'}.contains(node.tag);
   }
 
   TextStyle get _body =>
@@ -204,38 +271,41 @@ class _AiMarkdownViewState extends State<AiMarkdownView> {
         report?.call(clock.elapsed);
       });
     }
+    final inlineCursorAttached =
+        widget.streaming && _canAttachInlineCursor(_nodes.lastOrNull);
     return RepaintBoundary(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (_nodes.isNotEmpty) SelectionArea(child: _blocks(_nodes)),
-          if (widget.streaming)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: SizedBox.square(
-                key: const ValueKey('ai_stream_cursor'),
-                dimension: 5,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: context.colorScheme.onSurfaceVariant,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
+          if (_nodes.isNotEmpty)
+            SelectionArea(
+              child: _blocks(_nodes, attachCursorToLast: inlineCursorAttached),
+            ),
+          if (widget.streaming && !inlineCursorAttached)
+            const Padding(
+              padding: EdgeInsets.only(top: 6),
+              child: _StreamingCursorDot(),
             ),
         ],
       ),
     );
   }
 
-  Widget _blocks(List<md.Node> nodes) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    mainAxisSize: MainAxisSize.min,
-    spacing: widget.compact ? 8 : 12,
-    children: nodes.map(_block).toList(),
-  );
+  Widget _blocks(List<md.Node> nodes, {bool attachCursorToLast = false}) =>
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        spacing: widget.compact ? 8 : 12,
+        children: [
+          for (var i = 0; i < nodes.length; i++)
+            _block(
+              nodes[i],
+              attachInlineCursor: attachCursorToLast && i == nodes.length - 1,
+            ),
+        ],
+      );
 
-  Widget _block(md.Node node) {
+  Widget _block(md.Node node, {bool attachInlineCursor = false}) {
     if (node is! md.Element) return Text(node.textContent, style: _body);
     final children = node.children ?? const [];
     switch (node.tag) {
@@ -250,7 +320,11 @@ class _AiMarkdownViewState extends State<AiMarkdownView> {
           header: true,
           child: Padding(
             padding: EdgeInsets.only(top: widget.compact ? 3 : 6),
-            child: _rich(children, size.of(context, emphasized: true)),
+            child: _rich(
+              children,
+              size.of(context, emphasized: true),
+              attachInlineCursor: attachInlineCursor,
+            ),
           ),
         );
       case 'blockquote':
@@ -299,11 +373,15 @@ class _AiMarkdownViewState extends State<AiMarkdownView> {
             : null;
         if (widget.streaming &&
             offset != null &&
-            !MediaQuery.disableAnimationsOf(context) &&
+            !context.disableAnimations &&
             TickerMode.valuesOf(context).enabled) {
-          return _revealParagraph(node, offset);
+          return _revealParagraph(
+            node,
+            offset,
+            attachInlineCursor: attachInlineCursor,
+          );
         }
-        return _rich(children, _body);
+        return _rich(children, _body, attachInlineCursor: attachInlineCursor);
       default:
         return children.isEmpty
             ? Text(node.textContent, style: _body)
@@ -311,7 +389,11 @@ class _AiMarkdownViewState extends State<AiMarkdownView> {
     }
   }
 
-  Widget _revealParagraph(md.Element node, int offset) {
+  Widget _revealParagraph(
+    md.Element node,
+    int offset, {
+    bool attachInlineCursor = false,
+  }) {
     final text = node.textContent;
     final prefix = text.substring(0, offset);
     final revealed = text.substring(offset);
@@ -319,11 +401,11 @@ class _AiMarkdownViewState extends State<AiMarkdownView> {
     final color = context.colorScheme.onSurface;
     return TweenAnimationBuilder<double>(
       key: ObjectKey(node),
-      duration: const Duration(milliseconds: 120),
+      duration: context.motionDuration(const Duration(milliseconds: 140)),
       curve: Curves.easeOutCubic,
       tween: Tween(begin: 1, end: 0),
       builder: (context, remaining, _) {
-        if (remaining == 0) return Text(text, style: body);
+        final alpha = (1.0 - remaining * 0.72).clamp(0.0, 1.0);
         return Text.rich(
           TextSpan(
             style: body,
@@ -331,16 +413,25 @@ class _AiMarkdownViewState extends State<AiMarkdownView> {
               TextSpan(text: prefix),
               TextSpan(
                 text: revealed,
-                style: TextStyle(
-                  color: color.withValues(alpha: 1 - remaining * 0.24),
-                ),
+                style: remaining == 0
+                    ? null
+                    : TextStyle(color: color.withValues(alpha: alpha)),
               ),
+              if (attachInlineCursor) _inlineCursorSpan(),
             ],
           ),
         );
       },
     );
   }
+
+  InlineSpan _inlineCursorSpan() => const WidgetSpan(
+    alignment: PlaceholderAlignment.middle,
+    child: Padding(
+      padding: EdgeInsetsDirectional.only(start: 4),
+      child: _StreamingCursorDot(),
+    ),
+  );
 
   Widget _list(md.Element list, List<md.Node> nodes) {
     final ordered = list.tag == 'ol';
@@ -474,14 +565,21 @@ class _AiMarkdownViewState extends State<AiMarkdownView> {
     );
   }
 
-  Widget _rich(List<md.Node> nodes, TextStyle style, {TextAlign? alignment}) =>
-      Text.rich(
-        TextSpan(
-          style: style,
-          children: nodes.map((node) => _inline(node, style)).toList(),
-        ),
-        textAlign: alignment,
-      );
+  Widget _rich(
+    List<md.Node> nodes,
+    TextStyle style, {
+    TextAlign? alignment,
+    bool attachInlineCursor = false,
+  }) => Text.rich(
+    TextSpan(
+      style: style,
+      children: [
+        for (final node in nodes) _inline(node, style),
+        if (attachInlineCursor) _inlineCursorSpan(),
+      ],
+    ),
+    textAlign: alignment,
+  );
 
   InlineSpan _inline(
     md.Node node,
@@ -694,6 +792,7 @@ class _MarkdownCodeCard extends StatelessWidget {
   Future<void> _copyCode(BuildContext context) async {
     final l10n = context.l10n;
     await Clipboard.setData(ClipboardData(text: code));
+    unawaited(HapticFeedback.selectionClick());
     if (!context.mounted) return;
     showAppToast(context, l10n.aiHubCopied, level: BannerLevel.success);
   }
@@ -854,4 +953,75 @@ TextSpan highlightCode(
   }
   if (cursor < code.length) spans.add(TextSpan(text: code.substring(cursor)));
   return TextSpan(style: base, children: spans);
+}
+
+/// 行内跟随的流式呼吸圆点，严格受 TickerMode 与系统减少动画双门控。
+class _StreamingCursorDot extends StatefulWidget {
+  const _StreamingCursorDot();
+
+  @override
+  State<_StreamingCursorDot> createState() => _StreamingCursorDotState();
+}
+
+class _StreamingCursorDotState extends State<_StreamingCursorDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncPulse();
+  }
+
+  void _syncPulse() {
+    if (!mounted) return;
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
+    final reduceMotion = context.disableAnimations;
+    if (tickerEnabled && !reduceMotion) {
+      if (!_controller.isAnimating) {
+        _controller.repeat(reverse: true);
+      }
+    } else if (_controller.isAnimating) {
+      _controller.stop();
+      _controller.value = 1.0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.colorScheme.onSurface;
+    final reduceMotion = context.disableAnimations;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        final t = reduceMotion
+            ? 1.0
+            : Curves.easeInOut.transform(_controller.value);
+        final scale = 0.78 + 0.22 * t;
+        final opacity = 0.42 + 0.58 * t;
+        return Transform.scale(
+          scale: scale,
+          child: SizedBox.square(
+            key: const ValueKey('ai_stream_cursor'),
+            dimension: 8,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: color.withValues(alpha: opacity),
+                shape: AppShape.circle,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }

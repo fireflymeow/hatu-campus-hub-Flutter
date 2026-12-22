@@ -8624,7 +8624,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get widgetSettingsFooterHint =>
-      '在系统桌面长按小组件可快速进入个性化配置；所有外观与快捷槽修改保存后立即生效。';
+      '可在「设置 → 桌面小组件」随时自定义每个小组件的外观与快捷槽，保存后立即生效。';
 
   @override
   String get widgetKindNextCourseTitle => '下一节课程';
@@ -8954,4 +8954,52 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get widgetPreviewWeekdaySun => '日';
+
+  @override
+  String aiHubThinkingDurationLive(String seconds) {
+    return '正在思考 ${seconds}s';
+  }
+
+  @override
+  String aiHubThinkingDurationDone(String seconds) {
+    return '已思考 $seconds 秒';
+  }
+
+  @override
+  String aiHubToolsCompleted(int count) {
+    return '已调用 $count 项能力';
+  }
+
+  @override
+  String get aiHubToolDetailsTitle => '工具调用明细';
+
+  @override
+  String get aiHubContinueGenerate => '继续生成';
+
+  @override
+  String get aiHubStreamInterrupted => '连接中断，已保留已生成内容';
+
+  @override
+  String get aiHubCopyPlainText => '复制纯文本';
+
+  @override
+  String get aiHubCopyMarkdown => '复制 Markdown';
+
+  @override
+  String get aiHubRegenerateAction => '重新生成';
+
+  @override
+  String get aiFileUploading => '解析中…';
+
+  @override
+  String get aiFileUploadFailed => '解析失败，点击重试';
+
+  @override
+  String get aiHubVoiceCancelAction => '取消语音录入';
+
+  @override
+  String get aiHubVoiceConfirmAction => '填入输入框';
+
+  @override
+  String get aiHubVoiceDictatingHint => '正在聆听，请说话…';
 }

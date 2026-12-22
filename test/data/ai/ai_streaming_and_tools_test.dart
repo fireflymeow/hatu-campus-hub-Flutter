@@ -2919,5 +2919,175 @@ void main() {
       expect(systemPrompt, contains('周四下午有实验课'));
       expect(systemPrompt, isNot(contains('周三下午有实验课')));
     });
+
+    test('SSE 断流保留已生成半截文本并支持无损继续生成', () async {
+      var callCount = 0;
+      final adapter = FixtureAdapter((request) {
+        callCount += 1;
+        if (callCount == 1) {
+          final stream = Stream<Uint8List>.multi((controller) {
+            controller.add(
+              Uint8List.fromList(
+                utf8.encode(
+                  'data: {"choices":[{"delta":{"reasoning_content":"先梳理步骤"}}]}\n\n',
+                ),
+              ),
+            );
+            controller.add(
+              Uint8List.fromList(
+                utf8.encode(
+                  'data: {"choices":[{"delta":{"content":"第一部分内容，"}}]}\n\n',
+                ),
+              ),
+            );
+            controller.addError(
+              DioException(requestOptions: request, message: '网络连接意外中断'),
+            );
+            controller.close();
+          });
+          return ResponseBody(
+            stream,
+            200,
+            headers: const {
+              Headers.contentTypeHeader: ['text/event-stream; charset=utf-8'],
+            },
+          );
+        }
+        return _sseChunkedResponse([
+          'data: {"choices":[{"delta":{"content":"第二部分续写完成。"},"finish_reason":"stop"}]}\n\n',
+          'data: [DONE]\n\n',
+        ]);
+      });
+      final env = await _createTestContainer(aiAdapter: adapter);
+      addTearDown(() async {
+        env.scheduleController.dispose();
+        await env.appController.close();
+        env.container.dispose();
+        await env.db.close();
+      });
+      await env.container
+          .read(aiSettingsProvider.notifier)
+          .saveProviderWithModels(
+            _buildProvider(AiProtocol.chatCompletions),
+            'test-ai-key',
+          );
+      final controller = env.container.read(
+        aiAssistantControllerProvider.notifier,
+      );
+      await env.container.read(aiAssistantControllerProvider.future);
+
+      await controller.sendMessage('请给我一份复习计划');
+      final interrupted = env.container
+          .read(aiAssistantControllerProvider)
+          .requireValue
+          .messages
+          .last;
+      expect(interrupted.isError, isTrue);
+      expect(interrupted.text, '第一部分内容，');
+      expect(interrupted.reasoning, '先梳理步骤');
+      expect(interrupted.thinkingDurationMs, isNotNull);
+
+      await controller.continueLastTurn();
+      final resumed = env.container
+          .read(aiAssistantControllerProvider)
+          .requireValue
+          .messages
+          .last;
+      expect(resumed.id, interrupted.id);
+      expect(resumed.isError, isFalse);
+      expect(resumed.text, '第一部分内容，第二部分续写完成。');
+      expect(resumed.reasoning, '先梳理步骤');
+    });
+
+    test('regenerateMessage 重新生成并重置失效摘要，completedToolNames 支持持久化往返', () async {
+      final restored = AiChatTurnMessage.fromJson(
+        AiChatTurnMessage(
+          id: 'tool_persist',
+          role: AiConversationRole.assistant,
+          text: '已查询课表',
+          thinkingDurationMs: 1800,
+          completedToolNames: const ['get_timetable', 'get_homework'],
+          createdAt: 10,
+        ).toJson(),
+      );
+      expect(restored.thinkingDurationMs, 1800);
+      expect(restored.completedToolNames, ['get_timetable', 'get_homework']);
+
+      var round = 0;
+      final adapter = FixtureAdapter((request) {
+        round += 1;
+        return _sseChunkedResponse([
+          'data: {"choices":[{"delta":{"content":"第 $round 版回复"},"finish_reason":"stop"}]}\n\n',
+          'data: [DONE]\n\n',
+        ]);
+      });
+      final env = await _createTestContainer(aiAdapter: adapter);
+      addTearDown(() async {
+        env.scheduleController.dispose();
+        await env.appController.close();
+        env.container.dispose();
+        await env.db.close();
+      });
+      await env.container
+          .read(aiSettingsProvider.notifier)
+          .saveProviderWithModels(
+            _buildProvider(AiProtocol.chatCompletions),
+            'test-ai-key',
+          );
+      final controller = env.container.read(
+        aiAssistantControllerProvider.notifier,
+      );
+      await env.container.read(aiAssistantControllerProvider.future);
+
+      // 构造含摘要计数的历史会话，随后重新生成第 1 轮回复
+      final seeded = AiChatSession(
+        id: 'regen_session',
+        title: '重生成测试',
+        personaId: AiPersona.defaultPersonaId,
+        createdAt: 1,
+        updatedAt: 4,
+        contextSummary: '旧摘要',
+        summarizedMessageCount: 2,
+        messages: [
+          AiChatTurnMessage(
+            id: 'u1',
+            role: AiConversationRole.user,
+            text: '第一个问题',
+            createdAt: 1,
+          ),
+          AiChatTurnMessage(
+            id: 'a1',
+            role: AiConversationRole.assistant,
+            text: '旧的第一个回答',
+            createdAt: 2,
+          ),
+          AiChatTurnMessage(
+            id: 'u2',
+            role: AiConversationRole.user,
+            text: '第二个问题',
+            createdAt: 3,
+          ),
+          AiChatTurnMessage(
+            id: 'a2',
+            role: AiConversationRole.assistant,
+            text: '旧的第二个回答',
+            createdAt: 4,
+          ),
+        ],
+      );
+      await env.aiStore.saveSession(seeded);
+      await controller.selectSession(seeded.id);
+
+      await controller.regenerateMessage('a1');
+      final session = env.container
+          .read(aiAssistantControllerProvider)
+          .requireValue
+          .currentSession;
+      expect(session.summarizedMessageCount, 0);
+      expect(session.contextSummary, isEmpty);
+      expect(session.messages, hasLength(2));
+      expect(session.messages.first.text, '第一个问题');
+      expect(session.messages.last.text, '第 1 版回复');
+    });
   });
 }

@@ -26,10 +26,10 @@ void main() {
 
     await tester.pumpWidget(view('今天'));
     expect(find.byKey(const ValueKey('ai_stream_cursor')), findsOneWidget);
-    expect(find.text('今天'), findsNothing);
+    expect(find.textContaining('今天'), findsNothing);
     await tester.pump(const Duration(milliseconds: 72));
     await tester.pump(const Duration(milliseconds: 120));
-    expect(find.text('今天'), findsOneWidget);
+    expect(find.textContaining('今天'), findsOneWidget);
 
     const full = '今天有作业，也要记得看一下明天早上的课表。';
     await tester.pumpWidget(view(full));
@@ -39,9 +39,12 @@ void main() {
     final paragraph = tester.widget<Text>(
       find.descendant(of: animated, matching: find.byType(Text)),
     );
-    final spans = (paragraph.textSpan as TextSpan).children!.cast<TextSpan>();
-    expect(spans.first.text, '今天');
-    expect(spans.last.style?.color?.a, lessThan(1.0));
+    final children = (paragraph.textSpan as TextSpan).children!;
+    final textSpans = children.whereType<TextSpan>().toList();
+    expect(textSpans.first.text, '今天');
+    expect(textSpans.last.style?.color?.a, lessThan(1.0));
+    expect(children.last, isA<WidgetSpan>());
+    expect(find.byKey(const ValueKey('ai_stream_cursor')), findsOneWidget);
 
     await tester.pumpWidget(view(full, streaming: false));
     await tester.pump(const Duration(milliseconds: 150));
@@ -49,7 +52,7 @@ void main() {
     expect(find.byKey(const ValueKey('ai_stream_cursor')), findsNothing);
     await tester.pumpWidget(view('完整内容', reduceMotion: true));
     expect(animated, findsNothing);
-    expect(find.text('完整内容'), findsOneWidget);
+    expect(find.textContaining('完整内容'), findsOneWidget);
   });
 
   testWidgets('解析公式、引用链接和 Mermaid 图示入口', (tester) async {
@@ -255,5 +258,83 @@ sequenceDiagram
     expect(parts['// 注释'], colors.onSurfaceVariant);
     expect(parts['"hi"'], colors.tertiary);
     expect(span.toPlainText(), code);
+  });
+
+  testWidgets('围栏代码块首行到达即出卡，无需等闭合即可流式写入代码行', (tester) async {
+    Widget view(String text, {bool streaming = true}) => PrismApp(
+      locale: const Locale('zh'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: SingleChildScrollView(
+        child: AiMarkdownView(text: text, streaming: streaming),
+      ),
+    );
+
+    // 仅围栏首行未换行时不闪切出半截反引号
+    await tester.pumpWidget(view('```da'));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('```da'), findsNothing);
+
+    // 围栏首行换行并进入代码内容后，即使未闭合也立刻出代码卡并流式渲染代码
+    await tester.pumpWidget(view('```dart\nfinal count = 1;\n'));
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.pump(const Duration(milliseconds: 80));
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(find.text('dart'), findsOneWidget);
+    expect(find.textContaining('final count = 1;'), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai_stream_cursor')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('表格遇表头与分隔行即出框，后续数据行逐行流式渲染', (tester) async {
+    Widget view(String text, {bool streaming = true}) => PrismApp(
+      locale: const Locale('zh'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: SingleChildScrollView(
+        child: AiMarkdownView(text: text, streaming: streaming),
+      ),
+    );
+
+    await tester.pumpWidget(view('| 课程 | 地点 |\n| --- | --- |\n'));
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(find.byType(Table), findsOneWidget);
+    expect(find.text('课程'), findsOneWidget);
+
+    await tester.pumpWidget(
+      view('| 课程 | 地点 |\n| --- | --- |\n| 高数 | 教二 301 |\n'),
+    );
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(find.text('高数'), findsOneWidget);
+    expect(find.text('教二 301'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('流式收尾剩余 1 字符与 7 字符均平稳追平不抛出 clamp 异常', (tester) async {
+    Widget view(String text, {required bool streaming}) => PrismApp(
+      locale: const Locale('zh'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: AiMarkdownView(text: text, streaming: streaming),
+    );
+
+    // 剩余 1 字符直接结束流式
+    await tester.pumpWidget(view('啊', streaming: true));
+    await tester.pumpWidget(view('啊', streaming: false));
+    await tester.pump(const Duration(milliseconds: 32));
+    await tester.pump(const Duration(milliseconds: 32));
+    expect(find.text('啊'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    // 剩余 7 字符结束流式追平
+    await tester.pumpWidget(view('啊一二三四五六七', streaming: true));
+    await tester.pumpWidget(view('啊一二三四五六七', streaming: false));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 32));
+    }
+    expect(find.text('啊一二三四五六七'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

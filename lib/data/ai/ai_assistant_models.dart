@@ -1485,7 +1485,9 @@ class AiChatTurnMessage {
     required this.role,
     this.text = '',
     this.reasoning = '',
+    this.thinkingDurationMs,
     List<String> toolNames = const [],
+    List<String> completedToolNames = const [],
     List<AiImageAttachment> attachments = const [],
     List<AiServiceCard> cards = const [],
     required this.createdAt,
@@ -1498,6 +1500,7 @@ class AiChatTurnMessage {
     this.gradeSelectionRevision = 0,
   }) : gradeSelections = Map.unmodifiable(gradeSelections),
        toolNames = List.unmodifiable(toolNames),
+       completedToolNames = List.unmodifiable(completedToolNames),
        attachments = List.unmodifiable(attachments),
        cards = List.unmodifiable(cards);
 
@@ -1505,7 +1508,9 @@ class AiChatTurnMessage {
   final AiConversationRole role;
   final String text;
   final String reasoning;
+  final int? thinkingDurationMs;
   final List<String> toolNames;
+  final List<String> completedToolNames;
   final List<AiImageAttachment> attachments;
   final List<AiServiceCard> cards;
   final int createdAt;
@@ -1530,7 +1535,10 @@ class AiChatTurnMessage {
     AiConversationRole? role,
     String? text,
     String? reasoning,
+    int? thinkingDurationMs,
+    bool clearThinkingDuration = false,
     List<String>? toolNames,
+    List<String>? completedToolNames,
     List<AiImageAttachment>? attachments,
     List<AiServiceCard>? cards,
     int? createdAt,
@@ -1547,7 +1555,11 @@ class AiChatTurnMessage {
     role: role ?? this.role,
     text: text ?? this.text,
     reasoning: reasoning ?? this.reasoning,
+    thinkingDurationMs: clearThinkingDuration
+        ? null
+        : (thinkingDurationMs ?? this.thinkingDurationMs),
     toolNames: toolNames ?? this.toolNames,
+    completedToolNames: completedToolNames ?? this.completedToolNames,
     attachments: attachments ?? this.attachments,
     cards: cards ?? this.cards,
     createdAt: createdAt ?? this.createdAt,
@@ -1568,7 +1580,10 @@ class AiChatTurnMessage {
     'role': role.name,
     'text': text,
     if (reasoning.isNotEmpty) 'reasoning': reasoning,
+    if (thinkingDurationMs != null && thinkingDurationMs! > 0)
+      'thinkingDurationMs': thinkingDurationMs,
     if (toolNames.isNotEmpty) 'toolNames': toolNames,
+    if (completedToolNames.isNotEmpty) 'completedToolNames': completedToolNames,
     if (attachments.isNotEmpty)
       'attachments': [for (final att in attachments) att.toJson()],
     if (cards.isNotEmpty)
@@ -1596,6 +1611,16 @@ class AiChatTurnMessage {
         for (final item in rawTools)
           if (item is String && item.trim().isNotEmpty) item.trim(),
     ];
+    final rawCompletedTools = json['completedToolNames'];
+    final completedToolNames = <String>[
+      if (rawCompletedTools is List)
+        for (final item in rawCompletedTools)
+          if (item is String && item.trim().isNotEmpty) item.trim(),
+    ];
+    final rawThinkingDuration = json['thinkingDurationMs'];
+    final thinkingDurationMs = rawThinkingDuration is int
+        ? (rawThinkingDuration > 0 ? rawThinkingDuration : null)
+        : null;
     final rawAttachments = json['attachments'];
     final attachments = <AiImageAttachment>[
       if (rawAttachments is List)
@@ -1621,7 +1646,9 @@ class AiChatTurnMessage {
       role: AiConversationRole.fromWire(json['role'] as String?),
       text: json['text'] as String? ?? '',
       reasoning: json['reasoning'] as String? ?? '',
+      thinkingDurationMs: thinkingDurationMs,
       toolNames: toolNames,
+      completedToolNames: completedToolNames,
       attachments: attachments,
       cards: cards,
       createdAt: createdAt,
@@ -1657,7 +1684,9 @@ class AiChatTurnMessage {
           other.role == role &&
           other.text == text &&
           other.reasoning == reasoning &&
+          other.thinkingDurationMs == thinkingDurationMs &&
           listEquals(other.toolNames, toolNames) &&
+          listEquals(other.completedToolNames, completedToolNames) &&
           listEquals(other.attachments, attachments) &&
           listEquals(other.cards, cards) &&
           other.createdAt == createdAt &&
@@ -1675,7 +1704,9 @@ class AiChatTurnMessage {
     role,
     text,
     reasoning,
+    thinkingDurationMs,
     Object.hashAll(toolNames),
+    Object.hashAll(completedToolNames),
     Object.hashAll(attachments),
     Object.hashAll(cards),
     createdAt,
