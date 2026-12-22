@@ -42,14 +42,6 @@
                 <data android:mimeType="*/*"/>
             </intent-filter>
         </activity>
-        <activity
-            android:name=".WidgetConfigActivity"
-            android:exported="true"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
-            </intent-filter>
-        </activity>
         <receiver android:name=".CourseReminderReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="com.fireflyneko.hatucampushub.COURSE_REMINDER_ALARM" />

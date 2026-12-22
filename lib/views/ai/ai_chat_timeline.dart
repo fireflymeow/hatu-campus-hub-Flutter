@@ -15,6 +15,7 @@ import 'package:hatucampushub/data/profile/local_profile_store.dart';
 import 'package:hatucampushub/l10n/l10n.dart';
 import 'package:hatucampushub/ui/feedback/app_message.dart';
 import 'package:hatucampushub/ui/icons/icons.dart';
+import 'package:hatucampushub/ui/motion/reducible_animated_size.dart';
 import 'package:hatucampushub/views/ai/ai_document_tile.dart';
 import 'package:hatucampushub/views/ai/ai_harness_cards.dart';
 import 'package:hatucampushub/views/ai/ai_markdown_view.dart';
@@ -27,6 +28,21 @@ import 'package:prism_ui/prism_ui.dart';
 const aiChatColumnWidth = 760.0;
 
 final _partialCardReference = RegExp(r'(?:^|\n)[ \t]*\[\[card:[^\]\n]*\]?$');
+final _markdownStripPattern = RegExp(
+  r'```[^\n]*\n?|`([^`]*)`|\*\*([^*]+)\*\*|__([^_]+)__|\*([^*]+)\*|_([^_]+)_|~~([^~]+)~~|^#{1,6}\s+|^\s*[-*+]\s+|^\s*>\s?',
+  multiLine: true,
+);
+
+String _stripMarkdownToPlainText(String source) {
+  final withoutCards = source.replaceAll(aiCardReference, '').trim();
+  return withoutCards.replaceAllMapped(_markdownStripPattern, (match) {
+    for (var i = 1; i <= match.groupCount; i++) {
+      final group = match.group(i);
+      if (group != null) return group;
+    }
+    return '';
+  }).trim();
+}
 
 /// AI 超级助手流式对话时间线组件。
 class AiChatTimeline extends ConsumerWidget {
@@ -54,14 +70,22 @@ class AiChatTimeline extends ConsumerWidget {
     final l10n = context.l10n;
     final stateAsync = ref.watch(
       aiAssistantControllerProvider.select(
-        (snapshot) => snapshot.whenData(
-          (state) => (
+        (snapshot) => snapshot.whenData((state) {
+          var lastUserIndex = -1;
+          for (var i = state.messages.length - 1; i >= 0; i--) {
+            if (state.messages[i].role == AiConversationRole.user) {
+              lastUserIndex = i;
+              break;
+            }
+          }
+          return (
             sessionId: state.currentSession.id,
             count: state.messages.length,
+            lastUserIndex: lastUserIndex,
             persona: state.selectedPersona,
             isGenerating: state.isGenerating,
-          ),
-        ),
+          );
+        }),
       ),
     );
 
@@ -94,61 +118,69 @@ class AiChatTimeline extends ConsumerWidget {
           key: ValueKey(state.sessionId),
           controller: scrollController,
           generating: state.isGenerating,
+          messageCount: state.count,
           bottomInset: bottomInset,
-          builder: (controller) => ListView.separated(
-            controller: controller,
-            padding: EdgeInsets.fromLTRB(
-              compact ? 12 : 16,
-              compact ? 12 : 18,
-              compact ? 12 : 16,
-              (compact ? 12 : 18) + bottomInset,
-            ),
-            itemCount: state.count,
-            separatorBuilder: (_, _) => SizedBox(height: compact ? 16 : 24),
-            itemBuilder: (context, index) => Consumer(
-              builder: (context, ref, _) {
-                final msg = ref.watch(
-                  aiAssistantControllerProvider.select((snapshot) {
-                    final current = snapshot.value;
-                    if (current == null ||
-                        current.currentSession.id != state.sessionId ||
-                        index >= current.messages.length) {
-                      return null;
-                    }
-                    return current.messages[index];
-                  }),
-                );
-                if (msg == null) return const SizedBox.shrink();
-                return Align(
-                  alignment: Alignment.topCenter,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      maxWidth: aiChatColumnWidth,
-                    ),
-                    child: msg.role == AiConversationRole.user
-                        ? _UserMessageBubble(
-                            key: ValueKey('msg_${msg.id}'),
-                            message: msg,
-                            profile: profile,
-                            compact: compact,
-                          )
-                        : _AssistantMessageBubble(
-                            key: ValueKey('msg_${msg.id}'),
-                            message: msg,
-                            persona: state.persona,
-                            compact: compact,
-                            isLastMessage: index == state.count - 1,
-                            isGenerating: state.isGenerating,
-                            onNavigateDeepLink: onNavigateDeepLink,
-                            onInvokePluginAction: onInvokePluginAction,
-                            onHarnessAction: onHarnessAction,
-                            onOpenHomeworkTask: onOpenHomeworkTask,
+          builder: (controller, anchorUserKey, growthTailHeight) =>
+              ListView.separated(
+                controller: controller,
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: EdgeInsets.fromLTRB(
+                  compact ? 12 : 16,
+                  compact ? 12 : 18,
+                  compact ? 12 : 16,
+                  (compact ? 12 : 18) + bottomInset + growthTailHeight,
+                ),
+                itemCount: state.count,
+                separatorBuilder: (_, _) => SizedBox(height: compact ? 16 : 24),
+                itemBuilder: (context, index) => Consumer(
+                  builder: (context, ref, _) {
+                    final msg = ref.watch(
+                      aiAssistantControllerProvider.select((snapshot) {
+                        final current = snapshot.value;
+                        if (current == null ||
+                            current.currentSession.id != state.sessionId ||
+                            index >= current.messages.length) {
+                          return null;
+                        }
+                        return current.messages[index];
+                      }),
+                    );
+                    if (msg == null) return const SizedBox.shrink();
+                    final isLatestUserAnchor = index == state.lastUserIndex;
+                    return KeyedSubtree(
+                      key: isLatestUserAnchor ? anchorUserKey : null,
+                      child: Align(
+                        alignment: Alignment.topCenter,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            maxWidth: aiChatColumnWidth,
                           ),
-                  ),
-                );
-              },
-            ),
-          ),
+                          child: msg.role == AiConversationRole.user
+                              ? _UserMessageBubble(
+                                  key: ValueKey('msg_${msg.id}'),
+                                  message: msg,
+                                  profile: profile,
+                                  compact: compact,
+                                )
+                              : _AssistantMessageBubble(
+                                  key: ValueKey('msg_${msg.id}'),
+                                  message: msg,
+                                  persona: state.persona,
+                                  compact: compact,
+                                  isLastMessage: index == state.count - 1,
+                                  isGenerating: state.isGenerating,
+                                  onNavigateDeepLink: onNavigateDeepLink,
+                                  onInvokePluginAction: onInvokePluginAction,
+                                  onHarnessAction: onHarnessAction,
+                                  onOpenHomeworkTask: onOpenHomeworkTask,
+                                ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
         );
       },
     );
@@ -160,14 +192,21 @@ class _ChatScrollFrame extends StatefulWidget {
     super.key,
     required this.controller,
     required this.generating,
+    required this.messageCount,
     required this.bottomInset,
     required this.builder,
   });
 
   final ScrollController? controller;
   final bool generating;
+  final int messageCount;
   final double bottomInset;
-  final Widget Function(ScrollController) builder;
+  final Widget Function(
+    ScrollController controller,
+    GlobalKey anchorUserKey,
+    double growthTailHeight,
+  )
+  builder;
 
   @override
   State<_ChatScrollFrame> createState() => _ChatScrollFrameState();
@@ -175,30 +214,49 @@ class _ChatScrollFrame extends StatefulWidget {
 
 class _ChatScrollFrameState extends State<_ChatScrollFrame> {
   final _internalController = ScrollController();
+  final _anchorUserKey = GlobalKey();
   bool _showButton = false;
   bool _checkScheduled = false;
   bool _returning = false;
   bool _following = false;
   bool _followingAnimation = false;
+  bool _anchorPending = false;
+  double _growthTailHeight = 0;
 
   @override
   void initState() {
     super.initState();
-    if (widget.generating) _startFollowing();
+    if (widget.generating) _startFollowing(anchorNewTurn: true);
   }
 
   @override
   void didUpdateWidget(covariant _ChatScrollFrame oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if ((widget.generating && !oldWidget.generating) ||
-        (widget.bottomInset != oldWidget.bottomInset &&
-            (_position?.extentAfter ?? double.infinity) <= 1)) {
-      _startFollowing();
+    final startedGenerating = widget.generating && !oldWidget.generating;
+    final addedMessages = widget.messageCount > oldWidget.messageCount;
+    if (startedGenerating || (widget.generating && addedMessages)) {
+      _startFollowing(anchorNewTurn: true);
+    } else if (widget.bottomInset != oldWidget.bottomInset &&
+        (_position?.extentAfter ?? double.infinity) <= 1) {
+      _startFollowing(anchorNewTurn: false);
+    }
+    if (!widget.generating && oldWidget.generating && _growthTailHeight > 0) {
+      _growthTailHeight = 0;
     }
   }
 
-  void _startFollowing() {
+  void _startFollowing({required bool anchorNewTurn}) {
     _following = true;
+    if (anchorNewTurn) {
+      _anchorPending = true;
+      final viewportHeight = _position?.viewportDimension ?? 0;
+      if (viewportHeight > 220 && widget.messageCount > 2) {
+        final targetTail = (viewportHeight * 0.32).clamp(120.0, 260.0);
+        if (_growthTailHeight != targetTail) {
+          _growthTailHeight = targetTail;
+        }
+      }
+    }
     _scheduleVisibilityCheck();
   }
 
@@ -219,6 +277,7 @@ class _ChatScrollFrameState extends State<_ChatScrollFrame> {
         notification.direction != ScrollDirection.idle) {
       _returning = false;
       _following = false;
+      _anchorPending = false;
     } else if (notification is ScrollUpdateNotification &&
         notification.depth == 0 &&
         _position?.userScrollDirection != ScrollDirection.idle) {
@@ -240,12 +299,33 @@ class _ChatScrollFrameState extends State<_ChatScrollFrame> {
       if (!mounted) return;
       final position = _position;
       if (position == null || !position.hasContentDimensions) return;
+
+      if (_anchorPending &&
+          _following &&
+          !_returning &&
+          TickerMode.valuesOf(context).enabled) {
+        _anchorPending = false;
+        final anchorContext = _anchorUserKey.currentContext;
+        if (anchorContext != null) {
+          unawaited(
+            Scrollable.ensureVisible(
+              anchorContext,
+              alignment: 0.08,
+              duration: context.motionDuration(
+                const Duration(milliseconds: 220),
+              ),
+              curve: Curves.easeOutCubic,
+            ),
+          );
+        }
+      }
+
       if (_following &&
           !_returning &&
           !_followingAnimation &&
           position.extentAfter > 1 &&
           TickerMode.valuesOf(context).enabled) {
-        if (MediaQuery.disableAnimationsOf(context)) {
+        if (context.disableAnimations) {
           position.jumpTo(position.maxScrollExtent);
         } else {
           _followingAnimation = true;
@@ -276,7 +356,7 @@ class _ChatScrollFrameState extends State<_ChatScrollFrame> {
     }
     _returning = true;
     _following = true;
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final reduceMotion = context.disableAnimations;
     try {
       if (!reduceMotion) {
         await position.animateTo(
@@ -309,17 +389,24 @@ class _ChatScrollFrameState extends State<_ChatScrollFrame> {
       children: [
         NotificationListener<Notification>(
           onNotification: _onScroll,
-          child: widget.builder(widget.controller ?? _internalController),
+          child: widget.builder(
+            widget.controller ?? _internalController,
+            _anchorUserKey,
+            _growthTailHeight,
+          ),
         ),
         if (_showButton)
           Positioned(
-            right: 16,
+            left: 0,
+            right: 0,
             bottom: widget.bottomInset + 2,
-            child: IconButton.filled(
-              key: const ValueKey('ai_chat_return_to_bottom'),
-              tooltip: context.l10n.aiHubScrollToBottom,
-              icon: const GlyphIcon(AppGlyphs.chevronDown),
-              onPressed: () => unawaited(_returnToBottom()),
+            child: Center(
+              child: IconButton.filled(
+                key: const ValueKey('ai_chat_return_to_bottom'),
+                tooltip: context.l10n.aiHubScrollToBottom,
+                icon: const GlyphIcon(AppGlyphs.chevronDown),
+                onPressed: () => unawaited(_returnToBottom()),
+              ),
             ),
           ),
       ],
@@ -427,81 +514,6 @@ class _EmptyPersonaView extends StatelessWidget {
   }
 }
 
-class _MessageSide extends StatelessWidget {
-  const _MessageSide({
-    required this.name,
-    required this.child,
-    this.isUser = false,
-    this.profile,
-    this.assistant,
-  });
-
-  final String name;
-  final Widget child;
-  final bool isUser;
-  final LocalProfile? profile;
-  final AiPersona? assistant;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colorScheme;
-    final avatar = Padding(
-      padding: EdgeInsets.only(top: isUser ? 20 : 0),
-      child: assistant != null
-          ? AiPersonaAvatar(persona: assistant!, size: 36)
-          : profile != null
-          ? LocalProfileAvatar(profile: profile!, size: 36)
-          : SizedBox.square(
-              dimension: 36,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: colors.primary.withValues(alpha: 0.14),
-                  shape: AppShape.circle,
-                ),
-                child: Center(
-                  child: GlyphIcon(
-                    isUser ? AppGlyphs.account : AppGlyphs.sparkle,
-                    size: 19,
-                    color: colors.primary,
-                  ),
-                ),
-              ),
-            ),
-    );
-    return Row(
-      mainAxisAlignment: isUser
-          ? MainAxisAlignment.end
-          : MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 8,
-      children: [
-        if (!isUser) avatar,
-        Flexible(
-          child: Column(
-            crossAxisAlignment: isUser
-                ? CrossAxisAlignment.end
-                : CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            spacing: 4,
-            children: [
-              Text(
-                name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyle.caption1
-                    .of(context, emphasized: true)
-                    .copyWith(color: colors.onSurfaceVariant),
-              ),
-              child,
-            ],
-          ),
-        ),
-        if (isUser) avatar,
-      ],
-    );
-  }
-}
-
 class _UserMessageBubble extends StatelessWidget {
   const _UserMessageBubble({
     super.key,
@@ -514,6 +526,82 @@ class _UserMessageBubble extends StatelessWidget {
   final LocalProfile? profile;
   final bool compact;
 
+  Future<void> _copyPlainText(BuildContext context) async {
+    final l10n = context.l10n;
+    await Clipboard.setData(ClipboardData(text: message.text.trim()));
+    unawaited(HapticFeedback.selectionClick());
+    if (!context.mounted) return;
+    showAppToast(context, l10n.aiHubCopied, level: BannerLevel.success);
+  }
+
+  Widget _buildImageGrid(
+    BuildContext context,
+    List<AiImageAttachment> images,
+    double maxWidth,
+  ) {
+    final l10n = context.l10n;
+    final colorScheme = context.colorScheme;
+    final double tileWidth;
+    final double tileHeight;
+    if (images.length == 1) {
+      tileWidth = (maxWidth * 0.68).clamp(140.0, 210.0);
+      tileHeight = compact ? 124.0 : 152.0;
+    } else if (images.length == 2) {
+      tileWidth = ((maxWidth - 8) / 2).clamp(96.0, 128.0);
+      tileHeight = tileWidth;
+    } else {
+      tileWidth = ((maxWidth - 16) / 3).clamp(72.0, 96.0);
+      tileHeight = tileWidth;
+    }
+
+    return Wrap(
+      alignment: WrapAlignment.end,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final att in images)
+          DecoratedBox(
+            key: ValueKey('user_att_${att.id}'),
+            decoration: ShapeDecoration(
+              color: context.raisedSurfaceLevel.colorOf(colorScheme),
+              shape: AppShape.md,
+            ),
+            child: ClipPath.shape(
+              shape: AppShape.md,
+              child: SizedBox(
+                width: tileWidth,
+                height: tileHeight,
+                child: Image.file(
+                  File(att.path),
+                  cacheWidth: 320,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 4,
+                      children: [
+                        GlyphIcon(
+                          AppGlyphs.photos,
+                          size: 20,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                        Text(
+                          l10n.aiHubImageAttachedTag,
+                          style: AppTextStyle.caption2
+                              .of(context)
+                              .copyWith(color: colorScheme.onSurfaceVariant),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -523,104 +611,132 @@ class _UserMessageBubble extends StatelessWidget {
       200.0,
       520.0,
     );
-    final thumbSide = compact ? 88.0 : 112.0;
-
+    final imageAttachments = [
+      for (final att in message.attachments)
+        if (!att.isDocument) att,
+    ];
+    final documentAttachments = [
+      for (final att in message.attachments)
+        if (att.isDocument) att,
+    ];
+    final hasText = message.text.trim().isNotEmpty;
     final nickname = profile?.nickname.trim();
-    return _MessageSide(
-      name: nickname == null || nickname.isEmpty
-          ? l10n.aiHubUserRoleLabel
-          : nickname,
-      isUser: true,
-      profile: profile,
-      child: ConstrainedBox(
-        key: ValueKey('ai_user_bubble_${message.id}'),
-        constraints: BoxConstraints(maxWidth: maxWidth),
-        child: DecoratedBox(
-          decoration: ShapeDecoration(
-            color: colorScheme.primary.withValues(alpha: 0.12),
-            shape: AppShape.lg,
-          ),
-          child: Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: compact ? 12 : 14,
-              vertical: compact ? 9 : 11,
+    final displayName = nickname == null || nickname.isEmpty
+        ? l10n.aiHubUserRoleLabel
+        : nickname;
+
+    final avatar = profile != null
+        ? LocalProfileAvatar(profile: profile!, size: 32)
+        : SizedBox.square(
+            dimension: 32,
+            child: DecoratedBox(
+              decoration: ShapeDecoration(
+                color: colorScheme.primary.withValues(alpha: 0.14),
+                shape: AppShape.circle,
+              ),
+              child: Center(
+                child: GlyphIcon(
+                  AppGlyphs.account,
+                  size: 17,
+                  color: colorScheme.primary,
+                ),
+              ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              spacing: 8,
-              children: [
-                if (message.attachments.isNotEmpty)
-                  Wrap(
+          );
+
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              Text(
+                displayName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyle.caption1
+                    .of(context, emphasized: true)
+                    .copyWith(color: colorScheme.onSurfaceVariant),
+              ),
+              if (imageAttachments.isNotEmpty)
+                ConstrainedBox(
+                  key: ValueKey('user_images_${message.id}'),
+                  constraints: BoxConstraints(maxWidth: maxWidth),
+                  child: _buildImageGrid(context, imageAttachments, maxWidth),
+                ),
+              if (documentAttachments.isNotEmpty)
+                ConstrainedBox(
+                  key: ValueKey('user_docs_${message.id}'),
+                  constraints: BoxConstraints(maxWidth: maxWidth),
+                  child: Wrap(
                     alignment: WrapAlignment.end,
                     spacing: 8,
                     runSpacing: 8,
                     children: [
-                      for (final att in message.attachments)
-                        if (att.isDocument)
-                          AiDocumentTile(attachment: att)
-                        else
-                          DecoratedBox(
-                            key: ValueKey('user_att_${att.id}'),
-                            decoration: ShapeDecoration(
-                              color: context.raisedSurfaceLevel.colorOf(
-                                colorScheme,
-                              ),
-                              shape: AppShape.md,
-                            ),
-                            child: ClipPath.shape(
-                              shape: AppShape.md,
-                              child: SizedBox.square(
-                                dimension: thumbSide,
-                                child: Image.file(
-                                  File(att.path),
-                                  cacheWidth: 240,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) => Center(
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      spacing: 4,
-                                      children: [
-                                        GlyphIcon(
-                                          AppGlyphs.photos,
-                                          size: 20,
-                                          color: colorScheme.onSurfaceVariant,
-                                        ),
-                                        Text(
-                                          l10n.aiHubImageAttachedTag,
-                                          style: AppTextStyle.caption2
-                                              .of(context)
-                                              .copyWith(
-                                                color: colorScheme
-                                                    .onSurfaceVariant,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
+                      for (final att in documentAttachments)
+                        AiDocumentTile(attachment: att),
                     ],
                   ),
-                if (message.text.trim().isNotEmpty)
-                  SelectionArea(
-                    child: Text(
-                      message.text,
-                      style:
-                          (compact
-                                  ? AppTextStyle.subheadline
-                                  : AppTextStyle.body)
-                              .of(context)
-                              .copyWith(color: colorScheme.onSurface),
+                ),
+              if (hasText)
+                PopupAnchor(
+                  key: ValueKey('user_menu_${message.id}'),
+                  bare: true,
+                  targetBuilder: (open) => GestureDetector(
+                    onLongPress: () {
+                      unawaited(HapticFeedback.mediumImpact());
+                      open();
+                    },
+                    child: ConstrainedBox(
+                      key: ValueKey('ai_user_bubble_${message.id}'),
+                      constraints: BoxConstraints(maxWidth: maxWidth),
+                      child: DecoratedBox(
+                        decoration: ShapeDecoration(
+                          color: colorScheme.primary.withValues(alpha: 0.12),
+                          shape: AppShape.lg,
+                        ),
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: compact ? 12 : 14,
+                            vertical: compact ? 9 : 11,
+                          ),
+                          child: SelectionArea(
+                            child: Text(
+                              message.text,
+                              style:
+                                  (compact
+                                          ? AppTextStyle.subheadline
+                                          : AppTextStyle.body)
+                                      .of(context)
+                                      .copyWith(color: colorScheme.onSurface),
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ),
-              ],
-            ),
+                  popupBuilder: (_) => PopupMenu(
+                    items: [
+                      PopupMenuItem(
+                        label: l10n.aiHubCopyPlainText,
+                        glyph: AppGlyphs.copy,
+                        onPressed: () => unawaited(_copyPlainText(context)),
+                      ),
+                    ],
+                  ),
+                )
+              else
+                SizedBox.shrink(key: ValueKey('ai_user_bubble_${message.id}')),
+            ],
           ),
         ),
-      ),
+        Padding(padding: const EdgeInsets.only(top: 18), child: avatar),
+      ],
     );
   }
 }
@@ -657,6 +773,93 @@ class _AssistantMessageBubble extends ConsumerStatefulWidget {
 class _AssistantMessageBubbleState
     extends ConsumerState<_AssistantMessageBubble> {
   bool _reasoningExpanded = false;
+  bool _userToggledReasoning = false;
+  bool _toolsExpanded = false;
+  DateTime? _liveThinkingStart;
+  Timer? _liveThinkingTimer;
+  double _liveThinkingSeconds = 0.0;
+
+  @override
+  void initState() {
+    super.initState();
+    final msg = widget.message;
+    if (msg.isStreaming && msg.reasoning.isNotEmpty && msg.text.isEmpty) {
+      _reasoningExpanded = true;
+      _startLiveThinkingClock();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _AssistantMessageBubble oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final oldMsg = oldWidget.message;
+    final newMsg = widget.message;
+
+    // 触觉反馈：首字到达。
+    if (oldMsg.text.isEmpty && newMsg.text.isNotEmpty && newMsg.isStreaming) {
+      unawaited(HapticFeedback.selectionClick());
+    }
+    // 触觉反馈：工具调用完成。
+    if (oldMsg.toolNames.isNotEmpty && newMsg.toolNames.isEmpty) {
+      unawaited(HapticFeedback.lightImpact());
+    }
+
+    final isLiveThinking =
+        newMsg.isStreaming &&
+        newMsg.reasoning.trim().isNotEmpty &&
+        newMsg.text.isEmpty;
+    final wasLiveThinking =
+        oldMsg.isStreaming &&
+        oldMsg.reasoning.trim().isNotEmpty &&
+        oldMsg.text.isEmpty;
+
+    if (isLiveThinking) {
+      _startLiveThinkingClock();
+      if (!_userToggledReasoning && !_reasoningExpanded) {
+        _reasoningExpanded = true;
+      }
+    } else {
+      _stopLiveThinkingClock();
+      // 正文开始输出或流结束时自动平滑收起（若用户未手动点击过）。
+      if (wasLiveThinking && !_userToggledReasoning && _reasoningExpanded) {
+        _reasoningExpanded = false;
+      }
+    }
+  }
+
+  void _startLiveThinkingClock() {
+    if (_liveThinkingStart != null) return;
+    _liveThinkingStart = DateTime.now();
+    _liveThinkingSeconds = 0.0;
+    _liveThinkingTimer?.cancel();
+    _liveThinkingTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {
+      if (!mounted) {
+        _stopLiveThinkingClock();
+        return;
+      }
+      if (!TickerMode.valuesOf(context).enabled || context.disableAnimations) {
+        return;
+      }
+      final start = _liveThinkingStart;
+      if (start == null) return;
+      final secs = DateTime.now().difference(start).inMilliseconds / 1000.0;
+      if ((secs - _liveThinkingSeconds).abs() >= 0.1) {
+        setState(() => _liveThinkingSeconds = secs);
+      }
+    });
+  }
+
+  void _stopLiveThinkingClock() {
+    _liveThinkingTimer?.cancel();
+    _liveThinkingTimer = null;
+    _liveThinkingStart = null;
+  }
+
+  @override
+  void dispose() {
+    _stopLiveThinkingClock();
+    super.dispose();
+  }
 
   Future<void> _confirmDeleteTurn(String replyId) async {
     final sessionId = ref
@@ -690,13 +893,12 @@ class _AssistantMessageBubbleState
         .deleteTurn(sessionId, replyId);
   }
 
-  Future<void> _copyMessage() async {
+  Future<void> _copyMessage({bool plainText = false}) async {
     final l10n = context.l10n;
-    await Clipboard.setData(
-      ClipboardData(
-        text: widget.message.text.replaceAll(aiCardReference, '').trim(),
-      ),
-    );
+    final raw = widget.message.text.replaceAll(aiCardReference, '').trim();
+    final content = plainText ? _stripMarkdownToPlainText(raw) : raw;
+    await Clipboard.setData(ClipboardData(text: content));
+    unawaited(HapticFeedback.selectionClick());
     if (!mounted) return;
     showAppToast(context, l10n.aiHubCopied, level: BannerLevel.success);
   }
@@ -751,15 +953,19 @@ class _AssistantMessageBubbleState
   }
 
   Iterable<Widget> _replyContent(AiChatTurnMessage msg) sync* {
-    var toolsPending = msg.isStreaming && msg.toolNames.isNotEmpty;
+    var toolsShown = false;
+    final hasActiveTools = msg.isStreaming && msg.toolNames.isNotEmpty;
+    final hasCompletedTools =
+        !msg.isStreaming && msg.completedToolNames.isNotEmpty;
+
     for (final block in msg.replyBlocks) {
       if (block is AiThinkingBlock) {
         if (block.text.trim().isNotEmpty) yield _thinking(msg, block.text);
         continue;
       }
-      if (toolsPending) {
-        toolsPending = false;
-        yield _toolProgress();
+      if (!toolsShown && (hasActiveTools || hasCompletedTools)) {
+        toolsShown = true;
+        yield _toolCapsule(msg);
       }
       switch (block) {
         case AiPresetCardBlock(:final card):
@@ -773,22 +979,127 @@ class _AssistantMessageBubbleState
         default:
       }
     }
-    if (toolsPending) yield _toolProgress();
+    if (!toolsShown && (hasActiveTools || hasCompletedTools)) {
+      yield _toolCapsule(msg);
+    }
   }
 
-  Widget _toolProgress() {
+  Widget _toolCapsule(AiChatTurnMessage msg) {
+    final l10n = context.l10n;
     final colorScheme = context.colorScheme;
-    return Row(
-      spacing: 8,
+    final active = msg.isStreaming && msg.toolNames.isNotEmpty;
+    final tools = active ? msg.toolNames : msg.completedToolNames;
+
+    if (active) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: _ShimmerCapsule(
+          key: ValueKey('tool_active_${msg.id}'),
+          label: l10n.aiHubToolInProgress,
+          leading: const ActivityIndicator(size: 13),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
       children: [
-        const ActivityIndicator(size: 14),
-        Flexible(
-          child: Text(
-            context.l10n.aiHubToolInProgress,
-            style: AppTextStyle.footnote
-                .of(context)
-                .copyWith(color: colorScheme.onSurfaceVariant),
+        PressRegion(
+          key: ValueKey('tool_completed_${msg.id}'),
+          shape: AppShape.full,
+          onTap: () => setState(() => _toolsExpanded = !_toolsExpanded),
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: context.raisedSurfaceLevel.colorOf(colorScheme),
+              shape: AppShape.full,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 6,
+                children: [
+                  GlyphIcon(
+                    AppGlyphs.checkCircle,
+                    size: 13,
+                    color: colorScheme.success,
+                  ),
+                  Text(
+                    l10n.aiHubToolsCompleted(tools.length),
+                    style: AppTextStyle.caption1
+                        .of(context, emphasized: true)
+                        .copyWith(color: colorScheme.onSurfaceVariant),
+                  ),
+                  GlyphIcon(
+                    _toolsExpanded
+                        ? AppGlyphs.chevronUp
+                        : AppGlyphs.chevronDown,
+                    size: 13,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
+            ),
           ),
+        ),
+        ReducibleAnimatedSize(
+          duration: const Duration(milliseconds: 180),
+          alignment: Alignment.topLeft,
+          child: _toolsExpanded
+              ? DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: BorderDirectional(
+                      start: BorderSide(
+                        width: 2,
+                        color: colorScheme.onSurface.withValues(alpha: 0.14),
+                      ),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 10,
+                      top: 2,
+                      bottom: 2,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 4,
+                      children: [
+                        Text(
+                          l10n.aiHubToolDetailsTitle,
+                          style: AppTextStyle.caption2
+                              .of(context, emphasized: true)
+                              .copyWith(color: colorScheme.onSurfaceVariant),
+                        ),
+                        for (final tool in tools)
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: 6,
+                            children: [
+                              GlyphIcon(
+                                AppGlyphs.bolt,
+                                size: 12,
+                                color: colorScheme.primary,
+                              ),
+                              Text(
+                                tool,
+                                style: AppTextStyle.caption1
+                                    .of(context)
+                                    .copyWith(
+                                      color: colorScheme.onSurfaceVariant,
+                                      fontFamily: 'monospace',
+                                    ),
+                              ),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
         ),
       ],
     );
@@ -798,79 +1109,113 @@ class _AssistantMessageBubbleState
     final l10n = context.l10n;
     final colorScheme = context.colorScheme;
     final live = msg.isStreaming && msg.text.isEmpty;
-    final caption = AppTextStyle.caption1.of(context);
-    return Surface(
-      color: context.raisedSurfaceLevel.colorOf(colorScheme),
-      shape: AppShape.md,
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Semantics(
-            button: true,
-            expanded: _reasoningExpanded,
-            child: PressRegion(
-              key: ValueKey('thinking_${msg.id}'),
-              onTap: () =>
-                  setState(() => _reasoningExpanded = !_reasoningExpanded),
-              shape: AppShape.md,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 9,
-                ),
-                child: Row(
-                  spacing: 6,
-                  children: [
-                    if (live)
-                      const ActivityIndicator(size: 14)
-                    else
-                      GlyphIcon(
-                        AppGlyphs.bolt,
-                        size: 14,
-                        color: colorScheme.primary,
-                      ),
-                    Expanded(
-                      child: Text(
-                        live
-                            ? l10n.aiHubThinkingInProgress
-                            : l10n.aiHubThinkingLabel,
-                        style: AppTextStyle.caption1
-                            .of(context, emphasized: true)
-                            .copyWith(color: colorScheme.onSurfaceVariant),
-                      ),
-                    ),
-                    Text(
-                      _reasoningExpanded
-                          ? l10n.aiHubCollapseAction
-                          : l10n.aiHubExpandAction,
-                      style: caption.copyWith(color: colorScheme.primary),
-                    ),
-                    GlyphIcon(
-                      _reasoningExpanded
-                          ? AppGlyphs.chevronUp
-                          : AppGlyphs.chevronDown,
-                      size: 14,
-                      color: colorScheme.primary,
-                    ),
-                  ],
-                ),
+
+    final String headerTitle;
+    if (live) {
+      headerTitle = _liveThinkingSeconds >= 0.1
+          ? l10n.aiHubThinkingDurationLive(
+              _liveThinkingSeconds.toStringAsFixed(1),
+            )
+          : l10n.aiHubThinkingInProgress;
+    } else if (msg.thinkingDurationMs != null && msg.thinkingDurationMs! > 0) {
+      final seconds = (msg.thinkingDurationMs! / 1000.0).toStringAsFixed(1);
+      headerTitle = l10n.aiHubThinkingDurationDone(seconds);
+    } else {
+      headerTitle = l10n.aiHubThinkingLabel;
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        Semantics(
+          button: true,
+          expanded: _reasoningExpanded,
+          child: PressRegion(
+            key: ValueKey('thinking_${msg.id}'),
+            onTap: () => setState(() {
+              _userToggledReasoning = true;
+              _reasoningExpanded = !_reasoningExpanded;
+            }),
+            shape: AppShape.sm,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 6,
+                children: [
+                  GlyphIcon(
+                    AppGlyphs.bolt,
+                    size: 14,
+                    color: live
+                        ? colorScheme.primary
+                        : colorScheme.onSurfaceVariant,
+                  ),
+                  Flexible(
+                    child: live
+                        ? _ShimmerText(
+                            text: headerTitle,
+                            style: AppTextStyle.caption1
+                                .of(context, emphasized: true)
+                                .toTabular
+                                .copyWith(color: colorScheme.onSurfaceVariant),
+                          )
+                        : Text(
+                            headerTitle,
+                            style: AppTextStyle.caption1
+                                .of(context, emphasized: true)
+                                .toTabular
+                                .copyWith(color: colorScheme.onSurfaceVariant),
+                          ),
+                  ),
+                  GlyphIcon(
+                    _reasoningExpanded
+                        ? AppGlyphs.chevronUp
+                        : AppGlyphs.chevronDown,
+                    size: 14,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ],
               ),
             ),
           ),
-          if (_reasoningExpanded)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-              child: SelectableText(
-                reasoning.trim(),
-                style: AppTextStyle.footnote
-                    .of(context)
-                    .copyWith(color: colorScheme.onSurfaceVariant, height: 1.5),
-              ),
-            ),
-        ],
-      ),
+        ),
+        ReducibleAnimatedSize(
+          duration: const Duration(milliseconds: 200),
+          alignment: Alignment.topLeft,
+          child: _reasoningExpanded
+              ? DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: BorderDirectional(
+                      start: BorderSide(
+                        width: 2,
+                        color: live
+                            ? colorScheme.primary.withValues(alpha: 0.45)
+                            : colorScheme.onSurface.withValues(alpha: 0.16),
+                      ),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: 12,
+                      top: 2,
+                      bottom: 4,
+                    ),
+                    child: SelectableText(
+                      reasoning.trim(),
+                      style: AppTextStyle.footnote
+                          .of(context)
+                          .copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                            height: 1.5,
+                          ),
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
     );
   }
 
@@ -907,115 +1252,414 @@ class _AssistantMessageBubbleState
         widget.isLastMessage &&
         !widget.isGenerating &&
         (!isSettingsGuideOnly || aiConfigured);
+    final showActionBar = !msg.isStreaming;
+    final canOpenLongPressMenu =
+        !msg.isStreaming && (hasText || !widget.isGenerating);
 
-    return _MessageSide(
-      name: widget.persona.name,
-      assistant: widget.persona,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        spacing: widget.compact ? 10 : 14,
-        children: [
-          if (msg.isStreaming && !hasText && !hasReasoning && !hasTools)
-            Row(
-              spacing: 8,
-              children: [
-                const ActivityIndicator(size: 16),
-                Text(
-                  l10n.aiHubThinkingInProgress,
-                  style: AppTextStyle.footnote
-                      .of(context)
-                      .copyWith(color: colorScheme.onSurfaceVariant),
-                ),
+    PopupOpen? openAssistantMenu;
+    final headerRow = Row(
+      spacing: 8,
+      children: [
+        AiPersonaAvatar(persona: widget.persona, size: 22),
+        Expanded(
+          child: Text(
+            widget.persona.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyle.caption1
+                .of(context, emphasized: true)
+                .copyWith(color: colorScheme.onSurfaceVariant),
+          ),
+        ),
+      ],
+    );
+
+    final bodyColumn = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      spacing: widget.compact ? 8 : 12,
+      children: [
+        // 顶部轻量身份行（无框文档流），同时作为长按菜单锚点，不拦截消息内按钮点击。
+        if (!canOpenLongPressMenu)
+          headerRow
+        else
+          PopupAnchor(
+            key: ValueKey('assistant_menu_anchor_${msg.id}'),
+            bare: true,
+            placement: PopupPlacement.belowPoint,
+            targetBuilder: (open) {
+              openAssistantMenu = open;
+              return headerRow;
+            },
+            popupBuilder: (_) => PopupMenu(
+              items: [
+                if (hasText) ...[
+                  PopupMenuItem(
+                    label: l10n.aiHubCopyPlainText,
+                    glyph: AppGlyphs.copy,
+                    onPressed: () => unawaited(_copyMessage(plainText: true)),
+                  ),
+                  PopupMenuItem(
+                    label: l10n.aiHubCopyMarkdown,
+                    glyph: AppGlyphs.code,
+                    onPressed: () => unawaited(_copyMessage(plainText: false)),
+                  ),
+                ],
+                if (!widget.isGenerating)
+                  PopupMenuItem(
+                    label: l10n.aiHubRegenerateAction,
+                    glyph: AppGlyphs.refresh,
+                    onPressed: () => unawaited(
+                      ref
+                          .read(aiAssistantControllerProvider.notifier)
+                          .regenerateMessage(msg.id),
+                    ),
+                  ),
+                if (!widget.isGenerating)
+                  PopupMenuItem(
+                    label: l10n.aiHubForkSession,
+                    glyph: AppGlyphs.split,
+                    onPressed: () => unawaited(
+                      ref
+                          .read(aiAssistantControllerProvider.notifier)
+                          .forkSessionAt(msg.id),
+                    ),
+                  ),
+                if (!widget.isGenerating && widget.isLastMessage)
+                  PopupMenuItem(
+                    label: l10n.aiHubDeleteAction,
+                    glyph: AppGlyphs.delete,
+                    danger: true,
+                    onPressed: () => unawaited(_confirmDeleteTurn(msg.id)),
+                  ),
               ],
             ),
-          ..._replyContent(msg),
-          if (msg.isError)
-            Semantics(
-              liveRegion: true,
-              child: Card(
-                radius: AppCorner.md,
-                inert: true,
-                isError: true,
-                padding: figureCardPadding,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
-                  children: [
-                    GlyphIcon(
-                      AppGlyphs.error,
-                      size: 18,
-                      color: colorScheme.onErrorContainer,
-                    ),
-                    Expanded(
-                      child: Text(
-                        msg.errorMessage != null &&
-                                msg.errorMessage!.trim().isNotEmpty
-                            ? l10n.aiHubRequestFailed(msg.errorMessage!.trim())
-                            : l10n.commonErrorRetry,
-                        style: AppTextStyle.footnote
-                            .of(context, emphasized: true)
-                            .copyWith(color: colorScheme.onErrorContainer),
+          ),
+        if (msg.isStreaming && !hasText && !hasReasoning && !hasTools)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 4),
+            child: _FirstTokenBreathingDot(),
+          ),
+        ..._replyContent(msg),
+        if (msg.isError)
+          Semantics(
+            liveRegion: true,
+            child: Card(
+              key: ValueKey('error_card_${msg.id}'),
+              radius: AppCorner.md,
+              inert: true,
+              isError: true,
+              padding: figureCardPadding,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 10,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 8,
+                    children: [
+                      GlyphIcon(
+                        AppGlyphs.error,
+                        size: 18,
+                        color: colorScheme.onErrorContainer,
                       ),
+                      Expanded(
+                        child: Text(
+                          msg.errorMessage != null &&
+                                  msg.errorMessage!.trim().isNotEmpty
+                              ? (hasText
+                                    ? '${l10n.aiHubStreamInterrupted} · ${msg.errorMessage!.trim()}'
+                                    : l10n.aiHubRequestFailed(
+                                        msg.errorMessage!.trim(),
+                                      ))
+                              : l10n.commonErrorRetry,
+                          style: AppTextStyle.footnote
+                              .of(context, emphasized: true)
+                              .copyWith(color: colorScheme.onErrorContainer),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (showCanRetry)
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        if (hasText)
+                          FilledButton(
+                            key: ValueKey('continue_${msg.id}'),
+                            onPressed: () => unawaited(
+                              ref
+                                  .read(aiAssistantControllerProvider.notifier)
+                                  .continueLastTurn(),
+                            ),
+                            child: Text(l10n.aiHubContinueGenerate),
+                          ),
+                        TextButton(
+                          key: ValueKey('error_retry_${msg.id}'),
+                          onPressed: () => unawaited(
+                            ref
+                                .read(aiAssistantControllerProvider.notifier)
+                                .retryLastTurn(),
+                          ),
+                          child: Text(l10n.aiHubRetry),
+                        ),
+                      ],
                     ),
+                ],
+              ),
+            ),
+          ),
+        AnimatedOpacity(
+          opacity: showActionBar ? 1.0 : 0.0,
+          duration: context.motionDuration(const Duration(milliseconds: 180)),
+          curve: Curves.easeOutCubic,
+          child: showActionBar
+              ? Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  children: [
+                    if (hasText)
+                      IconButton(
+                        key: ValueKey('copy_${msg.id}'),
+                        tooltip: l10n.aiHubCopyMessage,
+                        icon: const GlyphIcon(AppGlyphs.copy, size: 15),
+                        onPressed: () => unawaited(_copyMessage()),
+                      ),
+                    if (showCanRetry)
+                      IconButton(
+                        key: ValueKey('retry_${msg.id}'),
+                        tooltip: l10n.aiHubRetry,
+                        icon: const GlyphIcon(AppGlyphs.refresh, size: 15),
+                        onPressed: () => unawaited(
+                          ref
+                              .read(aiAssistantControllerProvider.notifier)
+                              .retryLastTurn(),
+                        ),
+                      ),
+                    if (!widget.isGenerating && widget.isLastMessage)
+                      IconButton(
+                        key: ValueKey('delete_${msg.id}'),
+                        tooltip: l10n.aiHubTurnDeleteTitle,
+                        icon: const GlyphIcon(AppGlyphs.delete, size: 15),
+                        onPressed: () => unawaited(_confirmDeleteTurn(msg.id)),
+                      ),
+                    if (!widget.isGenerating)
+                      IconButton(
+                        key: ValueKey('fork_${msg.id}'),
+                        tooltip: l10n.aiHubForkSession,
+                        icon: const GlyphIcon(AppGlyphs.split, size: 15),
+                        onPressed: () => unawaited(
+                          ref
+                              .read(aiAssistantControllerProvider.notifier)
+                              .forkSessionAt(msg.id),
+                        ),
+                      ),
                   ],
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
+    );
+
+    if (!canOpenLongPressMenu) {
+      return bodyColumn;
+    }
+
+    return GestureDetector(
+      key: ValueKey('assistant_menu_${msg.id}'),
+      behavior: HitTestBehavior.translucent,
+      onLongPress: () {
+        unawaited(HapticFeedback.mediumImpact());
+        openAssistantMenu?.call();
+      },
+      child: bodyColumn,
+    );
+  }
+}
+
+/// 首 token 到达前的柔和缩放呼吸圆点（受 TickerMode & disableAnimations 双门控）。
+class _FirstTokenBreathingDot extends StatefulWidget {
+  const _FirstTokenBreathingDot();
+
+  @override
+  State<_FirstTokenBreathingDot> createState() =>
+      _FirstTokenBreathingDotState();
+}
+
+class _FirstTokenBreathingDotState extends State<_FirstTokenBreathingDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1000),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncPulse();
+  }
+
+  void _syncPulse() {
+    if (!mounted) return;
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
+    final reduceMotion = context.disableAnimations;
+    if (tickerEnabled && !reduceMotion) {
+      if (!_controller.isAnimating) {
+        _controller.repeat(reverse: true);
+      }
+    } else if (_controller.isAnimating) {
+      _controller.stop();
+      _controller.value = 1.0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = context.colorScheme.onSurface;
+    final reduceMotion = context.disableAnimations;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          final t = reduceMotion
+              ? 1.0
+              : Curves.easeInOut.transform(_controller.value);
+          final scale = 0.72 + 0.28 * t;
+          final opacity = 0.35 + 0.55 * t;
+          return Transform.scale(
+            scale: scale,
+            child: SizedBox.square(
+              key: const ValueKey('ai_first_token_breathing_dot'),
+              dimension: 11,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: color.withValues(alpha: opacity),
+                  shape: AppShape.circle,
                 ),
               ),
             ),
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children: [
-              if (msg.isStreaming)
-                IconButton(
-                  key: ValueKey('stop_${msg.id}'),
-                  tooltip: l10n.aiHubStopGenerating,
-                  icon: const GlyphIcon(AppGlyphs.block, size: 18),
-                  onPressed: () => ref
-                      .read(aiAssistantControllerProvider.notifier)
-                      .stopGenerating(),
-                ),
-              if (!msg.isStreaming && hasText)
-                IconButton(
-                  key: ValueKey('copy_${msg.id}'),
-                  tooltip: l10n.aiHubCopyMessage,
-                  icon: const GlyphIcon(AppGlyphs.copy, size: 15),
-                  onPressed: () => unawaited(_copyMessage()),
-                ),
-              if (showCanRetry)
-                IconButton(
-                  key: ValueKey('retry_${msg.id}'),
-                  tooltip: l10n.aiHubRetry,
-                  icon: const GlyphIcon(AppGlyphs.refresh, size: 15),
-                  onPressed: () => unawaited(
-                    ref
-                        .read(aiAssistantControllerProvider.notifier)
-                        .retryLastTurn(),
-                  ),
-                ),
-              if (!widget.isGenerating &&
-                  !msg.isStreaming &&
-                  widget.isLastMessage)
-                IconButton(
-                  key: ValueKey('delete_${msg.id}'),
-                  tooltip: l10n.aiHubTurnDeleteTitle,
-                  icon: const GlyphIcon(AppGlyphs.delete, size: 15),
-                  onPressed: () => unawaited(_confirmDeleteTurn(msg.id)),
-                ),
-              if (!widget.isGenerating && !msg.isStreaming)
-                IconButton(
-                  key: ValueKey('fork_${msg.id}'),
-                  tooltip: l10n.aiHubForkSession,
-                  icon: const GlyphIcon(AppGlyphs.split, size: 15),
-                  onPressed: () => unawaited(
-                    ref
-                        .read(aiAssistantControllerProvider.notifier)
-                        .forkSessionAt(msg.id),
-                  ),
-                ),
-            ],
-          ),
-        ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// 轻量流光文字（用于思考中标题与流光胶囊，受 TickerMode & disableAnimations 双门控）。
+class _ShimmerText extends StatefulWidget {
+  const _ShimmerText({required this.text, required this.style});
+
+  final String text;
+  final TextStyle style;
+
+  @override
+  State<_ShimmerText> createState() => _ShimmerTextState();
+}
+
+class _ShimmerTextState extends State<_ShimmerText>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1500),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncShimmer();
+  }
+
+  void _syncShimmer() {
+    if (!mounted) return;
+    final tickerEnabled = TickerMode.valuesOf(context).enabled;
+    final reduceMotion = context.disableAnimations;
+    if (tickerEnabled && !reduceMotion) {
+      if (!_controller.isAnimating) {
+        _controller.repeat();
+      }
+    } else if (_controller.isAnimating) {
+      _controller.stop();
+      _controller.value = 0.0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.disableAnimations) {
+      return Text(widget.text, style: widget.style);
+    }
+    final baseColor =
+        widget.style.color ?? context.colorScheme.onSurfaceVariant;
+    final highlightColor = context.colorScheme.onSurface;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final slide = _controller.value * 2.0 - 0.5;
+        return ShaderMask(
+          blendMode: BlendMode.srcIn,
+          shaderCallback: (bounds) => LinearGradient(
+            begin: Alignment(slide - 0.5, 0),
+            end: Alignment(slide + 0.5, 0),
+            colors: [baseColor, highlightColor, baseColor],
+            stops: const [0.0, 0.5, 1.0],
+          ).createShader(bounds),
+          child: child,
+        );
+      },
+      child: Text(widget.text, style: widget.style),
+    );
+  }
+}
+
+/// 工具调用态轻量流光胶囊。
+class _ShimmerCapsule extends StatelessWidget {
+  const _ShimmerCapsule({
+    super.key,
+    required this.label,
+    required this.leading,
+  });
+
+  final String label;
+  final Widget leading;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = context.colorScheme;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: context.raisedSurfaceLevel.colorOf(colorScheme),
+        shape: AppShape.full,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6,
+          children: [
+            leading,
+            _ShimmerText(
+              text: label,
+              style: AppTextStyle.caption1
+                  .of(context, emphasized: true)
+                  .copyWith(color: colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ),
       ),
     );
   }

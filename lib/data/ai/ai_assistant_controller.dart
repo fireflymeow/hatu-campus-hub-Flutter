@@ -1137,6 +1137,124 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
     );
   }
 
+  /// 在中断或出错的最后一条助手消息上无损续写，保留已生成的半截内容。
+  Future<void> continueLastTurn() async {
+    final current = await _ensureReady();
+    if (!ref.mounted || current.isGenerating || _pendingSessionChanges != 0) {
+      return;
+    }
+    final messages = current.currentSession.messages;
+    final last = messages.lastOrNull;
+    if (last == null ||
+        last.role != AiConversationRole.assistant ||
+        last.isStreaming ||
+        last.text.trim().isEmpty) {
+      return retryLastTurn();
+    }
+    if (!messages.any((m) => m.role == AiConversationRole.user)) return;
+
+    final aiConfigStore = await ref.read(aiConfigStoreProvider.future);
+    if (!ref.mounted) return;
+    final creds = await aiConfigStore.readActiveCredentials();
+    if (!ref.mounted || creds == null) return;
+    final live = state.value;
+    if (live == null ||
+        live.isGenerating ||
+        _pendingSessionChanges != 0 ||
+        live.currentSession.id != current.currentSession.id ||
+        live.currentSession.messages.lastOrNull?.id != last.id ||
+        !live.currentSession.messages.any(
+          (m) => m.role == AiConversationRole.user,
+        )) {
+      return;
+    }
+
+    final genId = ++_generationId;
+    _activeCancelToken?.cancel();
+    final cancelToken = _activeCancelToken = CancelToken();
+
+    final resumingMsg = last.copyWith(
+      isStreaming: true,
+      isError: false,
+      clearErrorMessage: true,
+    );
+    final nextMessages = [
+      ...live.currentSession.messages.sublist(
+        0,
+        live.currentSession.messages.length - 1,
+      ),
+      resumingMsg,
+    ];
+    final nextSession = live.currentSession.copyWith(
+      messages: nextMessages,
+      updatedAt: _now().millisecondsSinceEpoch,
+    );
+    state = AsyncData(
+      live.copyWith(
+        currentSession: nextSession,
+        isGenerating: true,
+        clearLastError: true,
+      ),
+    );
+
+    await _runGenerationLoop(
+      genId: genId,
+      cancelToken: cancelToken,
+      assistantMessageId: last.id,
+      provider: creds.provider,
+      model: creds.model,
+      apiKey: creds.apiKey,
+      continueFromText: last.text,
+      initialReasoning: last.reasoning,
+      initialThinkingDurationMs: last.thinkingDurationMs,
+      initialCompletedTools: last.completedToolNames,
+      initialCards: last.cards,
+    );
+  }
+
+  /// 重新生成指定助手消息对应的那一轮回复。
+  Future<void> regenerateMessage(String messageId) async {
+    final current = await _ensureReady();
+    if (!ref.mounted || current.isGenerating || _pendingSessionChanges != 0) {
+      return;
+    }
+    final messages = current.currentSession.messages;
+    final targetIndex = messages.indexWhere(
+      (m) => m.id == messageId && m.role == AiConversationRole.assistant,
+    );
+    if (targetIndex < 0) return;
+    var userIndex = -1;
+    for (var i = targetIndex - 1; i >= 0; i--) {
+      if (messages[i].role == AiConversationRole.user) {
+        userIndex = i;
+        break;
+      }
+    }
+    if (userIndex < 0) return;
+    final userMsg = messages[userIndex];
+    final trimmed = messages.sublist(0, userIndex);
+    final resetSummary =
+        trimmed.length <= current.currentSession.summarizedMessageCount;
+    final resetSession = current.currentSession.copyWith(
+      messages: trimmed,
+      updatedAt: _now().millisecondsSinceEpoch,
+      summarizedMessageCount: resetSummary ? 0 : null,
+      contextSummary: resetSummary ? '' : null,
+    );
+    state = AsyncData(
+      (state.value ?? current).copyWith(
+        currentSession: resetSession,
+        clearLastError: true,
+      ),
+    );
+    await sendMessage(
+      userMsg.text,
+      userAuthored: userMsg.userAuthored,
+      attachments: userMsg.attachments,
+      openChatIfInDashboard: false,
+    );
+  }
+
   Future<void> _runGenerationLoop({
     required int genId,
     required CancelToken cancelToken,
@@ -1144,6 +1262,11 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
     required AiProviderConfig provider,
     required AiModelConfig model,
     required String apiKey,
+    String? continueFromText,
+    String initialReasoning = '',
+    int? initialThinkingDurationMs,
+    List<String> initialCompletedTools = const [],
+    List<AiServiceCard> initialCards = const [],
   }) async {
     bool isStillActive() =>
         ref.mounted && genId == _generationId && !cancelToken.isCancelled;
@@ -1265,6 +1388,16 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
               : msg.text,
           attachments: msg.attachments,
         ),
+      if (continueFromText != null && continueFromText.trim().isNotEmpty) ...[
+        AiConversationMessage(
+          role: AiConversationRole.assistant,
+          text: continueFromText.replaceAll(aiCardReference, '').trim(),
+        ),
+        const AiConversationMessage(
+          role: AiConversationRole.user,
+          text: '请紧接着上一条未完成的回复继续输出剩余内容，不要重复已经输出的部分。',
+        ),
+      ],
     ];
 
     final activeTools = model.supportsTools
@@ -1282,13 +1415,34 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
         : '$basePrompt\n用户在成绩卡上选择的学期（空字符串代表全部）：${jsonEncode(selectionContext)}';
 
     final reply = AiReplyBlocks();
+    if (initialReasoning.isNotEmpty) {
+      reply.add(
+        AiThinkingBlock('$assistantMessageId:thinking:init', initialReasoning),
+      );
+    }
+    if (continueFromText != null && continueFromText.isNotEmpty) {
+      reply.add(
+        AiMarkdownBlock('$assistantMessageId:markdown:0', continueFromText),
+      );
+    }
     void noteToolsUnavailable(String text) =>
         reply.add(AiMarkdownBlock('$assistantMessageId:tools', text));
     final toolNames = <String>[];
-    final cards = <AiServiceCard>[];
+    final completedToolNames = <String>[...initialCompletedTools];
+    final cards = <AiServiceCard>[...initialCards];
+    DateTime? reasoningStartedAt;
+    int? thinkingDurationMs = initialThinkingDurationMs;
     String? errorMsg;
     ProviderSubscription<AsyncValue<ScheduleController>>? scheduleSubscription;
     late final AiMarkdownThrottle throttle;
+
+    void finalizeThinkingDurationIfNeeded() {
+      final startedAt = reasoningStartedAt;
+      if (startedAt != null && thinkingDurationMs == null) {
+        final elapsedMs = _now().difference(startedAt).inMilliseconds;
+        thinkingDurationMs = elapsedMs > 0 ? elapsedMs : 100;
+      }
+    }
 
     void publishProgress({required bool streaming, String? error}) {
       if (!ref.mounted || genId != _generationId) return;
@@ -1310,7 +1464,9 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
                   .whereType<AiThinkingBlock>()
                   .map((block) => block.text)
                   .join('\n\n'),
+              thinkingDurationMs: thinkingDurationMs,
               toolNames: streaming ? toolNames : const [],
+              completedToolNames: completedToolNames,
               cards: blocks
                   .whereType<AiPresetCardBlock>()
                   .map((block) => block.card)
@@ -1434,10 +1590,12 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
           switch (event) {
             case AiTextDeltaEvent(:final delta):
               if (delta.isEmpty) break;
+              finalizeThinkingDurationIfNeeded();
               reply.add(AiMarkdownBlock(markdownId, delta));
               throttle.request();
             case AiReasoningDeltaEvent(:final delta):
               if (delta.isEmpty) break;
+              reasoningStartedAt ??= _now();
               reply.add(AiThinkingBlock(thinkingId, delta));
               throttle.request();
             case AiToolsUnavailableEvent():
@@ -1626,6 +1784,14 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
             cards.addAll(outcome.cards);
             publishProgress(streaming: true);
           }
+          if (!const {
+                'save_user_memory',
+                'revise_assistant_soul',
+                'forget_user_memory',
+              }.contains(toolCall.name) &&
+              !completedToolNames.contains(toolCall.name)) {
+            completedToolNames.add(toolCall.name);
+          }
           toolNames.clear();
           publishProgress(streaming: true);
           final displayCardIds = [
@@ -1653,21 +1819,25 @@ class AiAssistantController extends AsyncNotifier<AiAssistantState> {
         }
       }
     } on DioException catch (e) {
+      throttle.flushPending();
       if (!CancelToken.isCancel(e) && !cancelToken.isCancelled) {
         errorMsg = e.message?.trim().isNotEmpty == true
             ? e.message!.trim()
             : lookupAppLocalizations(const Locale('zh')).aiChatNetworkError;
       }
     } on AiClientException catch (e) {
+      throttle.flushPending();
       if (!cancelToken.isCancelled) {
         errorMsg = e.toDisplayMessage();
       }
     } on Object catch (e) {
+      throttle.flushPending();
       if (!cancelToken.isCancelled) {
         errorMsg = lookupAppLocalizations(const Locale('zh'))
             .aiChatGenerateReplyFailed('$e');
       }
     } finally {
+      finalizeThinkingDurationIfNeeded();
       throttle.dispose();
       if (identical(_flushPendingProgress, flushPendingProgress)) {
         _flushPendingProgress = null;

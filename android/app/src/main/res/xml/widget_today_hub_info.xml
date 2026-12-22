@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
-    android:configure="com.fireflyneko.hatucampushub.WidgetConfigActivity"
     android:description="@string/widget_desc_today_hub"
     android:initialLayout="@layout/widget_today_hub"
     android:minWidth="250dp"
@@ -11,5 +10,4 @@
     android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
-    android:widgetCategory="home_screen"
-    android:widgetFeatures="reconfigurable" />
+    android:widgetCategory="home_screen" />

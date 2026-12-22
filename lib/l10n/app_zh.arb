@@ -6369,7 +6369,7 @@
   "widgetSettingsLoadFailed": "未能读取桌面小组件列表",
   "widgetSettingsRetryAction": "重试",
   "widgetSettingsTemplatesSection": "小组件样式与模板",
-  "widgetSettingsFooterHint": "在系统桌面长按小组件可快速进入个性化配置；所有外观与快捷槽修改保存后立即生效。",
+  "widgetSettingsFooterHint": "可在「设置 → 桌面小组件」随时自定义每个小组件的外观与快捷槽，保存后立即生效。",
   "widgetKindNextCourseTitle": "下一节课程",
   "widgetKindNextCourseSize": "2×2",
   "widgetKindNextCourseDesc": "智能切换上课倒计时、放学明日预告、待办角标与情景贴图",
@@ -6532,5 +6532,40 @@
   "widgetPreviewWeekdayThu": "四",
   "widgetPreviewWeekdayFri": "五",
   "widgetPreviewWeekdaySat": "六",
-  "widgetPreviewWeekdaySun": "日"
+  "widgetPreviewWeekdaySun": "日",
+  "aiHubThinkingDurationLive": "正在思考 {seconds}s",
+  "@aiHubThinkingDurationLive": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubThinkingDurationDone": "已思考 {seconds} 秒",
+  "@aiHubThinkingDurationDone": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "aiHubToolsCompleted": "已调用 {count} 项能力",
+  "@aiHubToolsCompleted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiHubToolDetailsTitle": "工具调用明细",
+  "aiHubContinueGenerate": "继续生成",
+  "aiHubStreamInterrupted": "连接中断，已保留已生成内容",
+  "aiHubCopyPlainText": "复制纯文本",
+  "aiHubCopyMarkdown": "复制 Markdown",
+  "aiHubRegenerateAction": "重新生成",
+  "aiFileUploading": "解析中…",
+  "aiFileUploadFailed": "解析失败，点击重试",
+  "aiHubVoiceCancelAction": "取消语音录入",
+  "aiHubVoiceConfirmAction": "填入输入框",
+  "aiHubVoiceDictatingHint": "正在聆听，请说话…"
 }

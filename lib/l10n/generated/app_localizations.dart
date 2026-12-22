@@ -15423,7 +15423,7 @@ abstract class AppLocalizations {
   /// No description provided for @widgetSettingsFooterHint.
   ///
   /// In zh, this message translates to:
-  /// **'在系统桌面长按小组件可快速进入个性化配置；所有外观与快捷槽修改保存后立即生效。'**
+  /// **'可在「设置 → 桌面小组件」随时自定义每个小组件的外观与快捷槽，保存后立即生效。'**
   String get widgetSettingsFooterHint;
 
   /// No description provided for @widgetKindNextCourseTitle.
@@ -16055,6 +16055,90 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'日'**
   String get widgetPreviewWeekdaySun;
+
+  /// No description provided for @aiHubThinkingDurationLive.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在思考 {seconds}s'**
+  String aiHubThinkingDurationLive(String seconds);
+
+  /// No description provided for @aiHubThinkingDurationDone.
+  ///
+  /// In zh, this message translates to:
+  /// **'已思考 {seconds} 秒'**
+  String aiHubThinkingDurationDone(String seconds);
+
+  /// No description provided for @aiHubToolsCompleted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已调用 {count} 项能力'**
+  String aiHubToolsCompleted(int count);
+
+  /// No description provided for @aiHubToolDetailsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'工具调用明细'**
+  String get aiHubToolDetailsTitle;
+
+  /// No description provided for @aiHubContinueGenerate.
+  ///
+  /// In zh, this message translates to:
+  /// **'继续生成'**
+  String get aiHubContinueGenerate;
+
+  /// No description provided for @aiHubStreamInterrupted.
+  ///
+  /// In zh, this message translates to:
+  /// **'连接中断，已保留已生成内容'**
+  String get aiHubStreamInterrupted;
+
+  /// No description provided for @aiHubCopyPlainText.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制纯文本'**
+  String get aiHubCopyPlainText;
+
+  /// No description provided for @aiHubCopyMarkdown.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制 Markdown'**
+  String get aiHubCopyMarkdown;
+
+  /// No description provided for @aiHubRegenerateAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新生成'**
+  String get aiHubRegenerateAction;
+
+  /// No description provided for @aiFileUploading.
+  ///
+  /// In zh, this message translates to:
+  /// **'解析中…'**
+  String get aiFileUploading;
+
+  /// No description provided for @aiFileUploadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'解析失败，点击重试'**
+  String get aiFileUploadFailed;
+
+  /// No description provided for @aiHubVoiceCancelAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消语音录入'**
+  String get aiHubVoiceCancelAction;
+
+  /// No description provided for @aiHubVoiceConfirmAction.
+  ///
+  /// In zh, this message translates to:
+  /// **'填入输入框'**
+  String get aiHubVoiceConfirmAction;
+
+  /// No description provided for @aiHubVoiceDictatingHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在聆听，请说话…'**
+  String get aiHubVoiceDictatingHint;
 }
 
 class _AppLocalizationsDelegate
